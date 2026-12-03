@@ -1,0 +1,329 @@
+@php
+
+$isTeacher = Auth::guard('teacher')->check();
+
+$currentUser = $isTeacher
+? Auth::guard('teacher')->user()
+: Auth::guard('web')->user();
+
+$whatsappMenu = request()->is('chat');
+
+$customerMenu =
+request()->is('customer') ||
+request()->is('customer/*') ||
+request()->is('lead_source') ||
+request()->is('lms/admin/kelas') ||
+request()->is('lms/admin/kelas/*') ||
+request()->is('lms/admin/mahasiswa') ||
+request()->is('lms/admin/mahasiswa/*');
+
+
+
+$settingMenu =
+request()->is('company') ||
+request()->is('branch') ||
+request()->is('level');
+
+$userMenu = request()->is('user');
+
+
+$reportMenu =
+request()->is('lead_report') ||
+request()->is('broadcast_report') ||
+request()->is('broadcast_detail_report/*') ||
+request()->is('followup_report') ||
+request()->is('visit_report') ||
+request()->is('admin_performance_report') ||
+request()->is('agent_perform_report') ||
+request()->is('first_response_time') ||
+request()->is('first_response_time/*') ||
+request()->is('message_report') ||
+request()->is('message_detail_report/*');
+
+
+
+@endphp
+
+
+<aside class="pe-app-sidebar" id="sidebar">
+
+    <div class="pe-app-sidebar-logo px-6 d-flex align-items-center position-relative">
+
+        <a href="{{ url('/') }}" class="d-flex align-items-end logo-main">
+            <img height="45" width="45" class="logo-dark" alt="Dark Logo" src="{{ asset('images/logo_trans.png') }}">
+
+            <img height="45" width="45" class="logo-light" alt="Light Logo"
+                src="{{ asset('images/logo_trans.png') }}">
+        </a>
+
+        <h3 class="text-body-emphasis fw-bolder mb-0 ms-1">
+            {{ $view == 'inbox' ? '' : 'LMS' }}
+        </h3>
+
+    </div>
+
+    <nav class="pe-app-sidebar-menu nav nav-pills" data-simplebar id="sidebar-simplebar">
+
+        <div class="d-flex align-items-start flex-column w-100">
+
+            <ul class="pe-main-menu list-unstyled">
+
+                @if($isTeacher)
+
+                {{-- MENU DOSEN --}}
+                <li class="pe-menu-title">Dashboard</li>
+
+                <li class="pe-slide">
+                    <a href="{{ route('teacher.dashboard') }}"
+                        class="pe-nav-link {{ request()->is('teacher/dashboard') ? 'active' : '' }}">
+                        <i class="ri-dashboard-line pe-nav-icon"></i>
+                        <span class="pe-nav-content">Dashboard</span>
+                    </a>
+                </li>
+
+                <li class="pe-menu-title">Learning Management</li>
+
+
+
+                <li class="pe-slide">
+                    <a href="{{ route('teacher.kelas') }}"
+                        class="pe-nav-link {{ request()->routeIs('teacher.kelas*') ? 'active' : '' }}">
+                        <i class="ri-book-2-line pe-nav-icon"></i>
+                        <span class="pe-nav-content">Kelas Saya</span>
+                    </a>
+                </li>
+
+
+
+
+                <li class="pe-slide">
+                    <a href="{{ route('materi.classes') }}"
+                        class="pe-nav-link {{ request()->routeIs('materi.*') ? 'active' : '' }}">
+                        <i class="ri-book-open-line"></i>
+                        <span class="pe-nav-content">Materi Pembelajaran</span>
+                    </a>
+                </li>
+
+                <li class="pe-slide">
+                    <a href="{{ route('teacher.tugas') }}"
+                        class="pe-nav-link {{ request()->routeIs('teacher.tugas*') ? 'active' : '' }}">
+                        <i class="ri-file-list-3-line pe-nav-icon"></i>
+                        <span class="pe-nav-content">Tugas</span>
+                    </a>
+                </li>
+
+                <li class="pe-slide">
+                    <a href="{{ route('teacher.ujian') }}"
+                        class="pe-nav-link {{ request()->routeIs('teacher.ujian*') ? 'active' : '' }}">
+                        <i class="ri-survey-line pe-nav-icon"></i>
+                        <span class="pe-nav-content">Ujian</span>
+                    </a>
+                </li>
+
+
+
+
+                <li class="pe-slide">
+                    <a href="{{ route('teacher.jadwal') }}"
+                        class="pe-nav-link {{ request()->routeIs('teacher.jadwal*') ? 'active' : '' }}">
+                        <i class="ri-calendar-schedule-line pe-nav-icon"></i>
+                        <span class="pe-nav-content">Jadwal Mengajar</span>
+                    </a>
+                </li>
+
+                <li class="pe-slide">
+                    <a href="#"
+                        class="pe-nav-link">
+                        <i class="ri-bar-chart-line pe-nav-icon"></i>
+                        <span class="pe-nav-content">Nilai Siswa</span>
+                    </a>
+                </li>
+
+                <li class="pe-menu-title">Account</li>
+
+                <li class="pe-slide">
+                    <a href="#"
+                        class="pe-nav-link">
+                        <i class="ri-user-line pe-nav-icon"></i>
+                        <span class="pe-nav-content">Profil Saya</span>
+                    </a>
+                </li>
+
+                @else
+
+                {{-- MENU ADMIN CRM --}}
+
+                <li class="pe-menu-title">Dashboard</li>
+
+                <li class="pe-slide">
+                    <a href="{{ url('/') }}"
+                        class="pe-nav-link {{ request()->is('/') || request()->is('dashboard') ? 'active' : '' }}">
+                        <i class="ri-dashboard-line pe-nav-icon"></i>
+                        <span class="pe-nav-content">Dashboards</span>
+                    </a>
+                </li>
+
+                <li class="pe-menu-title">Main Menu</li>
+
+                {{-- Students --}}
+                <li class="pe-slide pe-has-sub">
+
+                    <a href="#collapsePages"
+                        class="pe-nav-link {{ $customerMenu ? 'active' : '' }}"
+                        data-bs-toggle="collapse">
+
+                        <i class="ri-customer-service-2-line pe-nav-icon"></i>
+                        <span class="pe-nav-content">Students</span>
+                        <i class="ri-arrow-down-s-line pe-nav-arrow"></i>
+                    </a>
+
+
+
+                    <ul class="pe-slide-menu collapse {{ $customerMenu ? 'show' : '' }}"
+                        id="collapsePages">
+
+                        <li class="slide pe-nav-content1">
+                            <a href="javascript:void(0)">Students</a>
+                        </li>
+
+                        <li class="pe-slide-item">
+                            <a href="{{ url('customer') }}"
+                                class="pe-nav-link {{ request()->is('customer') || request()->is('customer/*') ? 'active' : '' }}">
+                                Student Data
+                            </a>
+                        </li>
+
+                        @if (
+                        Auth::guard('web')->check() &&
+                        (int) Auth::guard('web')->user()->is_lms_admin === 1
+                        )
+                        <li class="pe-slide-item">
+                            <a href="{{ route('lms.admin.mahasiswa.index') }}"
+                                class="pe-nav-link {{ request()->is('lms/admin/mahasiswa') || request()->is('lms/admin/mahasiswa/*') ? 'active' : '' }}">
+                                Mahasiswa
+                            </a>
+                        </li>
+                        @endif
+
+                        @if(Auth::guard('web')->check() && Auth::guard('web')->user()->is_lms_admin == 1)
+
+                        <li class="pe-slide-item">
+                            <a href="{{ route('lms.admin.kelas.index') }}"
+                                class="pe-nav-link {{ request()->is('lms/admin/kelas') || request()->is('lms/admin/kelas/*') ? 'active' : '' }}">
+                                Kelas
+                            </a>
+                        </li>
+                        @endif
+
+                    </ul>
+                </li>
+
+                {{-- Reports --}}
+                <li class="pe-slide pe-has-sub">
+
+                    <a href="#collapseBaseUI" class="pe-nav-link"
+                        data-bs-toggle="collapse">
+
+                        <i class="ri-file-chart-line pe-nav-icon"></i>
+                        <span class="pe-nav-content">Reports</span>
+                        <i class="ri-arrow-down-s-line pe-nav-arrow"></i>
+                    </a>
+
+                    <ul class="pe-slide-menu collapse {{ $reportMenu ? 'show' : '' }}"
+                        id="collapseBaseUI">
+
+                        <li class="slide pe-nav-content1">
+                            <a href="javascript:void(0)">Reports</a>
+                        </li>
+
+                    </ul>
+                </li>
+
+                {{-- Users --}}
+                <li class="pe-slide pe-has-sub">
+
+                    <a href="#collapseFroms"
+                        class="pe-nav-link {{ $userMenu ? 'active' : '' }}"
+                        data-bs-toggle="collapse">
+
+                        <i class="ri-user-line pe-nav-icon"></i>
+                        <span class="pe-nav-content">Users</span>
+                        <i class="ri-arrow-down-s-line pe-nav-arrow"></i>
+                    </a>
+
+                    <ul class="pe-slide-menu collapse {{ $userMenu ? 'show' : '' }}"
+                        id="collapseFroms">
+
+                        <li class="slide pe-nav-content1">
+                            <a href="javascript:void(0)">Users</a>
+                        </li>
+
+                        <li class="pe-slide-item">
+                            <a href="{{ url('user') }}"
+                                class="pe-nav-link {{ request()->is('user') ? 'active' : '' }}">
+                                Users Data
+                            </a>
+                        </li>
+
+                        <li class="pe-slide-item">
+                            <a href="{{ url('teacher') }}"
+                                class="pe-nav-link {{ request()->is('teacher') ? 'active' : '' }}">
+                                Teacher Data
+                            </a>
+                        </li>
+
+                    </ul>
+                </li>
+
+                {{-- Settings --}}
+                <li class="pe-slide pe-has-sub">
+
+                    <a href="#collapseCharts"
+                        class="pe-nav-link {{ $settingMenu ? 'active' : '' }}"
+                        data-bs-toggle="collapse">
+
+                        <i class="ri-settings-line pe-nav-icon"></i>
+                        <span class="pe-nav-content">Settings</span>
+                        <i class="ri-arrow-down-s-line pe-nav-arrow"></i>
+                    </a>
+
+                    <ul class="pe-slide-menu collapse {{ $settingMenu ? 'show' : '' }}"
+                        id="collapseCharts">
+
+                        <li class="slide pe-nav-content1">
+                            <a href="#">Settings</a>
+                        </li>
+
+                    </ul>
+                </li>
+
+                @endif
+
+                {{-- LOGOUT BERSAMA --}}
+                <li class="pe-menu-title">Sign Out</li>
+
+                <li class="pe-slide">
+                    <a href="{{ route('logout') }}"
+                        class="pe-nav-link"
+                        onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
+
+                        <i class="ri-logout-circle-r-line pe-nav-icon"></i>
+                        <span class="pe-nav-content">Sign out</span>
+                    </a>
+
+                    <form id="logout-form" action="{{ route('logout') }}"
+                        method="POST" style="display:none;">
+                        @csrf
+                    </form>
+                </li>
+
+            </ul>
+
+
+            <div style="margin-bottom:50px;"></div>
+
+        </div>
+
+    </nav>
+
+</aside>

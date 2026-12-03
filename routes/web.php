@@ -1,0 +1,410 @@
+<?php
+
+use App\Http\Controllers\CRM\AdministrativeController;
+use App\Http\Controllers\CRM\AgentPerformReportController;
+use App\Http\Controllers\CRM\BranchController;
+use App\Http\Controllers\CRM\BroadcastController;
+use App\Http\Controllers\CRM\BroadcastDetailController;
+use App\Http\Controllers\CRM\BroadcastReportController;
+use App\Http\Controllers\CRM\ChatAccessController;
+use App\Http\Controllers\CRM\ChatController;
+use App\Http\Controllers\CRM\ChatHistoryDetailController;
+use App\Http\Controllers\CRM\ChatReportController;
+use App\Http\Controllers\CRM\CompanyController;
+use App\Http\Controllers\CRM\ContactGroupController;
+use App\Http\Controllers\CRM\CustomerController;
+use App\Http\Controllers\CRM\DashboardController;
+use App\Http\Controllers\CRM\EventController;
+use App\Http\Controllers\CRM\FirstResponseTimeController;
+use App\Http\Controllers\CRM\FollowupReportController;
+use App\Http\Controllers\CRM\GroupManageController;
+use App\Http\Controllers\CRM\LeadController;
+use App\Http\Controllers\CRM\LeadSourceController;
+use App\Http\Controllers\CRM\LevelController;
+use App\Http\Controllers\CRM\PartnershipController;
+use App\Http\Controllers\CRM\PartnerTypeController;
+use App\Http\Controllers\CRM\PaymentController;
+use App\Http\Controllers\CRM\PositionController;
+use App\Http\Controllers\CRM\PresentationController;
+use App\Http\Controllers\CRM\ProfileController;
+use App\Http\Controllers\CRM\ReportController;
+use App\Http\Controllers\CRM\TemplateController;
+use App\Http\Controllers\CRM\TemplateDetailController;
+use App\Http\Controllers\CRM\UserController;
+use App\Http\Controllers\CRM\VisitReportController;
+use App\Http\Controllers\LMS\ClassController;
+use App\Http\Controllers\LMS\ClassMaterialController;
+use App\Http\Controllers\LMS\ClassStudentController;
+use App\Http\Controllers\LMS\StudentAccountController;
+use App\Http\Controllers\LMS\TeacherAssignmentController;
+use App\Http\Controllers\LMS\TeacherAssignmentQuestionController;
+use App\Http\Controllers\LMS\TeacherClassController;
+use App\Http\Controllers\LMS\TeacherController;
+use App\Http\Controllers\LMS\TeacherExamController;
+use App\Http\Controllers\LMS\TeacherExamQuestionController;
+use App\Http\Controllers\LMS\TeacherMaterialController;
+use App\Http\Controllers\LMS\TeacherScheduleController;
+use App\Http\Controllers\TestController;
+use App\Models\ContactGroup;
+use App\Models\LeadSource;
+use App\Models\Position;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Route;
+use Svg\Tag\Group;
+
+/*
+|--------------------------------------------------------------------------
+| Web Routes
+|--------------------------------------------------------------------------
+|
+| Here is where you can register web routes for your application. These
+| routes are loaded by the RouteServiceProvider and all of them will
+| be assigned to the "web" middleware group. Make something great!
+|
+*/
+
+
+
+
+Route::middleware(['auth'])->group(function () {
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+    Route::get('/', [DashboardController::class, 'index']);
+
+
+    Route::get('/teacher_table', [TeacherController::class, 'table'])
+        ->name('teacher.table');
+
+    Route::post('/teacher_activate', [TeacherController::class, 'activate'])
+        ->name('teacher.activate');
+
+    Route::resource('teacher', TeacherController::class)->except(['show']);
+
+    /*
+    |--------------------------------------------------------------------------
+    | LMS - Admin Mahasiswa
+    |--------------------------------------------------------------------------
+    */
+
+    Route::prefix('lms/admin')
+        ->name('lms.admin.')
+        ->group(function () {
+
+            // Daftar mahasiswa dan akun LMS
+            Route::get('/mahasiswa', [StudentAccountController::class, 'index'])
+                ->name('mahasiswa.index');
+
+            // Membuat akun mahasiswa
+            Route::post('/mahasiswa/account', [StudentAccountController::class, 'store'])
+                ->name('mahasiswa.store');
+
+            // Mengubah email akun mahasiswa
+            Route::put('/mahasiswa/account/{account}/email', [StudentAccountController::class, 'updateEmail'])
+                ->name('mahasiswa.email');
+
+            // Mengaktifkan / menonaktifkan akun
+            Route::patch('/mahasiswa/account/{account}/toggle', [StudentAccountController::class, 'toggle'])
+                ->name('mahasiswa.toggle');
+
+            // Reset password mahasiswa
+            Route::put('/mahasiswa/account/{account}/password', [StudentAccountController::class, 'resetPassword'])
+                ->name('mahasiswa.password');
+
+
+            Route::get('/kelas', [ClassController::class, 'index'])
+                ->name('kelas.index');
+
+            Route::post('/kelas', [ClassController::class, 'store'])
+                ->name('kelas.store');
+
+            Route::put('/kelas/{kelas}', [ClassController::class, 'update'])
+                ->name('kelas.update');
+
+            Route::patch('/kelas/{kelas}/toggle', [ClassController::class, 'toggle'])
+                ->name('kelas.toggle');
+
+            Route::delete('/kelas/{kelas}', [ClassController::class, 'destroy'])
+                ->name('kelas.destroy');
+
+
+            Route::get(
+                '/kelas/{kelas}/materi',
+                [ClassMaterialController::class, 'index']
+            )->name('materi.index');
+
+            Route::post(
+                '/kelas/{kelas}/materi',
+                [ClassMaterialController::class, 'store']
+            )->name('materi.store');
+
+            Route::put(
+                '/kelas/{kelas}/materi/{materi}',
+                [ClassMaterialController::class, 'update']
+            )->name('materi.update');
+
+            Route::patch(
+                '/kelas/{kelas}/materi/{materi}/toggle',
+                [ClassMaterialController::class, 'toggle']
+            )->name('materi.toggle');
+
+            Route::delete(
+                '/kelas/{kelas}/materi/{materi}',
+                [ClassMaterialController::class, 'destroy']
+            )->name('materi.destroy');
+
+            Route::get(
+                '/kelas/{kelas}/peserta',
+                [ClassStudentController::class, 'index']
+            )->name('peserta.index');
+
+            Route::post(
+                '/kelas/{kelas}/peserta',
+                [ClassStudentController::class, 'store']
+            )->name('peserta.store');
+
+            Route::delete(
+                '/kelas/{kelas}/peserta/{peserta}',
+                [ClassStudentController::class, 'destroy']
+            )->name('peserta.destroy');
+        });
+
+
+
+
+
+
+
+
+
+
+
+    Route::resource('/user', UserController::class)->middleware('super');
+    Route::get('/user_table', [UserController::class, 'table'])->name('user.table');
+    Route::post('/user_activate', [UserController::class, 'activate']);
+    Route::post('/user_lms_activate', [UserController::class, 'lmsActivate']);
+
+    // Route::resource('/position', PositionController::class);
+    // Route::get('/position_table', [PositionController::class, 'table'])->name('position.table');
+    Route::resource('/customer', CustomerController::class);
+    Route::get('/customer_table', [CustomerController::class, 'table'])->name('customer.table');
+    Route::get('/customer/export/excel', [CustomerController::class, 'exportExcel']);
+    Route::get('/customer/export/pdf', [CustomerController::class, 'exportPDF']);
+    Route::post('/downgrade', [CustomerController::class, 'downgrade']);
+    Route::get('customer_detail/pdf/{id}', [CustomerController::class, 'exportDetailPdf']);
+
+
+
+    Route::get('/api/province', [AdministrativeController::class, 'province']);
+    Route::get('/api/regency/{provinceCode}', [AdministrativeController::class, 'regency']);
+    Route::get('/api/district/{regencyCode}', [AdministrativeController::class, 'district']);
+    Route::get('/api/village/{districtCode}', [AdministrativeController::class, 'village']);
+
+
+
+    Route::post('/heartbeat', [DashboardController::class, 'hearbeat']);
+
+
+
+
+
+    Route::get('/view_profile', [ProfileController::class, 'index']);
+    Route::post('/user_profile_update', [ProfileController::class, 'update'])->name('user.profile.update');
+});
+
+
+// Dashboard Dosen
+Route::middleware(['teacher.access'])
+    ->prefix('teacher')
+    ->group(function () {
+
+        Route::get('/dashboard', function () {
+            $view = 'dosen.dashboard';
+            return view('lms.dosen.dashboard', compact('view'));
+        })->name('teacher.dashboard');
+
+        Route::get('/materi', [TeacherMaterialController::class, 'classes'])
+            ->name('materi.classes');
+
+        Route::get('/kelas/{kelas}/materi', [TeacherMaterialController::class, 'index'])
+            ->name('materi.index');
+
+        Route::post('/kelas/{kelas}/materi', [TeacherMaterialController::class, 'store'])
+            ->name('materi.store');
+
+        Route::put('/kelas/{kelas}/materi/{materi}', [TeacherMaterialController::class, 'update'])
+            ->name('materi.update');
+
+        Route::patch('/kelas/{kelas}/materi/{materi}/toggle', [TeacherMaterialController::class, 'toggle'])
+            ->name('materi.toggle');
+
+        Route::delete('/kelas/{kelas}/materi/{materi}', [TeacherMaterialController::class, 'destroy'])
+            ->name('materi.destroy');
+
+        Route::get('/tugas', [TeacherAssignmentController::class, 'classes'])
+            ->defaults('type', 'assignment')
+            ->name('teacher.tugas');
+
+        Route::get('/ujian', [TeacherAssignmentController::class, 'classes'])
+            ->defaults('type', 'quiz')
+            ->name('teacher.ujian');
+
+        Route::get('/kelas/{kelas}/tugas', [TeacherAssignmentController::class, 'index'])
+            ->defaults('type', 'assignment')
+            ->name('teacher.tugas.index');
+
+        Route::get('/kelas/{kelas}/ujian', [TeacherAssignmentController::class, 'index'])
+            ->defaults('type', 'quiz')
+            ->name('teacher.ujian.index');
+
+        // ===============================
+        // CRUD TUGAS
+        // ===============================
+
+        Route::get('/kelas/{kelas}/tugas/create', [TeacherAssignmentController::class, 'create'])
+            ->defaults('type', 'assignment')
+            ->name('teacher.tugas.create');
+
+        Route::post('/kelas/{kelas}/tugas', [TeacherAssignmentController::class, 'store'])
+            ->defaults('type', 'assignment')
+            ->name('teacher.tugas.store');
+
+        Route::get('/kelas/{kelas}/tugas/{assignment}/edit', [TeacherAssignmentController::class, 'edit'])
+            ->defaults('type', 'assignment')
+            ->name('teacher.tugas.edit');
+
+        Route::put('/kelas/{kelas}/tugas/{assignment}', [TeacherAssignmentController::class, 'update'])
+            ->defaults('type', 'assignment')
+            ->name('teacher.tugas.update');
+
+        Route::patch(
+            '/kelas/{kelas}/tugas/{assignment}/toggle',
+            [TeacherAssignmentController::class, 'toggle']
+        )->name('teacher.tugas.toggle');
+
+        Route::delete(
+            '/kelas/{kelas}/tugas/{assignment}',
+            [TeacherAssignmentController::class, 'destroy']
+        )->name('teacher.tugas.destroy');
+
+
+        // ===============================
+        // CRUD UJIAN
+        // ===============================
+
+
+
+        // PENGELOLAAN SOAL TUGAS DAN UJIAN
+
+        Route::get(
+            '/kelas/{kelas}/assignment/{assignment}/questions',
+            [TeacherAssignmentQuestionController::class, 'index']
+        )->name('teacher.assignment.questions.index');
+
+        Route::get(
+            '/kelas/{kelas}/assignment/{assignment}/questions/create',
+            [TeacherAssignmentQuestionController::class, 'create']
+        )->name('teacher.assignment.questions.create');
+
+        Route::post(
+            '/kelas/{kelas}/assignment/{assignment}/questions',
+            [TeacherAssignmentQuestionController::class, 'store']
+        )->name('teacher.assignment.questions.store');
+
+        Route::get(
+            '/kelas/{kelas}/assignment/{assignment}/questions/{question}/edit',
+            [TeacherAssignmentQuestionController::class, 'edit']
+        )->name('teacher.assignment.questions.edit');
+
+        Route::put(
+            '/kelas/{kelas}/assignment/{assignment}/questions/{question}',
+            [TeacherAssignmentQuestionController::class, 'update']
+        )->name('teacher.assignment.questions.update');
+
+        Route::delete(
+            '/kelas/{kelas}/assignment/{assignment}/questions/{question}',
+            [TeacherAssignmentQuestionController::class, 'destroy']
+        )->name('teacher.assignment.questions.destroy');
+
+
+
+
+        // UJIAN DOSEN - TERPISAH DARI TUGAS
+        Route::get('/ujian', [TeacherExamController::class, 'classes'])
+            ->name('teacher.ujian');
+
+        Route::get('/kelas/{kelas}/ujian', [TeacherExamController::class, 'index'])
+            ->name('teacher.ujian.index');
+
+        Route::get('/kelas/{kelas}/ujian/create', [TeacherExamController::class, 'create'])
+            ->name('teacher.ujian.create');
+
+        Route::post('/kelas/{kelas}/ujian', [TeacherExamController::class, 'store'])
+            ->name('teacher.ujian.store');
+
+        Route::get('/kelas/{kelas}/ujian/{exam}/edit', [TeacherExamController::class, 'edit'])
+            ->name('teacher.ujian.edit');
+
+        Route::put('/kelas/{kelas}/ujian/{exam}', [TeacherExamController::class, 'update'])
+            ->name('teacher.ujian.update');
+
+        Route::delete('/kelas/{kelas}/ujian/{exam}', [TeacherExamController::class, 'destroy'])
+            ->name('teacher.ujian.destroy');
+
+        Route::patch('/kelas/{kelas}/ujian/{exam}/toggle', [TeacherExamController::class, 'toggle'])
+            ->name('teacher.ujian.toggle');
+
+
+        // KELOLA SOAL UJIAN
+
+        Route::get(
+            '/kelas/{kelas}/ujian/{exam}/questions',
+            [TeacherExamQuestionController::class, 'index']
+        )->name('teacher.ujian.questions.index');
+
+        Route::get(
+            '/kelas/{kelas}/ujian/{exam}/questions/create',
+            [TeacherExamQuestionController::class, 'create']
+        )->name('teacher.ujian.questions.create');
+
+        Route::post(
+            '/kelas/{kelas}/ujian/{exam}/questions',
+            [TeacherExamQuestionController::class, 'store']
+        )->name('teacher.ujian.questions.store');
+
+        Route::get(
+            '/kelas/{kelas}/ujian/{exam}/questions/{question}/edit',
+            [TeacherExamQuestionController::class, 'edit']
+        )->name('teacher.ujian.questions.edit');
+
+        Route::put(
+            '/kelas/{kelas}/ujian/{exam}/questions/{question}',
+            [TeacherExamQuestionController::class, 'update']
+        )->name('teacher.ujian.questions.update');
+
+        Route::delete(
+            '/kelas/{kelas}/ujian/{exam}/questions/{question}',
+            [TeacherExamQuestionController::class, 'destroy']
+        )->name('teacher.ujian.questions.destroy');
+
+        // Kelas Saya
+        Route::get('/kelas-saya', [TeacherClassController::class, 'index'])
+            ->name('teacher.kelas');
+
+        Route::get('/kelas-saya/{kelas}', [TeacherClassController::class, 'show'])
+            ->name('teacher.kelas.show');
+
+        Route::get('/jadwal-mengajar', [TeacherScheduleController::class, 'index'])
+            ->name('teacher.jadwal');
+
+
+
+        // Menu dan fitur dosen berikutnya
+    });
+
+
+// Route::middleware('auth')->group(function () {
+//     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
+//     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
+//     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+// });
+
+require __DIR__ . '/auth.php';
