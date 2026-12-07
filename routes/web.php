@@ -34,6 +34,7 @@ use App\Http\Controllers\CRM\UserController;
 use App\Http\Controllers\CRM\VisitReportController;
 use App\Http\Controllers\LMS\ClassController;
 use App\Http\Controllers\LMS\ClassMaterialController;
+use App\Http\Controllers\LMS\ClassScheduleController;
 use App\Http\Controllers\LMS\ClassStudentController;
 use App\Http\Controllers\LMS\StudentAccountController;
 use App\Http\Controllers\LMS\TeacherAssignmentController;
@@ -165,6 +166,21 @@ Route::middleware(['auth'])->group(function () {
                 '/kelas/{kelas}/peserta/{peserta}',
                 [ClassStudentController::class, 'destroy']
             )->name('peserta.destroy');
+
+            Route::get('/jadwal', [ClassScheduleController::class, 'index'])
+                ->name('jadwal.index');
+
+            Route::post('/jadwal', [ClassScheduleController::class, 'store'])
+                ->name('jadwal.store');
+
+            Route::put('/jadwal/{jadwal}', [ClassScheduleController::class, 'update'])
+                ->name('jadwal.update');
+
+            Route::patch('/jadwal/{jadwal}/toggle', [ClassScheduleController::class, 'toggle'])
+                ->name('jadwal.toggle');
+
+            Route::delete('/jadwal/{jadwal}', [ClassScheduleController::class, 'destroy'])
+                ->name('jadwal.destroy');
         });
 
 
