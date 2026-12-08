@@ -61,6 +61,30 @@ class ClassScheduleController extends Controller
         $totalSchedules = DcClassSchedule::count();
         $activeSchedules = DcClassSchedule::where('is_active', true)->count();
         $inactiveSchedules = DcClassSchedule::where('is_active', false)->count();
+        // Ambil semua jadwal aktif
+        $calendarSchedules = DcClassSchedule::with(['kelas', 'teacher'])
+            ->where('is_active', 1)
+            ->orderBy('day_of_week')
+            ->orderBy('start_time')
+            ->get();
+
+        // Siapkan kelompok untuk setiap hari
+        $weeklySchedules = [];
+
+        foreach (range(1, 7) as $day) {
+            $weeklySchedules[$day] = collect();
+        }
+
+        // Masukkan jadwal ke kelompok hari masing-masing
+        foreach ($calendarSchedules as $jadwal) {
+            $day = (int) $jadwal->day_of_week;
+
+            if (isset($weeklySchedules[$day])) {
+                $weeklySchedules[$day]->push($jadwal);
+            }
+        }
+
+
 
         return view('lms.jadwal.index', [
             'view' => 'lms-admin-jadwal',
@@ -70,6 +94,7 @@ class ClassScheduleController extends Controller
             'totalSchedules' => $totalSchedules,
             'activeSchedules' => $activeSchedules,
             'inactiveSchedules' => $inactiveSchedules,
+            'weeklySchedules' => $weeklySchedules,
             'days' => [
                 1 => 'Senin',
                 2 => 'Selasa',

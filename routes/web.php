@@ -45,6 +45,7 @@ use App\Http\Controllers\LMS\TeacherExamController;
 use App\Http\Controllers\LMS\TeacherExamQuestionController;
 use App\Http\Controllers\LMS\TeacherMaterialController;
 use App\Http\Controllers\LMS\TeacherScheduleController;
+use App\Http\Controllers\MHS\MainController;
 use App\Http\Controllers\TestController;
 use App\Models\ContactGroup;
 use App\Models\LeadSource;
@@ -185,14 +186,6 @@ Route::middleware(['auth'])->group(function () {
 
 
 
-
-
-
-
-
-
-
-
     Route::resource('/user', UserController::class)->middleware('super');
     Route::get('/user_table', [UserController::class, 'table'])->name('user.table');
     Route::post('/user_activate', [UserController::class, 'activate']);
@@ -217,9 +210,6 @@ Route::middleware(['auth'])->group(function () {
 
 
     Route::post('/heartbeat', [DashboardController::class, 'hearbeat']);
-
-
-
 
 
     Route::get('/view_profile', [ProfileController::class, 'index']);
@@ -416,11 +406,13 @@ Route::middleware(['teacher.access'])
         // Menu dan fitur dosen berikutnya
     });
 
+Route::prefix('lms/mahasiswa')
+    ->name('lms.mahasiswa.')
+    ->group(function () {
+        Route::get('/', [MainController::class, 'index']);
 
-// Route::middleware('auth')->group(function () {
-//     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
-//     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
-//     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
-// });
+    });
+
+
 
 require __DIR__ . '/auth.php';

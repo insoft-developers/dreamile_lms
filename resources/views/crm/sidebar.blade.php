@@ -15,7 +15,9 @@ request()->is('lead_source') ||
 request()->is('lms/admin/kelas') ||
 request()->is('lms/admin/kelas/*') ||
 request()->is('lms/admin/mahasiswa') ||
-request()->is('lms/admin/mahasiswa/*');
+request()->is('lms/admin/mahasiswa/*') ||
+request()->is('lms/admin/jadwal') ||
+request()->is('lms/admin/jadwal/*');
 
 
 
@@ -173,7 +175,7 @@ request()->is('message_detail_report/*');
                         data-bs-toggle="collapse">
 
                         <i class="ri-customer-service-2-line pe-nav-icon"></i>
-                        <span class="pe-nav-content">Students</span>
+                        <span class="pe-nav-content">Academics</span>
                         <i class="ri-arrow-down-s-line pe-nav-arrow"></i>
                     </a>
 
@@ -211,6 +213,16 @@ request()->is('message_detail_report/*');
                             <a href="{{ route('lms.admin.kelas.index') }}"
                                 class="pe-nav-link {{ request()->is('lms/admin/kelas') || request()->is('lms/admin/kelas/*') ? 'active' : '' }}">
                                 Kelas
+                            </a>
+                        </li>
+                        @endif
+
+                        @if(Auth::guard('web')->check() && Auth::guard('web')->user()->is_lms_admin == 1)
+
+                        <li class="pe-slide-item">
+                            <a href="{{ route('lms.admin.jadwal.index') }}"
+                                class="pe-nav-link {{ request()->is('lms/admin/jadwal') || request()->is('lms/admin/jadwal/*') ? 'active' : '' }}">
+                                Jadwal Mengajar
                             </a>
                         </li>
                         @endif

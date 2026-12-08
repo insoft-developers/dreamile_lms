@@ -1,4 +1,3 @@
-
 @extends('crm.master')
 
 @section('content')
@@ -48,7 +47,7 @@
     .lms-content .card {
         border: 1px solid #e9edf3;
         border-radius: 12px;
-        box-shadow: 0 3px 15px rgba(0,0,0,.025);
+        box-shadow: 0 3px 15px rgba(0, 0, 0, .025);
     }
 
     @media(max-width:991px) {
@@ -67,7 +66,7 @@
 </style>
 
 @php
-    $dayNames = $days;
+$dayNames = $days;
 @endphp
 
 <div class="lms-content">
@@ -84,21 +83,21 @@
     </div>
 
     @if(session('success'))
-        <div class="alert alert-success alert-dismissible fade show">
-            {{ session('success') }}
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-        </div>
+    <div class="alert alert-success alert-dismissible fade show">
+        {{ session('success') }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
     @endif
 
     @if($errors->any())
-        <div class="alert alert-danger">
-            <strong>Periksa kembali data yang dimasukkan:</strong>
-            <ul class="mb-0 mt-2">
-                @foreach($errors->all() as $error)
-                    <li>{{ $error }}</li>
-                @endforeach
-            </ul>
-        </div>
+    <div class="alert alert-danger">
+        <strong>Periksa kembali data yang dimasukkan:</strong>
+        <ul class="mb-0 mt-2">
+            @foreach($errors->all() as $error)
+            <li>{{ $error }}</li>
+            @endforeach
+        </ul>
+    </div>
     @endif
 
     {{-- Statistik --}}
@@ -125,6 +124,78 @@
         </div>
     </div>
 
+
+
+    {{-- Kalender Jadwal Mingguan --}}
+    <div class="card mb-4">
+        <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                <div>
+                    <h5 class="fw-bold mb-1">Kalender Mingguan</h5>
+                    <small class="text-muted">Ringkasan jadwal mengajar aktif</small>
+                </div>
+                <span class="badge bg-primary-subtle text-primary">
+                    {{ $activeSchedules }} Jadwal Aktif
+                </span>
+            </div>
+
+            <div class="row g-3">
+                @foreach($days as $dayNumber => $dayName)
+                <div class="col-xl-3 col-lg-4 col-md-6">
+                    <div class="border rounded-3 h-100 overflow-hidden">
+                        <div class="px-3 py-2 bg-light border-bottom">
+                            <strong>{{ $dayName }}</strong>
+                            <span class="badge bg-secondary-subtle text-secondary float-end">
+                                {{ ($weeklySchedules[$dayNumber] ?? collect())->count() }}
+                            </span>
+                        </div>
+
+                        <div class="p-2">
+                            @forelse($weeklySchedules[$dayNumber] ?? [] as $jadwal)
+                            <div class="border rounded-2 p-2 mb-2"
+                                style="border-left:3px solid #4f46e5 !important;">
+                                <div class="fw-semibold text-primary mb-1">
+                                    {{ $jadwal->subject }}
+                                </div>
+
+                                <div class="small text-muted mb-1">
+                                    <i class="ri-time-line"></i>
+                                    {{ substr($jadwal->start_time, 0, 5) }}
+                                    -
+                                    {{ substr($jadwal->end_time, 0, 5) }}
+                                </div>
+
+                                <div class="small">
+                                    <i class="ri-book-open-line"></i>
+                                    {{ $jadwal->kelas->name ?? '-' }}
+                                </div>
+
+                                <div class="small text-muted">
+                                    <i class="ri-user-line"></i>
+                                    {{ $jadwal->teacher->name ?? '-' }}
+                                </div>
+
+                                @if($jadwal->room)
+                                <div class="small text-muted">
+                                    <i class="ri-map-pin-line"></i>
+                                    {{ $jadwal->room }}
+                                </div>
+                                @endif
+                            </div>
+                            @empty
+                            <div class="text-center text-muted py-3 small">
+                                Tidak ada jadwal
+                            </div>
+                            @endforelse
+                        </div>
+                    </div>
+                </div>
+                @endforeach
+            </div>
+        </div>
+    </div>
+
+
     {{-- Filter --}}
     <div class="card mb-4">
         <div class="card-body">
@@ -140,9 +211,9 @@
                         <select name="day" class="form-select">
                             <option value="">Semua Hari</option>
                             @foreach($days as $key => $day)
-                                <option value="{{ $key }}" {{ request('day') == $key ? 'selected' : '' }}>
-                                    {{ $day }}
-                                </option>
+                            <option value="{{ $key }}" {{ request('day') == $key ? 'selected' : '' }}>
+                                {{ $day }}
+                            </option>
                             @endforeach
                         </select>
                     </div>
@@ -188,80 +259,80 @@
                     </thead>
                     <tbody>
                         @forelse($schedules as $index => $jadwal)
-                            <tr>
-                                <td>{{ $schedules->firstItem() + $index }}</td>
-                                <td>
-                                    <div class="fw-semibold">{{ $jadwal->subject }}</div>
-                                    @if($jadwal->notes)
-                                        <small class="text-muted">
-                                            {{ \Illuminate\Support\Str::limit($jadwal->notes, 45) }}
-                                        </small>
-                                    @endif
-                                </td>
-                                <td>
-                                    <div class="fw-semibold">{{ $jadwal->kelas->name ?? '-' }}</div>
-                                    <small class="text-muted">{{ $jadwal->kelas->code ?? '' }}</small>
-                                </td>
-                                <td>{{ $jadwal->teacher->name ?? '-' }}</td>
-                                <td>{{ $days[$jadwal->day_of_week] ?? '-' }}</td>
-                                <td>
-                                    {{ substr($jadwal->start_time, 0, 5) }}
-                                    -
-                                    {{ substr($jadwal->end_time, 0, 5) }}
-                                </td>
-                                <td>{{ $jadwal->room ?: '-' }}</td>
-                                <td>
-                                    @if($jadwal->is_active)
-                                        <span class="badge bg-success-subtle text-success">Aktif</span>
-                                    @else
-                                        <span class="badge bg-secondary-subtle text-secondary">Nonaktif</span>
-                                    @endif
-                                </td>
-                                <td>
-                                    <div class="d-flex gap-1">
-                                        <button type="button"
-                                            class="btn btn-sm btn-outline-primary"
-                                            onclick="editJadwal(this)"
-                                            data-id="{{ $jadwal->id }}"
-                                            data-class="{{ $jadwal->class_id }}"
-                                            data-teacher="{{ $jadwal->teacher_id }}"
-                                            data-subject="{{ $jadwal->subject }}"
-                                            data-day="{{ $jadwal->day_of_week }}"
-                                            data-start="{{ substr($jadwal->start_time, 0, 5) }}"
-                                            data-end="{{ substr($jadwal->end_time, 0, 5) }}"
-                                            data-room="{{ $jadwal->room }}"
-                                            data-notes="{{ $jadwal->notes }}">
-                                            <i class="ri-edit-line"></i>
+                        <tr>
+                            <td>{{ $schedules->firstItem() + $index }}</td>
+                            <td>
+                                <div class="fw-semibold">{{ $jadwal->subject }}</div>
+                                @if($jadwal->notes)
+                                <small class="text-muted">
+                                    {{ \Illuminate\Support\Str::limit($jadwal->notes, 45) }}
+                                </small>
+                                @endif
+                            </td>
+                            <td>
+                                <div class="fw-semibold">{{ $jadwal->kelas->name ?? '-' }}</div>
+                                <small class="text-muted">{{ $jadwal->kelas->code ?? '' }}</small>
+                            </td>
+                            <td>{{ $jadwal->teacher->name ?? '-' }}</td>
+                            <td>{{ $days[$jadwal->day_of_week] ?? '-' }}</td>
+                            <td>
+                                {{ substr($jadwal->start_time, 0, 5) }}
+                                -
+                                {{ substr($jadwal->end_time, 0, 5) }}
+                            </td>
+                            <td>{{ $jadwal->room ?: '-' }}</td>
+                            <td>
+                                @if($jadwal->is_active)
+                                <span class="badge bg-success-subtle text-success">Aktif</span>
+                                @else
+                                <span class="badge bg-secondary-subtle text-secondary">Nonaktif</span>
+                                @endif
+                            </td>
+                            <td>
+                                <div class="d-flex gap-1">
+                                    <button type="button"
+                                        class="btn btn-sm btn-outline-primary"
+                                        onclick="editJadwal(this)"
+                                        data-id="{{ $jadwal->id }}"
+                                        data-class="{{ $jadwal->class_id }}"
+                                        data-teacher="{{ $jadwal->teacher_id }}"
+                                        data-subject="{{ $jadwal->subject }}"
+                                        data-day="{{ $jadwal->day_of_week }}"
+                                        data-start="{{ substr($jadwal->start_time, 0, 5) }}"
+                                        data-end="{{ substr($jadwal->end_time, 0, 5) }}"
+                                        data-room="{{ $jadwal->room }}"
+                                        data-notes="{{ $jadwal->notes }}">
+                                        <i class="ri-edit-line"></i>
+                                    </button>
+
+                                    <form method="POST"
+                                        action="{{ route('lms.admin.jadwal.toggle', $jadwal->id) }}">
+                                        @csrf
+                                        @method('PATCH')
+                                        <button class="btn btn-sm btn-outline-warning"
+                                            type="submit" title="Aktif/Nonaktif">
+                                            <i class="ri-toggle-line"></i>
                                         </button>
+                                    </form>
 
-                                        <form method="POST"
-                                            action="{{ route('lms.admin.jadwal.toggle', $jadwal->id) }}">
-                                            @csrf
-                                            @method('PATCH')
-                                            <button class="btn btn-sm btn-outline-warning"
-                                                type="submit" title="Aktif/Nonaktif">
-                                                <i class="ri-toggle-line"></i>
-                                            </button>
-                                        </form>
-
-                                        <form method="POST"
-                                            action="{{ route('lms.admin.jadwal.destroy', $jadwal->id) }}"
-                                            onsubmit="return confirm('Yakin ingin menghapus jadwal ini?')">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button class="btn btn-sm btn-outline-danger" type="submit">
-                                                <i class="ri-delete-bin-line"></i>
-                                            </button>
-                                        </form>
-                                    </div>
-                                </td>
-                            </tr>
+                                    <form method="POST"
+                                        action="{{ route('lms.admin.jadwal.destroy', $jadwal->id) }}"
+                                        onsubmit="return confirm('Yakin ingin menghapus jadwal ini?')">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button class="btn btn-sm btn-outline-danger" type="submit">
+                                            <i class="ri-delete-bin-line"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
                         @empty
-                            <tr>
-                                <td colspan="9" class="text-center text-muted py-5">
-                                    Belum ada jadwal mengajar.
-                                </td>
-                            </tr>
+                        <tr>
+                            <td colspan="9" class="text-center text-muted py-5">
+                                Belum ada jadwal mengajar.
+                            </td>
+                        </tr>
                         @endforelse
                     </tbody>
                 </table>
