@@ -28,6 +28,10 @@ request()->is('level');
 
 $userMenu = request()->is('user');
 
+$courseMenu =
+request()->is('lms/admin/course-categories') ||
+request()->is('lms/admin/course-categories/*');
+
 
 $reportMenu =
 request()->is('lead_report') ||
@@ -226,6 +230,42 @@ request()->is('message_detail_report/*');
                             </a>
                         </li>
                         @endif
+
+                    </ul>
+                </li>
+
+                 {{-- Courses --}}
+                <li class="pe-slide pe-has-sub">
+
+                    <a href="#collapseCourse"
+                        class="pe-nav-link {{ $courseMenu ? 'active' : '' }}"
+                        data-bs-toggle="collapse">
+
+                       <i class="ri-book-open-line pe-nav-icon"></i>
+                        <span class="pe-nav-content">Courses</span>
+                        <i class="ri-arrow-down-s-line pe-nav-arrow"></i>
+                    </a>
+
+                    <ul class="pe-slide-menu collapse {{ $courseMenu ? 'show' : '' }}"
+                        id="collapseCourse">
+
+                        <li class="slide pe-nav-content1">
+                            <a href="javascript:void(0)">Courses</a>
+                        </li>
+
+                        <li class="pe-slide-item">
+                            <a href="{{ route('lms.admin.course-categories.index') }}"
+                               class="pe-nav-link {{ request()->is('lms/admin/course-categories') || request()->is('lms/admin/course-categories/*') ? 'active' : '' }}">
+                                Course Category
+                            </a>
+                        </li>
+
+                        <li class="pe-slide-item">
+                            <a href="{{ url('teacher') }}"
+                                class="pe-nav-link {{ request()->is('teacher') ? 'active' : '' }}">
+                                Courses Data
+                            </a>
+                        </li>
 
                     </ul>
                 </li>

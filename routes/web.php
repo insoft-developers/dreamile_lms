@@ -36,6 +36,7 @@ use App\Http\Controllers\LMS\ClassController;
 use App\Http\Controllers\LMS\ClassMaterialController;
 use App\Http\Controllers\LMS\ClassScheduleController;
 use App\Http\Controllers\LMS\ClassStudentController;
+use App\Http\Controllers\LMS\CourseCategoryController;
 use App\Http\Controllers\LMS\StudentAccountController;
 use App\Http\Controllers\LMS\TeacherAssignmentController;
 use App\Http\Controllers\LMS\TeacherAssignmentQuestionController;
@@ -182,6 +183,26 @@ Route::middleware(['auth'])->group(function () {
 
             Route::delete('/jadwal/{jadwal}', [ClassScheduleController::class, 'destroy'])
                 ->name('jadwal.destroy');
+
+
+            // =====================================
+            // COURSE CATEGORIES
+            // =====================================
+
+            Route::get('/course-categories', [CourseCategoryController::class, 'index'])
+                ->name('course-categories.index');
+
+            Route::post('/course-categories', [CourseCategoryController::class, 'store'])
+                ->name('course-categories.store');
+
+            Route::put('/course-categories/{courseCategory}', [CourseCategoryController::class, 'update'])
+                ->name('course-categories.update');
+
+            Route::patch('/course-categories/{courseCategory}/toggle', [CourseCategoryController::class, 'toggle'])
+                ->name('course-categories.toggle');
+
+            Route::delete('/course-categories/{courseCategory}', [CourseCategoryController::class, 'destroy'])
+                ->name('course-categories.destroy');
         });
 
 
@@ -410,7 +431,6 @@ Route::prefix('lms/mahasiswa')
     ->name('lms.mahasiswa.')
     ->group(function () {
         Route::get('/', [MainController::class, 'index']);
-
     });
 
 
