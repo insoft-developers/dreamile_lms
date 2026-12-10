@@ -40,4 +40,9 @@ class Teacher extends Authenticatable
     {
         return $this->hasMany(DcExam::class, 'teacher_id');
     }
+
+    public function courses(): HasMany
+    {
+        return $this->hasMany(Course::class, 'teacher_id');
+    }
 }

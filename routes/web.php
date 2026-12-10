@@ -37,6 +37,7 @@ use App\Http\Controllers\LMS\ClassMaterialController;
 use App\Http\Controllers\LMS\ClassScheduleController;
 use App\Http\Controllers\LMS\ClassStudentController;
 use App\Http\Controllers\LMS\CourseCategoryController;
+use App\Http\Controllers\LMS\CourseController;
 use App\Http\Controllers\LMS\StudentAccountController;
 use App\Http\Controllers\LMS\TeacherAssignmentController;
 use App\Http\Controllers\LMS\TeacherAssignmentQuestionController;
@@ -203,6 +204,27 @@ Route::middleware(['auth'])->group(function () {
 
             Route::delete('/course-categories/{courseCategory}', [CourseCategoryController::class, 'destroy'])
                 ->name('course-categories.destroy');
+
+
+
+            // =====================================
+            // COURSES
+            // =====================================
+
+            Route::get('/courses', [CourseController::class, 'index'])
+                ->name('courses.index');
+
+            Route::get('/courses/create', [CourseController::class, 'create'])
+                ->name('courses.create');
+
+            Route::post('/courses', [CourseController::class, 'store'])
+                ->name('courses.store');
+
+            Route::put('/courses/{course}', [CourseController::class, 'update'])
+                ->name('courses.update');
+
+            Route::delete('/courses/{course}', [CourseController::class, 'destroy'])
+                ->name('courses.destroy');
         });
 
 

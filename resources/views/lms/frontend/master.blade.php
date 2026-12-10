@@ -23,6 +23,31 @@
     <link rel="stylesheet" href="{{ asset('/template/lms/main-files') }}/css/default.css">
     <link rel="stylesheet" href="{{ asset('/template/lms/main-files') }}/css/style.css">
     <link rel="stylesheet" href="{{ asset('/template/lms/main-files') }}/css/responsive.css">
+
+    <style>
+        .pc-price {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            justify-content: center;
+            min-width: 125px;
+        }
+
+        .course-old-price {
+            font-size: 13px;
+            color: #999;
+            text-decoration: line-through;
+            line-height: 18px;
+        }
+
+        .course-final-price {
+            font-size: 19px;
+            font-weight: 600;
+            color: #00b89c;
+            line-height: 25px;
+            white-space: nowrap;
+        }
+    </style>
 </head>
 
 <body>
@@ -439,34 +464,52 @@
                 <div class="row justify-content-md-between justify-content-center align-items-end">
                     <div class="col-xl-6 col-lg-7  col-md-9  col-sm-10 col-12">
                         <div class="title text-center text-md-left">
-                            <span class="sub-title theme-color f-500 text-uppercase d-block mb-15">Start Learning today</span>
-                            <h2 class="mb-30">Check Our <span class="f-700">Recent</span> Courses</h2>
-                            <p class="mb-0">At the Learna Education users can learn lots of things from real hoyto kokno ar fera expert</p>
+                            <span class="sub-title theme-color f-500 text-uppercase d-block mb-15">Mulai Perjalanan Belajarmu Hari Ini</span>
+                            <h2 class="mb-30">Temukan
+
+                                <span class="f-700">Berbagai Program Pembelajaran</span> Terbaru
+                            </h2>
+                            <p class="mb-0">Tingkatkan pengetahuan, kembangkan keterampilan, dan raih potensi terbaikmu bersama Dreamile International. Pelajari berbagai bidang ilmu melalui materi berkualitas dan bimbingan dari dosen serta para praktisi berpengalaman.</p>
                         </div><!-- /title -->
                     </div><!-- /col -->
                     <div class="col-xl-6 col-lg-5  col-md-3  col-sm-10 col-12 text-center text-md-right mt-25">
                         <div class="btn-2 mb-md-1 mb-5 mt--20 d-block aos-init aos-animate" data-aos="fade-up" data-aos-duration="1000">
-                            <a href="course.html" class="main-color d-inline-block position-relative f-500 text-uppercase">View All Course</a>
+                            <a href="course.html" class="main-color d-inline-block position-relative f-500 text-uppercase">Lihat Semua Kursus</a>
                         </div><!-- /btn-2 -->
                     </div><!-- /col -->
                 </div><!-- /row -->
 
                 <div class="home3-popular-course mt-110 mb-40 row justify-content-center">
+
+                    @foreach($courses as $course)
                     <div class="col-xl-4 col-lg-4  col-md-6 col-sm-12 col-12">
                         <div class="single-popular-course zoom-img-hover">
 
                             <div class="position-relative">
                                 <div class="p-course-img over-hidden position-relative">
-                                    <img class="w-100 img" src="{{ asset('/template/lms/main-files') }}/images/course/popular-course-img1.jpg" alt="course-image01">
+                                    <img class="w-100 img" src="{{ asset('storage') }}/{{ $course->thumbnail }}" alt="course-image01">
 
                                     <div class="pc-category z-index1 position-absolute">
-                                        <span class="text-white f-500 theme-bg d-inline-block py-1 px-3">Softweare</span>
+                                        <span class="text-white f-500 theme-bg d-inline-block py-1 px-3">{{ optional($course->category)->name ?? '' }}</span>
                                     </div><!-- /pc-category  -->
                                 </div><!-- /p-course img -->
-
                                 <div class="pc-author-img z-index1 position-absolute">
-                                    <img src="{{ asset('/template/lms/main-files') }}/images/course/course-author-img1.jpg" alt="">
-                                </div><!-- /author-img -->
+                                    @if(!empty(optional($course->teacher)->photo_profile))
+                                    <img
+                                        src="{{ asset('storage/' . $course->teacher->photo_profile) }}"
+                                        alt="{{ $course->teacher->name }}"
+                                        width="60"
+                                        height="60"
+                                        style="width:60px; height:60px; object-fit:cover; border-radius:50%;">
+                                    @else
+                                    <img
+                                        src="{{ asset('/template/lms/main-files/images/course/course-author-img1.jpg') }}"
+                                        alt="Course Author"
+                                        width="60"
+                                        height="60"
+                                        style="width:60px; height:60px; object-fit:cover; border-radius:50%;">
+                                    @endif
+                                </div>
                             </div>
 
                             <div class="popular-course-content-wrapper bg-white pt-25 pl-30 pr-30">
@@ -477,27 +520,39 @@
                                         </li>
                                     </ul><!-- /review-ratting -->
                                     <div class="p-c-review">
-                                        <p class="mb-0">243 Review</p>
+                                        <p class="mb-0">- Review</p>
                                     </div><!-- /p-c-review -->
                                 </div><!-- /popular-course-review -->
 
                                 <div class="single-popular-course-content primary-border-bottom pb-6">
                                     <h3>
-                                        <a href="course-details.html">Design for the web with Abobe Illustrator and photoshop</a>
+                                        <a href="course-details.html">{{ $course->title ?? '' }}</a>
                                     </h3>
                                     <p class="admin mb-2">
-                                        By <span class="theme-color f-500 d-inline-block">Cristofer Neilson</span>
+                                        By <span class="theme-color f-500 d-inline-block">{{ optional($course->teacher)->name ?? '' }}</span>
                                     </p>
-                                    <p>At torem ipsum conse icing elit, sed do eiusmod tempor iur onre dol ...</p>
+                                    <p>{{ Str::limit($course->description, 100, ' ...') }}</p>
                                 </div><!-- /course-content -->
 
                                 <div class="pc-info d-flex align-items-center justify-content-between pt-12 pb-15">
                                     <p class="pc-student mb-0">
                                         <span><i class="fal fa-user"></i></span>
-                                        3584
+                                        -
                                     </p>
-                                    <div class="pc-price">
-                                        <span class="primary-color f-500 d-inline-block">$199</span>
+                                    <div class="pc-price text-end">
+                                        @if($course->discount_price !== null && $course->discount_price < $course->price)
+                                            <div class="course-old-price">
+                                                Rp {{ number_format($course->price, 0, ',', '.') }}
+                                            </div>
+
+                                            <div class="course-final-price">
+                                                Rp {{ number_format($course->discount_price, 0, ',', '.') }}
+                                            </div>
+                                            @else
+                                            <div class="course-final-price">
+                                                Rp {{ number_format($course->price, 0, ',', '.') }}
+                                            </div>
+                                            @endif
                                     </div>
                                 </div>
                             </div><!-- /popular-course-content-wrapper -->
@@ -505,270 +560,9 @@
                         </div><!-- /single-course -->
                     </div><!-- /col -->
 
-                    <div class="col-xl-4 col-lg-4  col-md-6 col-sm-12 col-12">
-                        <div class="single-popular-course zoom-img-hover">
+                    @endforeach
 
-                            <div class="position-relative">
-                                <div class="p-course-img over-hidden position-relative">
-                                    <img class="w-100 img" src="{{ asset('/template/lms/main-files') }}/images/course/popular-course-img2.jpg" alt="course-image01">
 
-                                    <div class="pc-category z-index1 position-absolute">
-                                        <span class="text-white f-500 theme-bg d-inline-block py-1 px-3">Softweare</span>
-                                    </div><!-- /pc-category  -->
-                                </div><!-- /p-course img -->
-
-                                <div class="pc-author-img z-index1 position-absolute">
-                                    <img src="{{ asset('/template/lms/main-files') }}/images/course/course-author-img2.jpg" alt="">
-                                </div><!-- /author-img -->
-                            </div>
-
-                            <div class="popular-course-content-wrapper bg-white pt-25 pl-30 pr-30">
-                                <div class="popular-course-review d-flex align-items-center mb-1">
-                                    <ul class="review-ratting mr-10">
-                                        <li>
-                                            <span><i class="fa fa-star"></i></span><span><i class="fa fa-star"></i></span><span><i class="fa fa-star"></i></span><span><i class="fa fa-star"></i></span> <span><i class="fa fa-star"></i></span>
-                                        </li>
-                                    </ul><!-- /review-ratting -->
-                                    <div class="p-c-review">
-                                        <p class="mb-0">243 Review</p>
-                                    </div><!-- /p-c-review -->
-                                </div><!-- /popular-course-review -->
-
-                                <div class="single-popular-course-content primary-border-bottom bg-white pb-6">
-                                    <h3>
-                                        <a href="course-details.html">Design for the web with Abobe Illustrator and photoshop</a>
-                                    </h3>
-                                    <p class="admin mb-2">
-                                        By <span class="theme-color f-500 d-inline-block">Cristofer Neilson</span>
-                                    </p>
-                                    <p>At torem ipsum conse icing elit, sed do eiusmod tempor iur onre dol ...</p>
-                                </div><!-- /course-content -->
-
-                                <div class="pc-info d-flex align-items-center justify-content-between pt-12 pb-15">
-                                    <p class="pc-student mb-0">
-                                        <span><i class="fal fa-user"></i></span>
-                                        3584
-                                    </p>
-                                    <div class="pc-price">
-                                        <span class="primary-color f-500 d-inline-block">$199</span>
-                                    </div>
-                                </div>
-                            </div><!-- /popular-course-content-wrapper -->
-
-                        </div><!-- /single-course -->
-                    </div><!-- /col -->
-
-                    <div class="col-xl-4 col-lg-4  col-md-6 col-sm-12 col-12">
-                        <div class="single-popular-course zoom-img-hover">
-
-                            <div class="position-relative">
-                                <div class="p-course-img over-hidden position-relative">
-                                    <img class="w-100 img" src="{{ asset('/template/lms/main-files') }}/images/course/popular-course-img3.jpg" alt="course-image01">
-
-                                    <div class="pc-category z-index1 position-absolute">
-                                        <span class="text-white f-500 theme-bg d-inline-block py-1 px-3">Softweare</span>
-                                    </div><!-- /pc-category  -->
-                                </div><!-- /p-course img -->
-
-                                <div class="pc-author-img z-index1 position-absolute">
-                                    <img src="{{ asset('/template/lms/main-files') }}/images/course/course-author-img3.jpg" alt="">
-                                </div><!-- /author-img -->
-                            </div>
-
-                            <div class="popular-course-content-wrapper bg-white pt-25 pl-30 pr-30">
-                                <div class="popular-course-review d-flex align-items-center mb-1">
-                                    <ul class="review-ratting mr-10">
-                                        <li>
-                                            <span><i class="fa fa-star"></i></span><span><i class="fa fa-star"></i></span><span><i class="fa fa-star"></i></span><span><i class="fa fa-star"></i></span> <span><i class="fa fa-star"></i></span>
-                                        </li>
-                                    </ul><!-- /review-ratting -->
-                                    <div class="p-c-review">
-                                        <p class="mb-0">243 Review</p>
-                                    </div><!-- /p-c-review -->
-                                </div><!-- /popular-course-review -->
-
-                                <div class="single-popular-course-content primary-border-bottom bg-white pb-6">
-                                    <h3>
-                                        <a href="course-details.html">Design for the web with Abobe Illustrator and photoshop</a>
-                                    </h3>
-                                    <p class="admin mb-2">
-                                        By <span class="theme-color f-500 d-inline-block">Cristofer Neilson</span>
-                                    </p>
-                                    <p>At torem ipsum conse icing elit, sed do eiusmod tempor iur onre dol ...</p>
-                                </div><!-- /course-content -->
-
-                                <div class="pc-info d-flex align-items-center justify-content-between pt-12 pb-15">
-                                    <p class="pc-student mb-0">
-                                        <span><i class="fal fa-user"></i></span>
-                                        3584
-                                    </p>
-                                    <div class="pc-price">
-                                        <span class="primary-color f-500 d-inline-block">$199</span>
-                                    </div>
-                                </div>
-                            </div><!-- /popular-course-content-wrapper -->
-
-                        </div><!-- /single-course -->
-                    </div><!-- /col -->
-
-                    <div class="col-xl-4 col-lg-4  col-md-6 col-sm-12 col-12">
-                        <div class="single-popular-course zoom-img-hover">
-
-                            <div class="position-relative">
-                                <div class="p-course-img over-hidden position-relative z-index-1">
-                                    <img class="w-100 img" src="{{ asset('/template/lms/main-files') }}/images/course/popular-course-img4.jpg" alt="course-image01">
-
-                                    <div class="pc-category z-index1 position-absolute">
-                                        <span class="text-white f-500 theme-bg d-inline-block py-1 px-3">Software</span>
-                                    </div><!-- /pc-category  -->
-                                </div><!-- /p-course img -->
-
-                                <div class="pc-author-img z-index1 position-absolute">
-                                    <img src="{{ asset('/template/lms/main-files') }}/images/course/course-author-img1.jpg" alt="">
-                                </div><!-- /author-img -->
-                            </div>
-
-                            <div class="popular-course-content-wrapper bg-white pt-25 pl-30 pr-30">
-                                <div class="popular-course-review d-flex align-items-center mb-1">
-                                    <ul class="review-ratting mr-10">
-                                        <li>
-                                            <span><i class="fa fa-star"></i></span><span><i class="fa fa-star"></i></span><span><i class="fa fa-star"></i></span><span><i class="fa fa-star"></i></span> <span><i class="fa fa-star"></i></span>
-                                        </li>
-                                    </ul><!-- /review-ratting -->
-                                    <div class="p-c-review">
-                                        <p class="mb-0">243 Review</p>
-                                    </div><!-- /p-c-review -->
-                                </div><!-- /popular-course-review -->
-
-                                <div class="single-popular-course-content primary-border-bottom bg-white pb-6">
-                                    <h3>
-                                        <a href="course-details.html">Design for the web with Abobe Illustrator and photoshop</a>
-                                    </h3>
-                                    <p class="admin mb-2">
-                                        By <span class="theme-color f-500 d-inline-block">Cristofer Neilson</span>
-                                    </p>
-                                    <p>At torem ipsum conse icing elit, sed do eiusmod tempor iur onre dol ...</p>
-                                </div><!-- /course-content -->
-
-                                <div class="pc-info d-flex align-items-center justify-content-between pt-12 pb-15">
-                                    <p class="pc-student mb-0">
-                                        <span><i class="fal fa-user"></i></span>
-                                        3584
-                                    </p>
-                                    <div class="pc-price">
-                                        <span class="primary-color f-500 d-inline-block">$199</span>
-                                    </div>
-                                </div>
-                            </div><!-- /popular-course-content-wrapper -->
-
-                        </div><!-- /single-course -->
-                    </div><!-- /col -->
-
-                    <div class="col-xl-4 col-lg-4  col-md-6 col-sm-12 col-12">
-                        <div class="single-popular-course zoom-img-hover">
-
-                            <div class="position-relative">
-                                <div class="p-course-img over-hidden position-relative">
-                                    <img class="w-100 img" src="{{ asset('/template/lms/main-files') }}/images/course/popular-course-img5.jpg" alt="course-image01">
-
-                                    <div class="pc-category z-index1 position-absolute">
-                                        <span class="text-white f-500 theme-bg d-inline-block py-1 px-3">Softweare</span>
-                                    </div><!-- /pc-category  -->
-                                </div><!-- /p-course img -->
-
-                                <div class="pc-author-img z-index1 position-absolute">
-                                    <img src="{{ asset('/template/lms/main-files') }}/images/course/course-author-img1.jpg" alt="">
-                                </div><!-- /author-img -->
-                            </div>
-
-                            <div class="popular-course-content-wrapper bg-white pt-25 pl-30 pr-30">
-                                <div class="popular-course-review d-flex align-items-center mb-1">
-                                    <ul class="review-ratting mr-10">
-                                        <li>
-                                            <span><i class="fa fa-star"></i></span><span><i class="fa fa-star"></i></span><span><i class="fa fa-star"></i></span><span><i class="fa fa-star"></i></span> <span><i class="fa fa-star"></i></span>
-                                        </li>
-                                    </ul><!-- /review-ratting -->
-                                    <div class="p-c-review">
-                                        <p class="mb-0">243 Review</p>
-                                    </div><!-- /p-c-review -->
-                                </div><!-- /popular-course-review -->
-
-                                <div class="single-popular-course-content primary-border-bottom bg-white pb-6">
-                                    <h3>
-                                        <a href="course-details.html">Design for the web with Abobe Illustrator and photoshop</a>
-                                    </h3>
-                                    <p class="admin mb-2">
-                                        By <span class="theme-color f-500 d-inline-block">Cristofer Neilson</span>
-                                    </p>
-                                    <p>At torem ipsum conse icing elit, sed do eiusmod tempor iur onre dol ...</p>
-                                </div><!-- /course-content -->
-
-                                <div class="pc-info d-flex align-items-center justify-content-between pt-12 pb-15">
-                                    <p class="pc-student mb-0">
-                                        <span><i class="fal fa-user"></i></span>
-                                        3584
-                                    </p>
-                                    <div class="pc-price">
-                                        <span class="primary-color f-500 d-inline-block">$199</span>
-                                    </div>
-                                </div>
-                            </div><!-- /popular-course-content-wrapper -->
-
-                        </div><!-- /single-course -->
-                    </div><!-- /col -->
-
-                    <div class="col-xl-4 col-lg-4  col-md-6 col-sm-12 col-12">
-                        <div class="single-popular-course zoom-img-hover">
-
-                            <div class="position-relative">
-                                <div class="p-course-img over-hidden position-relative">
-                                    <img class="w-100 img" src="{{ asset('/template/lms/main-files') }}/images/course/popular-course-img6.jpg" alt="course-image01">
-
-                                    <div class="pc-category z-index1 position-absolute">
-                                        <span class="text-white f-500 theme-bg d-inline-block py-1 px-3">Softweare</span>
-                                    </div><!-- /pc-category  -->
-                                </div><!-- /p-course img -->
-
-                                <div class="pc-author-img z-index1 position-absolute">
-                                    <img src="{{ asset('/template/lms/main-files') }}/images/course/course-author-img3.jpg" alt="">
-                                </div><!-- /author-img -->
-                            </div>
-
-                            <div class="popular-course-content-wrapper bg-white pt-25 pl-30 pr-30">
-                                <div class="popular-course-review d-flex align-items-center mb-1">
-                                    <ul class="review-ratting mr-10">
-                                        <li>
-                                            <span><i class="fa fa-star"></i></span><span><i class="fa fa-star"></i></span><span><i class="fa fa-star"></i></span><span><i class="fa fa-star"></i></span> <span><i class="fa fa-star"></i></span>
-                                        </li>
-                                    </ul><!-- /review-ratting -->
-                                    <div class="p-c-review">
-                                        <p class="mb-0">243 Review</p>
-                                    </div><!-- /p-c-review -->
-                                </div><!-- /popular-course-review -->
-
-                                <div class="single-popular-course-content primary-border-bottom bg-white pb-6">
-                                    <h3>
-                                        <a href="course-details.html">Design for the web with Abobe Illustrator and photoshop</a>
-                                    </h3>
-                                    <p class="admin mb-2">
-                                        By <span class="theme-color f-500 d-inline-block">Cristofer Neilson</span>
-                                    </p>
-                                    <p>At torem ipsum conse icing elit, sed do eiusmod tempor iur onre dol ...</p>
-                                </div><!-- /course-content -->
-
-                                <div class="pc-info d-flex align-items-center justify-content-between pt-12 pb-15">
-                                    <p class="pc-student mb-0">
-                                        <span><i class="fal fa-user"></i></span>
-                                        3584
-                                    </p>
-                                    <div class="pc-price">
-                                        <span class="primary-color f-500 d-inline-block">$199</span>
-                                    </div>
-                                </div>
-                            </div><!-- /popular-course-content-wrapper -->
-
-                        </div><!-- /single-course -->
-                    </div><!-- /col -->
                 </div><!-- /row -->
 
             </div><!-- /container -->
@@ -805,22 +599,23 @@
                                 <img class="border-0" src="{{ asset('/template/lms/main-files') }}/images/about/home4-about-dots.png" alt="">
                             </div>
                             <div class="hm4-about-img1 tilt position-absolute z-index-1">
-                                <img src="{{ asset('/template/lms/main-files') }}/images/about/home4-about-img1.jpg" class="mr-3" alt="">
+                                <img src="{{ asset('storage/lms/homepage/growup1.webp') }}" class="mr-3" alt="">
                             </div>
                             <div class="hm4-about-img2 tilt text-right position-relative">
-                                <img src="{{ asset('/template/lms/main-files') }}/images/about/home4-about-img2.jpg" alt="">
+                                <img src="{{ asset('storage/lms/homepage/growup2.webp') }}" class="mr-3" alt="">
                             </div>
                         </div>
                     </div><!-- /col -->
 
                     <div class="col-xl-6 offset-xl-1 col-lg-6 col-md-12 col-sm-12 col-12" data-aos="fade-left" data-aos-duration="2000" data-aos-delay="150">
                         <div class="about-content home4-about-content pt-80 pb-90 title2 pl-0 pr-xl-5">
-                            <span class="text-uppercase theme-color f-500 mb-2 d-block">Growup Your Skill</span>
-                            <h2 class="mb-30">Learn Anything You Want Today</h2>
-                            <p class="pb-10">Dunt ut labore et dolore ma gna aliquaim ad minim vul koreo laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate.</p>
-                            <p>Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim</p>
+                            <span class="text-uppercase theme-color f-500 mb-2 d-block">Tingkatkan Kualitas Dirimu</span>
+                            <h2 class="mb-30">Belajar, Berkembang, dan Raih Masa Depan yang Lebih Baik</h2>
+                            <p class="pb-10">Temukan berbagai program pembelajaran yang dirancang untuk meningkatkan pengetahuan, keterampilan, dan kompetensi Anda. Belajar dari para pengajar berpengalaman melalui materi interaktif dan pembelajaran yang fleksibel, kapan saja dan di mana saja.
+
+                                Dreamile International hadir sebagai ruang belajar dan pengembangan diri untuk membantu Anda meraih potensi terbaik dan mempersiapkan masa depan yang lebih gemilang.</p>
                             <div class="home4-btn1 transition5 mt-55">
-                                <a href="login.html" class="btn text-white text-uppercase f-500 transition5">Sign Up</a>
+                                <a href="login.html" class="btn text-white text-uppercase f-500 transition5">Daftar</a>
                             </div><!-- /btn -->
                         </div><!-- /about-content -->
                     </div><!-- /col -->
@@ -861,9 +656,9 @@
                 <div class="row justify-content-center">
                     <div class="col-xl-7 col-lg-7 col-md-10 col-sm-12 col-12">
                         <div class="title text-center">
-                            <span class="sub-title theme-color f-500 text-uppercase d-block mb-15">We are awesome</span>
-                            <h2 class="mb-30"><span class="f-700">World Class</span> Educatoin for <span class="f-700">Everyone</span></h2>
-                            <p class="pb-0 mb-0">Nullam at elementum odque auctor dui. Donec non nunc sodales massa finibus impe tomaer majhe keu rdiet.</p>
+                            <span class="sub-title theme-color f-500 text-uppercase d-block mb-15">Mengapa Memilih Kami</span>
+                            <h2 class="mb-30"><span class="f-700">Wujudkan Potensi</span> Terbaik <span class="f-700">Bersama Dreamile International</span></h2>
+                            <p class="pb-0 mb-0">Dreamile menghadirkan pengalaman belajar yang berkualitas melalui program pembelajaran terarah, materi yang relevan, dan pengajar berpengalaman. Kami berkomitmen membantu setiap peserta meningkatkan pengetahuan, mengembangkan keterampilan, serta mempersiapkan diri untuk meraih masa depan yang lebih baik.</p>
                         </div><!-- /title -->
                     </div><!-- /col -->
                 </div><!-- /row -->

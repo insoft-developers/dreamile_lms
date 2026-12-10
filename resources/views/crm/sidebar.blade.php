@@ -29,6 +29,8 @@ request()->is('level');
 $userMenu = request()->is('user');
 
 $courseMenu =
+request()->is('lms/admin/courses') ||
+request()->is('lms/admin/courses/*')||
 request()->is('lms/admin/course-categories') ||
 request()->is('lms/admin/course-categories/*');
 
@@ -252,6 +254,10 @@ request()->is('message_detail_report/*');
                         <li class="slide pe-nav-content1">
                             <a href="javascript:void(0)">Courses</a>
                         </li>
+                         @if (
+                        Auth::guard('web')->check() &&
+                        (int) Auth::guard('web')->user()->is_lms_admin === 1
+                        )
 
                         <li class="pe-slide-item">
                             <a href="{{ route('lms.admin.course-categories.index') }}"
@@ -259,13 +265,21 @@ request()->is('message_detail_report/*');
                                 Course Category
                             </a>
                         </li>
+                        @endif
+
+                         @if (
+                        Auth::guard('web')->check() &&
+                        (int) Auth::guard('web')->user()->is_lms_admin === 1
+                        )
 
                         <li class="pe-slide-item">
-                            <a href="{{ url('teacher') }}"
-                                class="pe-nav-link {{ request()->is('teacher') ? 'active' : '' }}">
-                                Courses Data
+                            <a href="{{ route('lms.admin.courses.index') }}"
+                               class="pe-nav-link {{ request()->is('lms/admin/courses') || request()->is('lms/admin/courses/*') ? 'active' : '' }}">
+                                Course Data
                             </a>
                         </li>
+
+                        @endif
 
                     </ul>
                 </li>
