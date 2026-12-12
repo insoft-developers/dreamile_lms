@@ -38,6 +38,7 @@ use App\Http\Controllers\LMS\ClassScheduleController;
 use App\Http\Controllers\LMS\ClassStudentController;
 use App\Http\Controllers\LMS\CourseCategoryController;
 use App\Http\Controllers\LMS\CourseController;
+use App\Http\Controllers\LMS\NewsController;
 use App\Http\Controllers\LMS\StudentAccountController;
 use App\Http\Controllers\LMS\TeacherAssignmentController;
 use App\Http\Controllers\LMS\TeacherAssignmentQuestionController;
@@ -225,6 +226,23 @@ Route::middleware(['auth'])->group(function () {
 
             Route::delete('/courses/{course}', [CourseController::class, 'destroy'])
                 ->name('courses.destroy');
+
+            Route::get('/news', [NewsController::class, 'index'])
+                ->name('news.index');
+
+
+
+            Route::post('/news', [NewsController::class, 'store'])
+                ->name('news.store');
+
+            Route::put('/news/{news}', [NewsController::class, 'update'])
+                ->name('news.update');
+
+            Route::delete('/news/{news}', [NewsController::class, 'destroy'])
+                ->name('news.destroy');
+
+            Route::post('/news/upload-image', [NewsController::class, 'uploadImage'])
+                ->name('news.upload-image');
         });
 
 
@@ -453,6 +471,9 @@ Route::prefix('lms/mahasiswa')
     ->name('lms.mahasiswa.')
     ->group(function () {
         Route::get('/', [MainController::class, 'index']);
+        Route::get('/berita', [MainController::class, 'berita']);
+        Route::get('/berita/{slug}', [MainController::class, 'beritaDetail']);
+        Route::get('/berita/kategori/{category}', [MainController::class, 'beritaKategori'])->name('news.category');
     });
 
 
