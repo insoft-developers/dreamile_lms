@@ -44,6 +44,13 @@ use App\Http\Controllers\LMS\TeacherAssignmentController;
 use App\Http\Controllers\LMS\TeacherAssignmentQuestionController;
 use App\Http\Controllers\LMS\TeacherClassController;
 use App\Http\Controllers\LMS\TeacherController;
+
+
+use App\Http\Controllers\LMS\TeacherCourseController;
+use App\Http\Controllers\LMS\TeacherCourseSectionController;
+use App\Http\Controllers\LMS\TeacherCourseLessonController;
+
+
 use App\Http\Controllers\LMS\TeacherExamController;
 use App\Http\Controllers\LMS\TeacherExamQuestionController;
 use App\Http\Controllers\LMS\TeacherMaterialController;
@@ -461,6 +468,59 @@ Route::middleware(['teacher.access'])
 
         Route::get('/jadwal-mengajar', [TeacherScheduleController::class, 'index'])
             ->name('teacher.jadwal');
+
+
+
+        // =====================================
+        // KURSUS DOSEN
+        // =====================================
+
+        Route::get('/kursus-saya', [TeacherCourseController::class, 'index'])
+            ->name('teacher.courses.index');
+
+        Route::get('/kursus-saya/{course}', [TeacherCourseController::class, 'show'])
+            ->name('teacher.courses.show');
+
+
+        // =====================================
+        // KELOLA BAB / MODUL KURSUS
+        // =====================================
+
+        Route::post(
+            '/kursus-saya/{course}/sections',
+            [TeacherCourseSectionController::class, 'store']
+        )->name('teacher.courses.sections.store');
+
+        Route::put(
+            '/kursus-saya/{course}/sections/{section}',
+            [TeacherCourseSectionController::class, 'update']
+        )->name('teacher.courses.sections.update');
+
+        Route::delete(
+            '/kursus-saya/{course}/sections/{section}',
+            [TeacherCourseSectionController::class, 'destroy']
+        )->name('teacher.courses.sections.destroy');
+
+
+        // =====================================
+        // KELOLA MATERI / LESSON
+        // =====================================
+
+        Route::post(
+            '/kursus-saya/{course}/sections/{section}/lessons',
+            [TeacherCourseLessonController::class, 'store']
+        )->name('teacher.courses.lessons.store');
+
+        Route::put(
+            '/kursus-saya/{course}/sections/{section}/lessons/{lesson}',
+            [TeacherCourseLessonController::class, 'update']
+        )->name('teacher.courses.lessons.update');
+
+        Route::delete(
+            '/kursus-saya/{course}/sections/{section}/lessons/{lesson}',
+            [TeacherCourseLessonController::class, 'destroy']
+        )->name('teacher.courses.lessons.destroy');
+
 
 
 
