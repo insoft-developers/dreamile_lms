@@ -124,7 +124,7 @@
                                         </li>
 
                                         <li><a href="about.html">Tentang</a></li>
-                                        <li><a href="about.html">Kursus</a></li>
+                                        <li><a href="{{ url('/lms/mahasiswa/courses') }}">Kursus</a></li>
                                         <li><a href="{{ url('/lms/mahasiswa/berita') }}">Berita</a></li>
                                         <li><a href="about.html">Komunitas</a></li>
                                         <li><a href="about.html">Kontak</a></li>
@@ -272,7 +272,7 @@
 
     <!-- ====== footer-area-start ============================================ -->
     <footer>
-        <div class="footer-area home4-footer-bg home2 pt-100 pb-60">
+        <div class="footer-area home4-footer-bg home2 pt-50 pb-60">
             <div class="footer-top home4 pt-120 pb-70">
                 <div class="container">
                     <div class="row">

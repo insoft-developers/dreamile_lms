@@ -378,7 +378,9 @@
                                             'status' => $course->status,
                                             'sort_order' => $course->sort_order,
                                             'thumbnail' => $course->thumbnail,
-                                            'detail_image' => $course->detail_image
+                                            'list_image' => $course->list_image,
+                                            'detail_image' => $course->detail_image,
+
                                         ]) }}">
                                         <i class="ri-edit-line"></i>
                                     </button>

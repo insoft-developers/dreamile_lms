@@ -474,6 +474,8 @@ Route::prefix('lms/mahasiswa')
         Route::get('/berita', [MainController::class, 'berita']);
         Route::get('/berita/{slug}', [MainController::class, 'beritaDetail']);
         Route::get('/berita/kategori/{category}', [MainController::class, 'beritaKategori'])->name('news.category');
+
+        Route::get('/courses', [MainController::class, 'courses']);
     });
 
 

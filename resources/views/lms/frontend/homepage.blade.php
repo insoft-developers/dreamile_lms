@@ -192,13 +192,13 @@
 
                                         <h3>
                                             <a class="text-white text-uppercase"
-                                                href="{{ url('/lms/kursus/kategori/' . $category->slug) }}">
+                                                href="{{ url('/lms/mahasiswa/courses?category=' . $category->slug) }}">
                                                 {{ $category->name }}
                                             </a>
                                         </h3>
 
                                         <span class="text-white mb-2 d-block text-uppercase">
-                                            {{ $category->courses_count ?? 0 }} KURSUS
+                                            {{ $category->courses->count() ?? 0 }} KURSUS
                                         </span>
 
                                     </div>
@@ -243,7 +243,7 @@
                     </div><!-- /col -->
                     <div class="col-xl-6 col-lg-5  col-md-3  col-sm-10 col-12 text-center text-md-right mt-25">
                         <div class="btn-2 mb-md-1 mb-5 mt--20 d-block aos-init aos-animate" data-aos="fade-up" data-aos-duration="1000">
-                            <a href="course.html" class="main-color d-inline-block position-relative f-500 text-uppercase">Lihat Semua Kursus</a>
+                            <a href="{{ url('/lms/mahasiswa/courses') }}" class="main-color d-inline-block position-relative f-500 text-uppercase">Lihat Semua Kursus</a>
                         </div><!-- /btn-2 -->
                     </div><!-- /col -->
                 </div><!-- /row -->

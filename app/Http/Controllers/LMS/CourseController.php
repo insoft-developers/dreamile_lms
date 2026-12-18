@@ -126,6 +126,13 @@ class CourseController extends Controller
                 'max:5120',
             ],
 
+            'list_image' => [
+                'required',
+                'image',
+                'mimes:jpg,jpeg,png,webp',
+                'max:5120',
+            ],
+
             'detail_image' => [
                 'nullable',
                 'image',
@@ -168,6 +175,8 @@ class CourseController extends Controller
             'thumbnail'
         );
 
+        $listImagePath = null;
+
         $detailImagePath = null;
 
         try {
@@ -178,6 +187,11 @@ class CourseController extends Controller
                 );
             }
 
+            $listImagePath = $this->processImage(
+                $request->file('list_image'),
+                'list'
+            );
+
             Course::create([
                 'category_id' => $validated['category_id'],
                 'teacher_id' => $validated['teacher_id'] ?? null,
@@ -186,6 +200,7 @@ class CourseController extends Controller
                 'description' => $validated['description'] ?? null,
                 'what_you_learn' => $validated['what_you_learn'] ?? null,
                 'thumbnail' => $thumbnailPath,
+                'list_image' => $listImagePath,
                 'detail_image' => $detailImagePath,
                 'price' => $validated['price'],
                 'discount_price' => $validated['discount_price'] ?? null,
@@ -194,12 +209,17 @@ class CourseController extends Controller
                 'access_duration_months' => $validated['access_duration_months'],
                 'status' => $validated['status'],
                 'sort_order' => $validated['sort_order'] ?? 0,
+
             ]);
         } catch (\Throwable $e) {
             Storage::disk('public')->delete($thumbnailPath);
 
             if ($detailImagePath) {
                 Storage::disk('public')->delete($detailImagePath);
+            }
+
+            if ($listImagePath) {
+                Storage::disk('public')->delete($listImagePath);
             }
 
             throw $e;
@@ -231,6 +251,12 @@ class CourseController extends Controller
             'description' => ['nullable', 'string'],
             'what_you_learn' => ['nullable', 'string'],
             'thumbnail' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+            'list_image' => [
+                'nullable',
+                'image',
+                'mimes:jpg,jpeg,png,webp',
+                'max:5120',
+            ],
             'detail_image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
             'price' => ['required', 'numeric', 'min:0'],
             'discount_price' => ['nullable', 'numeric', 'min:0', 'lte:price'],
@@ -242,16 +268,25 @@ class CourseController extends Controller
         ]);
 
         $oldThumbnail = $course->thumbnail;
+        $oldListImage = $course->list_image;
         $oldDetailImage = $course->detail_image;
 
         $newThumbnail = null;
         $newDetailImage = null;
+        $newListImage = null;
 
         try {
             if ($request->hasFile('thumbnail')) {
                 $newThumbnail = $this->processImage(
                     $request->file('thumbnail'),
                     'thumbnail'
+                );
+            }
+
+            if ($request->hasFile('list_image')) {
+                $newListImage = $this->processImage(
+                    $request->file('list_image'),
+                    'list'
                 );
             }
 
@@ -270,6 +305,7 @@ class CourseController extends Controller
                 'description' => $validated['description'] ?? null,
                 'what_you_learn' => $validated['what_you_learn'] ?? null,
                 'thumbnail' => $newThumbnail ?? $oldThumbnail,
+                'list_image' => $newListImage ?? $oldListImage,
                 'detail_image' => $newDetailImage ?? $oldDetailImage,
                 'price' => $validated['price'],
                 'discount_price' => $validated['discount_price'] ?? null,
@@ -284,6 +320,10 @@ class CourseController extends Controller
                 Storage::disk('public')->delete($newThumbnail);
             }
 
+            if ($newListImage) {
+                Storage::disk('public')->delete($newListImage);
+            }
+
             if ($newDetailImage) {
                 Storage::disk('public')->delete($newDetailImage);
             }
@@ -293,6 +333,10 @@ class CourseController extends Controller
 
         if ($newThumbnail && $oldThumbnail) {
             Storage::disk('public')->delete($oldThumbnail);
+        }
+
+        if ($newListImage && $oldListImage) {
+            Storage::disk('public')->delete($oldListImage);
         }
 
         if ($newDetailImage && $oldDetailImage) {
@@ -315,6 +359,10 @@ class CourseController extends Controller
             Storage::disk('public')->delete($course->thumbnail);
         }
 
+        if ($course->list_image) {
+            Storage::disk('public')->delete($course->list_image);
+        }
+
         if ($course->detail_image) {
             Storage::disk('public')->delete($course->detail_image);
         }
@@ -329,9 +377,14 @@ class CourseController extends Controller
      */
     private function processImage($source, string $type): string
     {
+
+
         if ($type === 'thumbnail') {
             $width = 480;
             $height = 320;
+        } elseif ($type === 'list') {
+            $width = 370;
+            $height = 240;
         } else {
             $width = 1200;
             $height = 600;

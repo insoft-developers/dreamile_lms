@@ -112,7 +112,7 @@ class MainController extends Controller
         $recentNews = News::where('status', 'published')
             ->whereNotNull('published_at')
             ->where('published_at', '<=', now())
-           
+
             ->latest('published_at')
             ->take(5)
             ->get();
@@ -122,6 +122,40 @@ class MainController extends Controller
             'categories',
             'category',
             'recentNews'
+        ));
+    }
+
+
+
+
+    public function courses()
+    {
+        $query = Course::with(['category', 'teacher'])
+            ->where('status', 'published');
+
+        if (request()->filled('category')) {
+
+            $category = CourseCategory::where('slug', request('category'))->first();
+
+            if ($category) {
+                $query->where('category_id', $category->id);
+            } else {
+                // Slug kategori tidak ditemukan
+                $query->whereRaw('1 = 0');
+            }
+        }
+
+        
+        $courses = $query
+            ->orderBy('sort_order', 'asc')
+            ->orderBy('created_at', 'desc')
+            ->paginate(9);
+
+        $categories = CourseCategory::orderBy('name', 'asc')->get();
+
+        return view('lms.frontend.courses', compact(
+            'courses',
+            'categories'
         ));
     }
 }

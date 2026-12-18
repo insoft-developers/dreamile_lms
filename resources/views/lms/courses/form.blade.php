@@ -78,7 +78,7 @@
                             </select>
                         </div>
 
-                       
+
 
                         <div class="col-md-3">
                             <label class="form-label">Bahasa *</label>
@@ -124,7 +124,7 @@
                             <hr>
                         </div>
 
-                        <div class="col-md-6">
+                        <div class="col-md-4">
                             <label class="form-label">Thumbnail Course *</label>
                             <input type="file"
                                 name="thumbnail"
@@ -140,7 +140,30 @@
                             <img id="previewThumbnail" class="image-preview" alt="Preview thumbnail">
                         </div>
 
-                        <div class="col-md-6">
+                        <div class="col-md-4">
+                            <label class="form-label">Gambar List Course (370 × 240)</label>
+
+                            <input type="file"
+                                name="list_image"
+                                id="course_list_image"
+                                class="form-control"
+                                accept="image/*"
+                                onchange="previewImage(this, 'previewList')">
+
+                            <small class="text-muted">
+                                Gambar daftar course, 370 × 240 px. Maksimal 5 MB.
+                            </small>
+
+                            <img id="previewList"
+                                class="image-preview"
+                                alt="Preview list course">
+
+                            <small class="text-muted d-block mt-1">
+                                Kosongkan saat edit jika tidak ingin mengganti gambar.
+                            </small>
+                        </div>
+
+                        <div class="col-md-4">
                             <label class="form-label">Gambar Detail Course</label>
                             <input type="file"
                                 name="detail_image"
@@ -252,93 +275,110 @@
 </div>
 
 <script>
-document.addEventListener('DOMContentLoaded', function () {
+    document.addEventListener('DOMContentLoaded', function() {
 
-    const modal = document.getElementById('modalCourse');
+        const modal = document.getElementById('modalCourse');
 
-    modal.addEventListener('show.bs.modal', function (event) {
+        modal.addEventListener('show.bs.modal', function(event) {
 
-        const button = event.relatedTarget;
+            const button = event.relatedTarget;
 
-        if (!button || !button.dataset.course) {
-            return;
-        }
+            if (!button || !button.dataset.course) {
+                return;
+            }
 
-        const course = JSON.parse(button.dataset.course);
+            const course = JSON.parse(button.dataset.course);
 
-        const form = document.getElementById('formCourse');
+            const form = document.getElementById('formCourse');
 
-        // Action dan method
-        form.action = "{{ url('/lms/admin/courses') }}/" + course.id;
-        document.getElementById('formMethod').value = 'PUT';
+            // Action dan method
+            form.action = "{{ url('/lms/admin/courses') }}/" + course.id;
+            document.getElementById('formMethod').value = 'PUT';
 
-        // Judul modal
-        document.getElementById('modalTitle').innerText = 'Edit Course';
+            // Judul modal
+            document.getElementById('modalTitle').innerText = 'Edit Course';
 
-        // Informasi utama
-        document.getElementById('course_title').value = course.title ?? '';
-        document.getElementById('course_category').value = course.category_id ?? '';
-        document.getElementById('course_teacher').value = course.teacher_id ?? '';
-        document.getElementById('course_level').value = course.level ?? 'beginner';
-        document.getElementById('course_language').value = course.language ?? 'Indonesia';
+            // Informasi utama
+            document.getElementById('course_title').value = course.title ?? '';
+            document.getElementById('course_category').value = course.category_id ?? '';
+            document.getElementById('course_teacher').value = course.teacher_id ?? '';
+            document.getElementById('course_level').value = course.level ?? 'beginner';
+            document.getElementById('course_language').value = course.language ?? 'Indonesia';
 
-        // Deskripsi
-        document.getElementById('course_description').value = course.description ?? '';
-        document.getElementById('course_what_you_learn').value = course.what_you_learn ?? '';
+            // Deskripsi
+            document.getElementById('course_description').value = course.description ?? '';
+            document.getElementById('course_what_you_learn').value = course.what_you_learn ?? '';
 
-        // Harga dan akses
-        document.getElementById('course_price').value = course.price ?? 0;
-        document.getElementById('course_discount').value = course.discount_price ?? '';
-        document.getElementById('course_access').value = course.access_duration_months ?? 6;
+            // Harga dan akses
+            document.getElementById('course_price').value = course.price ?? 0;
+            document.getElementById('course_discount').value = course.discount_price ?? '';
+            document.getElementById('course_access').value = course.access_duration_months ?? 6;
 
-        // Pengaturan
-        document.getElementById('course_status').value = course.status ?? 'draft';
-        document.getElementById('course_sort_order').value = course.sort_order ?? 0;
+            // Pengaturan
+            document.getElementById('course_status').value = course.status ?? 'draft';
+            document.getElementById('course_sort_order').value = course.sort_order ?? 0;
 
-        // Thumbnail tidak wajib saat edit
-        document.getElementById('course_thumbnail').required = false;
+            // Thumbnail tidak wajib saat edit
+            document.getElementById('course_thumbnail').required = false;
 
-        // Preview thumbnail lama
-        const thumbnail = document.getElementById('previewThumbnail');
+            // Preview thumbnail lama
+            const thumbnail = document.getElementById('previewThumbnail');
 
-        if (course.thumbnail) {
-            thumbnail.src = "{{ asset('storage') }}/" + course.thumbnail;
-            thumbnail.style.display = 'block';
-        } else {
-            thumbnail.src = '';
-            thumbnail.style.display = 'none';
-        }
+            if (course.thumbnail) {
+                thumbnail.src = "{{ asset('storage') }}/" + course.thumbnail;
+                thumbnail.style.display = 'block';
+            } else {
+                thumbnail.src = '';
+                thumbnail.style.display = 'none';
+            }
 
-        // Preview gambar detail lama
-        const detail = document.getElementById('previewDetail');
+            // Preview gambar list lama
+            const listImage = document.getElementById('previewList');
 
-        if (course.detail_image) {
-            detail.src = "{{ asset('storage') }}/" + course.detail_image;
-            detail.style.display = 'block';
-        } else {
-            detail.src = '';
-            detail.style.display = 'none';
-        }
+            if (course.list_image) {
+                listImage.src = "{{ asset('storage') }}/" + course.list_image;
+                listImage.style.display = 'block';
+            } else {
+                listImage.src = '';
+                listImage.style.display = 'none';
+            }
+
+
+            // Preview gambar detail lama
+            const detail = document.getElementById('previewDetail');
+
+            if (course.detail_image) {
+                detail.src = "{{ asset('storage') }}/" + course.detail_image;
+                detail.style.display = 'block';
+            } else {
+                detail.src = '';
+                detail.style.display = 'none';
+            }
+
+
+        });
+
+        // Reset modal ketika ditutup
+        modal.addEventListener('hidden.bs.modal', function() {
+            const form = document.getElementById('formCourse');
+
+            form.reset();
+
+            form.action = "{{ route('lms.admin.courses.store') }}";
+
+            document.getElementById('formMethod').value = 'POST';
+            document.getElementById('modalTitle').innerText = 'Tambah Course';
+            document.getElementById('course_thumbnail').required = true;
+
+            document.getElementById('previewThumbnail').src = '';
+            document.getElementById('previewThumbnail').style.display = 'none';
+
+            document.getElementById('previewList').src = '';
+            document.getElementById('previewList').style.display = 'none';
+
+            document.getElementById('previewDetail').src = '';
+            document.getElementById('previewDetail').style.display = 'none';
+        });
+
     });
-
-    // Reset modal ketika ditutup
-    modal.addEventListener('hidden.bs.modal', function () {
-        const form = document.getElementById('formCourse');
-
-        form.reset();
-
-        form.action = "{{ route('lms.admin.courses.store') }}";
-
-        document.getElementById('formMethod').value = 'POST';
-        document.getElementById('modalTitle').innerText = 'Tambah Course';
-        document.getElementById('course_thumbnail').required = true;
-
-        document.getElementById('previewThumbnail').src = '';
-        document.getElementById('previewThumbnail').style.display = 'none';
-
-        document.getElementById('previewDetail').src = '';
-        document.getElementById('previewDetail').style.display = 'none';
-    });
-
-});
 </script>

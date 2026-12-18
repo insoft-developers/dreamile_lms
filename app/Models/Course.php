@@ -16,6 +16,7 @@ class Course extends Model
         'description',
         'thumbnail',
         'detail_image',
+        'list_image',
         'what_you_learn',
         'price',
         'discount_price',
