@@ -136,12 +136,28 @@
                         </div><!-- /col -->
                         <div class="col-xl-2 col-lg-3 col-md-6 col-sm-4 col-4 pl-lg-0">
                             <div class="header-right d-flex align-items-center justify-content-end">
+
                                 <ul class="header-login mr-15 d-none d-sm-block">
                                     <li>
-                                        <a class="d-inline-block main-color" href="{{ route('lms.mahasiswa.login') }}" data-toggle="tooltip" data-selector="true" data-placement="bottom" title="Login / Register">
-                                            LOGIN</a>
+                                        @if(Auth::guard('student')->check())
+                                        <a class="d-inline-block main-color"
+                                            href="{{ route('lms.mahasiswa.dashboard') }}"
+                                            title="Dashboard Mahasiswa">
+                                            DASHBOARD
+                                        </a>
+                                        @else
+                                        <a class="d-inline-block main-color"
+                                            href="{{ route('lms.mahasiswa.login') }}"
+                                            data-toggle="tooltip"
+                                            data-selector="true"
+                                            data-placement="bottom"
+                                            title="Login / Register">
+                                            LOGIN
+                                        </a>
+                                        @endif
                                     </li>
-                                </ul><!-- /header-login -->
+                                </ul>
+
 
                                 <div class="my-btn d-none d-sm-block">
 

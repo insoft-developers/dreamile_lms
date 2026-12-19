@@ -542,7 +542,7 @@ Route::prefix('lms/mahasiswa')
         Route::get('/berita/{slug}', [MainController::class, 'beritaDetail']);
         Route::get('/berita/kategori/{category}', [MainController::class, 'beritaKategori'])->name('news.category');
 
-        Route::get('/courses', [MainController::class, 'courses']);
+        Route::get('/courses', [MainController::class, 'courses'])->name('courses');
         Route::get('/courses/{slug}', [MainController::class, 'courseDetail'])->name('courses.show');
 
         // Login mahasiswa
