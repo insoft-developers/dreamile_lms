@@ -5,9 +5,11 @@ namespace App\Http\Controllers\MHS;
 use App\Http\Controllers\Controller;
 use App\Models\Course;
 use App\Models\CourseCategory;
+use App\Models\CourseLesson;
 use App\Models\News;
 use App\Models\Teacher;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class MainController extends Controller
 {
@@ -145,7 +147,7 @@ class MainController extends Controller
             }
         }
 
-        
+
         $courses = $query
             ->orderBy('sort_order', 'asc')
             ->orderBy('created_at', 'desc')
@@ -157,5 +159,164 @@ class MainController extends Controller
             'courses',
             'categories'
         ));
+    }
+
+    public function courseDetail($slug)
+    {
+        $course = Course::with([
+            'category',
+            'teacher',
+            'sections.lessons',
+            'reviews',
+        ])
+            ->where('slug', $slug)
+            ->where('status', 'published')
+            ->firstOrFail();
+
+        $totalLessons = $course->sections->sum(function ($section) {
+            return $section->lessons->count();
+        });
+
+        $totalDuration = $course->sections->sum(function ($section) {
+            return $section->lessons->sum('duration_minutes');
+        });
+
+        $averageRating = round(
+            (float) $course->reviews->avg('rating'),
+            1
+        );
+
+        $totalReviews = $course->reviews->count();
+
+        $relatedCourses = Course::with(['category', 'teacher', 'reviews'])
+            ->where('status', 'published')
+            ->where('id', '!=', $course->id)
+            ->when($course->category_id, function ($query) use ($course) {
+                $query->where('category_id', $course->category_id);
+            })
+            ->orderBy('sort_order')
+            ->latest()
+            ->take(3)
+            ->get();
+
+
+        // Course lain dari instruktur yang sama
+        $instructorCourses = Course::with(['teacher', 'reviews'])
+            ->where('teacher_id', $course->teacher_id)
+            ->where('status', 'published')
+            ->where('id', '!=', $course->id)
+            ->orderBy('sort_order')
+            ->latest()
+            ->take(3)
+            ->get();
+
+        // Featured courses
+        $featuredCourses = Course::with(['teacher', 'reviews'])
+            ->where('status', 'published')
+            ->where('id', '!=', $course->id)
+            ->orderBy('sort_order')
+            ->latest()
+            ->take(3)
+            ->get();
+
+        return view('lms.frontend.course_detail', compact(
+            'course',
+            'relatedCourses',
+            'instructorCourses',
+            'featuredCourses',
+            'totalLessons',
+            'totalDuration',
+            'averageRating',
+            'totalReviews'
+        ));
+    }
+
+    public function previewLesson($slug, $lesson)
+    {
+
+
+        $lesson = CourseLesson::with([
+            'section.course.teacher',
+            'section.lessons',
+        ])
+            ->where('id', $lesson)
+            ->where('is_preview', true)
+            ->whereHas('section.course', function ($query) use ($slug) {
+                $query->where('slug', $slug)
+                    ->where('status', 'published');
+            })
+            ->firstOrFail();
+
+        $course = $lesson->section->course;
+
+        $videoEmbedUrl = null;
+
+        if ($lesson->type === 'video' && $lesson->video_url) {
+
+            $videoId = trim($lesson->video_url);
+
+            $expires = time() + 3600;
+
+            $tokenKey = config('services.bunny.stream_token_key');
+
+            $token = hash(
+                'sha256',
+                $tokenKey . $videoId . $expires
+            );
+
+            $videoEmbedUrl = 'https://iframe.mediadelivery.net/embed/'
+                . config('services.bunny.stream_library_id')
+                . '/'
+                . $videoId
+                . '?token=' . $token
+                . '&expires=' . $expires;
+        }
+
+        return view('lms.frontend.lesson_preview', compact(
+            'course',
+            'lesson',
+            'videoEmbedUrl'
+        ));
+    }
+
+
+    public function previewLessonFile($slug, $lesson)
+    {
+        $lesson = CourseLesson::where('id', $lesson)
+            ->where('type', 'file')
+            ->where('is_preview', true)
+            ->whereHas('section.course', function ($query) use ($slug) {
+                $query->where('slug', $slug)
+                    ->where('status', 'published');
+            })
+            ->firstOrFail();
+
+        abort_unless($lesson->file_path, 404);
+
+        $disk = Storage::disk('course_private');
+
+        abort_unless(
+            $disk->exists($lesson->file_path),
+            404
+        );
+
+        $mime = $disk->mimeType($lesson->file_path);
+
+        abort_unless(
+            $mime === 'application/pdf',
+            403,
+            'Format file tidak diizinkan.'
+        );
+
+        return response()->file(
+            $disk->path($lesson->file_path),
+            [
+                'Content-Type' => 'application/pdf',
+                'Content-Disposition' => 'inline',
+                'X-Content-Type-Options' => 'nosniff',
+                'Cache-Control' => 'private, no-store, max-age=0',
+                'Pragma' => 'no-cache',
+            ]
+        );
     }
 }

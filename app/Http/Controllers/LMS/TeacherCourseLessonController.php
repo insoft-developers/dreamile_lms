@@ -18,6 +18,8 @@ class TeacherCourseLessonController extends Controller
     ): void {
         $teacher = Auth::guard('teacher')->user();
 
+        abort_unless($teacher, 403);
+
         abort_unless(
             $course->teacher_id == $teacher->id,
             403
@@ -50,7 +52,7 @@ class TeacherCourseLessonController extends Controller
         if ($request->hasFile('file')) {
             $validated['file_path'] = $request
                 ->file('file')
-                ->store('course-lessons', 'public');
+                ->store('course-lessons', 'course_private');
         }
 
         unset($validated['file']);
@@ -88,12 +90,13 @@ class TeacherCourseLessonController extends Controller
 
         if ($request->hasFile('file')) {
             if ($lesson->file_path) {
-                Storage::disk('public')->delete($lesson->file_path);
+                Storage::disk('course_private')
+                    ->delete($lesson->file_path);
             }
 
             $validated['file_path'] = $request
                 ->file('file')
-                ->store('course-lessons', 'public');
+                ->store('course-lessons', 'course_private');
         }
 
         unset($validated['file']);
@@ -118,11 +121,51 @@ class TeacherCourseLessonController extends Controller
         );
 
         if ($lesson->file_path) {
-            Storage::disk('public')->delete($lesson->file_path);
+            Storage::disk('course_private')
+                ->delete($lesson->file_path);
         }
 
         $lesson->delete();
 
         return back()->with('success', 'Materi berhasil dihapus.');
+    }
+
+    public function preview(
+        Course $course,
+        CourseSection $section,
+        CourseLesson $lesson
+    ) {
+        $this->authorizeSection($course, $section);
+
+        abort_unless(
+            $lesson->course_section_id == $section->id,
+            404
+        );
+
+        abort_unless($lesson->file_path, 404);
+
+        $disk = Storage::disk('course_private');
+
+        abort_unless(
+            $disk->exists($lesson->file_path),
+            404
+        );
+
+        $mime = $disk->mimeType($lesson->file_path);
+
+        abort_unless(
+            $mime === 'application/pdf',
+            403
+        );
+
+        return response()->file(
+            $disk->path($lesson->file_path),
+            [
+                'Content-Type' => 'application/pdf',
+                'Content-Disposition' => 'inline',
+                'X-Content-Type-Options' => 'nosniff',
+                'Cache-Control' => 'private, no-store',
+            ]
+        );
     }
 }

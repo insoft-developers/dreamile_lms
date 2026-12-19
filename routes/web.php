@@ -40,6 +40,8 @@ use App\Http\Controllers\LMS\CourseCategoryController;
 use App\Http\Controllers\LMS\CourseController;
 use App\Http\Controllers\LMS\NewsController;
 use App\Http\Controllers\LMS\StudentAccountController;
+use App\Http\Controllers\LMS\StudentAuthController;
+use App\Http\Controllers\LMS\StudentDashboardController;
 use App\Http\Controllers\LMS\TeacherAssignmentController;
 use App\Http\Controllers\LMS\TeacherAssignmentQuestionController;
 use App\Http\Controllers\LMS\TeacherClassController;
@@ -521,6 +523,11 @@ Route::middleware(['teacher.access'])
             [TeacherCourseLessonController::class, 'destroy']
         )->name('teacher.courses.lessons.destroy');
 
+        Route::get(
+            '/kursus/{course}/section/{section}/lesson/{lesson}/preview',
+            [TeacherCourseLessonController::class, 'preview']
+        )->name('teacher.courses.lesson.preview');
+
 
 
 
@@ -536,6 +543,35 @@ Route::prefix('lms/mahasiswa')
         Route::get('/berita/kategori/{category}', [MainController::class, 'beritaKategori'])->name('news.category');
 
         Route::get('/courses', [MainController::class, 'courses']);
+        Route::get('/courses/{slug}', [MainController::class, 'courseDetail'])->name('courses.show');
+
+        // Login mahasiswa
+        Route::middleware('guest:student')->group(function () {
+            Route::get('/login', [StudentAuthController::class, 'showLogin'])
+                ->name('login');
+
+            Route::post('/login', [StudentAuthController::class, 'login'])
+                ->name('login.process');
+        });
+
+        // Area mahasiswa
+        Route::middleware('auth:student')->group(function () {
+            Route::post('/logout', [StudentAuthController::class, 'logout'])
+                ->name('logout');
+
+            Route::get('/dashboard', [StudentDashboardController::class, 'index'])
+                ->name('dashboard');
+        });
+
+        Route::get(
+            '/courses/{slug}/preview/{lesson}',
+            [MainController::class, 'previewLesson']
+        )->name('courses.preview');
+
+        Route::get(
+            '/courses/{slug}/preview/{lesson}/file',
+            [MainController::class, 'previewLessonFile']
+        )->name('courses.preview.file');
     });
 
 

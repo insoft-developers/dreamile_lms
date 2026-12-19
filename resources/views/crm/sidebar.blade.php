@@ -107,10 +107,11 @@ request()->is('message_detail_report/*');
                 <li class="pe-slide">
                     <a href="{{ route('materi.classes') }}"
                         class="pe-nav-link {{ request()->routeIs('materi.*') ? 'active' : '' }}">
-                        <i class="ri-book-open-line"></i>
+                        <i class="ri-book-open-line pe-nav-icon"></i>
                         <span class="pe-nav-content">Materi Pembelajaran</span>
                     </a>
                 </li>
+
 
                 <li class="pe-slide">
                     <a href="{{ route('teacher.tugas') }}"
@@ -125,6 +126,14 @@ request()->is('message_detail_report/*');
                         class="pe-nav-link {{ request()->routeIs('teacher.ujian*') ? 'active' : '' }}">
                         <i class="ri-survey-line pe-nav-icon"></i>
                         <span class="pe-nav-content">Ujian</span>
+                    </a>
+                </li>
+
+                 <li class="pe-slide">
+                    <a href="{{ route('teacher.courses.index') }}"
+                        class="pe-nav-link {{ request()->routeIs('teacher.ujian*') ? 'active' : '' }}">
+                        <i class="ri-survey-line pe-nav-icon"></i>
+                        <span class="pe-nav-content">Kursus</span>
                     </a>
                 </li>
 

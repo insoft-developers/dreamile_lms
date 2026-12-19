@@ -295,7 +295,7 @@
 
                                 <div class="single-popular-course-content primary-border-bottom pb-6">
                                     <h3>
-                                        <a href="course-details.html">{{ $course->title ?? '' }}</a>
+                                        <a href="{{ route('lms.mahasiswa.courses.show', $course->slug) }}">{{ $course->title ?? '' }}</a>
                                     </h3>
                                     <p class="admin mb-2">
                                         By <span class="theme-color f-500 d-inline-block">{{ optional($course->teacher)->name ?? '' }}</span>

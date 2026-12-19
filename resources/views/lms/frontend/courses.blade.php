@@ -115,7 +115,7 @@
 
                                             <div class="p-course-img over-hidden position-relative">
 
-                                                <a href="{{ url('/course/' . $course->slug) }}">
+                                                <a href="{{ url('/lms/mahasiswa/courses/' . $course->slug) }}">
 
                                                     <img class="w-100 img"
                                                          src="{{ $course->list_image
@@ -143,7 +143,7 @@
                                             <div class="single-popular-course-content primary-border-bottom pb-6">
 
                                                 <h3>
-                                                    <a href="{{ url('/course/' . $course->slug) }}">
+                                                    <a href="{{ url('/lms/mahasiswa/courses/' . $course->slug) }}">
                                                         {{ $course->title }}
                                                     </a>
                                                 </h3>
@@ -241,7 +241,7 @@
 
                                             <div class="p-course-img over-hidden position-relative">
 
-                                                <a href="{{ url('/course/' . $course->slug) }}">
+                                                <a href="{{ url('/lms/mahasiswa/courses/' . $course->slug) }}">
 
                                                     <img class="w-100 img"
                                                          src="{{ $course->list_image
@@ -278,7 +278,7 @@
                                                 <div class="single-popular-course-content">
 
                                                     <h3 class="mb-12">
-                                                        <a href="{{ url('/course/' . $course->slug) }}">
+                                                        <a href="{{ url('/lms/mahasiswa/courses/' . $course->slug) }}">
                                                             {{ $course->title }}
                                                         </a>
                                                     </h3>

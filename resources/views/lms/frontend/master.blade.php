@@ -138,7 +138,7 @@
                             <div class="header-right d-flex align-items-center justify-content-end">
                                 <ul class="header-login mr-15 d-none d-sm-block">
                                     <li>
-                                        <a class="d-inline-block main-color" href="login.html" data-toggle="tooltip" data-selector="true" data-placement="bottom" title="Login / Register">
+                                        <a class="d-inline-block main-color" href="{{ route('lms.mahasiswa.login') }}" data-toggle="tooltip" data-selector="true" data-placement="bottom" title="Login / Register">
                                             LOGIN</a>
                                     </li>
                                 </ul><!-- /header-login -->

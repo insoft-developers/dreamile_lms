@@ -31,4 +31,11 @@ return [
         'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
     ],
 
+    'bunny' => [
+        'stream_library_id' => env('BUNNY_STREAM_LIBRARY_ID'),
+        'stream_api_key' => env('BUNNY_STREAM_API_KEY'),
+        'stream_token_key' => env('BUNNY_STREAM_TOKEN_KEY'),
+        'stream_cdn_hostname' => env('BUNNY_STREAM_CDN_HOSTNAME'),
+    ],
+
 ];

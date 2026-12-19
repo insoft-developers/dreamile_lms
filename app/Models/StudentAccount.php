@@ -11,6 +11,8 @@ class StudentAccount extends Authenticatable
 
     protected $fillable = [
         'customer_id',
+        'name',
+        'account_type',
         'email',
         'password',
         'is_active',
@@ -34,5 +36,12 @@ class StudentAccount extends Authenticatable
     public function customer(): BelongsTo
     {
         return $this->belongsTo(Customer::class, 'customer_id');
+    }
+
+    public function getDisplayNameAttribute(): string
+    {
+        return $this->customer?->fullname
+            ?? $this->name
+            ?? 'Pengguna LMS';
     }
 }
