@@ -44,6 +44,38 @@ class MainController extends Controller
         ));
     }
 
+
+    public function about()
+    {
+        $courseCategories = CourseCategory::where('is_active', 1)
+            ->orderBy('sort_order')
+            ->get();
+
+        $courses = Course::with(['category', 'teacher'])
+            ->where('status', 'published')
+            ->orderBy('sort_order')
+            ->latest()
+            ->take(6)
+            ->get();
+
+        $teachers = Teacher::where('is_active', 1)->get();
+
+        $recentNews = News::where('status', 'published')
+            ->whereNotNull('published_at')
+            ->where('published_at', '<=', now())
+            ->orderByDesc('published_at')
+            ->orderByDesc('id')
+            ->take(8)
+            ->get();
+
+        return view('lms.frontend.about', compact(
+            'courseCategories',
+            'courses',
+            'teachers',
+            'recentNews'
+        ));
+    }
+
     public function berita()
     {
         $news = News::where('status', 'published')
@@ -318,5 +350,10 @@ class MainController extends Controller
                 'Pragma' => 'no-cache',
             ]
         );
+    }
+
+    public function contact()
+    {
+        return view('lms.frontend.contact');
     }
 }

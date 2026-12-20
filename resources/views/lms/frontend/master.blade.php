@@ -123,11 +123,10 @@
                                         <li class="full-mega-menu-position"><a class="active" href="{{ url('/lms/mahasiswa') }}">Beranda</a>
                                         </li>
 
-                                        <li><a href="about.html">Tentang</a></li>
+                                        <li><a href="{{ url('/lms/mahasiswa/about') }}">Tentang</a></li>
                                         <li><a href="{{ url('/lms/mahasiswa/courses') }}">Kursus</a></li>
                                         <li><a href="{{ url('/lms/mahasiswa/berita') }}">Berita</a></li>
-                                        <li><a href="about.html">Komunitas</a></li>
-                                        <li><a href="about.html">Kontak</a></li>
+                                        <li><a href="{{ url('/lms/mahasiswa/contact') }}">Kontak</a></li>
 
 
                                     </ul>
@@ -299,7 +298,8 @@
                                     <img src="{{ asset('/images/dr_logo.png') }}" alt="larna">
                                 </div><!-- /f-logo -->
 
-                                <p>Belajar, berkembang, dan tingkatkan potensi diri bersama Dreamile International. Temukan pengalaman belajar yang fleksibel untuk mendukung masa depan dan karier profesional Anda. </p>
+                                <p>
+                                    Jl. Sumatera No. 67 Sananwetan - Kota Blitar<br>0811-3666-896</p>
 
                                 <ul class="social-link mt-15">
                                     <li class="d-inline-block">
@@ -328,9 +328,7 @@
                                         <li>
                                             <a href="about.html" class="position-relative d-inline-block mb-1">Kursus</a>
                                         </li>
-                                        <li>
-                                            <a href="about.html" class="position-relative d-inline-block mb-2">Komunitas</a>
-                                        </li>
+                                      
                                         <li>
                                             <a href="about.html" class="position-relative d-inline-block mb-2">Berita</a>
                                         </li>

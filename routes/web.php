@@ -538,6 +538,8 @@ Route::prefix('lms/mahasiswa')
     ->name('lms.mahasiswa.')
     ->group(function () {
         Route::get('/', [MainController::class, 'index']);
+        Route::get('/about', [MainController::class, 'about']);
+        Route::get('/contact', [MainController::class, 'contact']);
         Route::get('/berita', [MainController::class, 'berita']);
         Route::get('/berita/{slug}', [MainController::class, 'beritaDetail']);
         Route::get('/berita/kategori/{category}', [MainController::class, 'beritaKategori'])->name('news.category');

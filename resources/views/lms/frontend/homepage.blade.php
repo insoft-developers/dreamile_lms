@@ -83,66 +83,6 @@
 
 
 
-
-        <!-- ====== intro-area-start=============================================== -->
-        <div class="intro-area home4 mt-145 mb-100 over-hidden">
-            <div class="container">
-                <div class="row justify-content-center">
-                    <div class="col-xl-7 col-lg-7 col-md-10 col-sm-12 col-12">
-                        <div class="title text-center">
-                            <span class="sub-title theme-color f-500 text-uppercase d-block mb-15">Tentang Dreamile International</span>
-                            <h2 class="mb-30"><span class="f-700">Membangun </span> Generasi Cerdas <span class="f-700">Kreatif</span> dan <span class="f-700">Berprestasi</span></h2>
-                            <p class="pb-30">Dreamile International hadir sebagai platform pembelajaran digital yang mendukung proses pendidikan dan pengembangan potensi diri. Kami menghadirkan pengalaman belajar yang interaktif, akses materi pembelajaran, serta ruang kolaborasi antara dosen dan mahasiswa untuk menciptakan masa depan yang lebih baik.</p>
-                        </div><!-- /title -->
-                    </div><!-- /col -->
-                </div><!-- /row -->
-
-                <div class="row single-intro-service-wrapper pt-65 pb-35 justify-content-center">
-                    <div class="col-xl-4  col-lg-4  col-md-4  col-sm-12 col-12">
-                        <div class="single-intro-content text-center white-bg transition5 mb-30 tilt">
-                            <div class="intro-ser-icon d-inline-block text-center mb-40  transition5">
-                                <img src="{{ asset('/template/lms/main-files') }}/images/icon/hm4-intro-icon1.png" alt="icon1">
-                            </div><!-- /intro ser-icon -->
-                            <div class="intro-service-text">
-                                <h6 class="mb-22">Belajar Tanpa Batas</h6>
-                                <p>Akses materi pembelajaran kapan saja, di mana saja. Pelajari berbagai materi perkuliahan dengan mudah melalui platform digital.</p>
-                                <a href="#" class="pt-20 d-block text-uppercase primary-color f-500">Selanjutnya</a>
-                            </div>
-                        </div><!-- /single-service-content -->
-                    </div><!-- /col -->
-
-                    <div class="col-xl-4  col-lg-4  col-md-4  col-sm-12 col-12">
-                        <div class="single-intro-content text-center white-bg transition5 mb-30 tilt">
-                            <div class="intro-ser-icon d-inline-block text-center mb-40  transition5">
-                                <img src="{{ asset('/template/lms/main-files') }}/images/icon/hm4-intro-icon2.png" alt="icon2">
-                            </div><!-- /intro ser-icon -->
-                            <div class="intro-service-text">
-                                <h6 class="mb-22">Pendidikan Berkualitas</h6>
-                                <p>Dukung proses belajar mengajar yang lebih efektif melalui materi digital, video pembelajaran, tugas, dan evaluasi akademik.</p>
-                                <a href="product-details.html" class="pt-20 d-block text-uppercase primary-color f-500">Selanjutnya</a>
-                            </div>
-                        </div><!-- /single-service-content -->
-                    </div><!-- /col -->
-
-                    <div class="col-xl-4  col-lg-4  col-md-4  col-sm-12 col-12">
-                        <div class="single-intro-content text-center white-bg transition5 mb-30 tilt">
-                            <div class="intro-ser-icon d-inline-block text-center mb-40  transition5">
-                                <img src="{{ asset('/template/lms/main-files') }}/images/icon/hm4-intro-icon3.png" alt="icon3">
-                            </div><!-- /intro ser-icon -->
-                            <div class="intro-service-text">
-                                <h6 class="mb-22">Raih Prestasi Akademik</h6>
-                                <p>Pantau perkembangan belajar, ikuti ujian, selesaikan tugas, dan raih pencapaian terbaik dalam perjalanan pendidikan Anda.</p>
-                                <a href="product-details.html" class="pt-20 d-block text-uppercase primary-color f-500">Selanjutnya</a>
-                            </div>
-                        </div><!-- /single-service-content -->
-                    </div><!-- /col -->
-                </div><!-- /row -->
-            </div><!-- /container -->
-        </div>
-        <!-- intro-area-end  -->
-
-
-
         <!-- ====== course-category-area-start
             ==================================================== -->
         <div class="home4-category-bg bg-no-repeat" data-background="{{ asset('/template/lms/main-files') }}/images/bg/home4-course-bg.png">
@@ -153,7 +93,7 @@
                             <div class="col-xl-6 col-lg-8  col-md-10  col-sm-12 col-12">
                                 <div class="title mb-6 text-center">
                                     <h2 class="mb-30">Jelajahi <span class="f-700">Kursus</span> Berdasarkan <span class="f-700">Kategori</span></h2>
-                                    <p class="mb-0">Temukan berbagai bidang kursus sesuai minat dan kebutuhan Anda. Pilih kategori kursus untuk memperluas wawasan, meningkatkan kompetensi, dan mengembangkan potensi diri bersama Dreamile International.</p>
+                                    <p class="mb-0">Temukan berbagai bidang kursus sesuai minat dan kebutuhan Anda berdasarkan kategori.</p>
                                 </div><!-- /title -->
                             </div><!-- /col -->
                         </div><!-- /row -->
@@ -234,11 +174,11 @@
                     <div class="col-xl-6 col-lg-7  col-md-9  col-sm-10 col-12">
                         <div class="title text-center text-md-left">
                             <span class="sub-title theme-color f-500 text-uppercase d-block mb-15">Mulai Perjalanan Belajarmu Hari Ini</span>
-                            <h2 class="mb-30">Temukan
+                            <h2 class="mb-30">Daftar
 
-                                <span class="f-700">Berbagai Program Pembelajaran</span> Terbaru
+                                <span class="f-700"> Kursus</span> Terbaru
                             </h2>
-                            <p class="mb-0">Tingkatkan pengetahuan, kembangkan keterampilan, dan raih potensi terbaikmu bersama Dreamile International. Pelajari berbagai bidang ilmu melalui materi berkualitas dan bimbingan dari dosen serta para praktisi berpengalaman.</p>
+                            <p class="mb-0">Pelajari berbagai bidang ilmu melalui materi berkualitas dan bimbingan dari dosen serta para praktisi berpengalaman.</p>
                         </div><!-- /title -->
                     </div><!-- /col -->
                     <div class="col-xl-6 col-lg-5  col-md-3  col-sm-10 col-12 text-center text-md-right mt-25">
