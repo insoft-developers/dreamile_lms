@@ -1,4 +1,3 @@
-
 @extends('lms.frontend.master')
 
 @section('mcontent')
@@ -177,7 +176,7 @@
 
     .student-welcome p {
         font-size: 13px;
-        color: rgba(255,255,255,.85);
+        color: rgba(255, 255, 255, .85);
         margin: 0;
         line-height: 1.7;
     }
@@ -190,7 +189,7 @@
         align-items: center;
         justify-content: center;
         border-radius: 18px;
-        background: rgba(255,255,255,.15);
+        background: rgba(255, 255, 255, .15);
         font-size: 34px;
         color: #fff;
     }
@@ -387,168 +386,7 @@
 
     <div class="row">
 
-        {{-- SIDEBAR --}}
-        <div class="col-lg-3">
-
-            <div class="student-sidebar">
-
-                {{-- PROFILE --}}
-                <div class="student-profile">
-
-                    <div class="student-avatar">
-
-                        @if(!empty($student->photo_profile))
-                            <img src="{{ asset('storage/'.$student->photo_profile) }}"
-                                 alt="Foto Profil">
-                        @else
-                            {{ strtoupper(substr($student->display_name ?? 'M', 0, 1)) }}
-                        @endif
-
-                    </div>
-
-                    <h5>{{ $student->display_name }}</h5>
-
-                    <small>{{ $student->email }}</small>
-
-                </div>
-
-
-                {{-- MENU UTAMA --}}
-                <div class="student-menu-section">Menu Utama</div>
-
-                <ul class="student-menu">
-
-                    <li>
-                        <a href="{{ route('lms.mahasiswa.dashboard') }}" class="active">
-                            <i class="fas fa-th-large"></i>
-                            Dashboard
-                        </a>
-                    </li>
-
-                </ul>
-
-
-                {{-- PEMBELAJARAN --}}
-                <div class="student-menu-section">Pembelajaran</div>
-
-                <ul class="student-menu">
-
-                    <li>
-                        <a href="{{ route('lms.mahasiswa.courses') }}">
-                            <i class="fas fa-book"></i>
-                            Katalog Kursus
-                        </a>
-                    </li>
-
-                    <li>
-                        <a href="#">
-                            <i class="fas fa-graduation-cap"></i>
-                            Kursus Saya
-                        </a>
-                    </li>
-
-                    <li>
-                        <a href="#">
-                            <i class="fas fa-book-open"></i>
-                            Materi Pembelajaran
-                        </a>
-                    </li>
-
-                    <li>
-                        <a href="#">
-                            <i class="fas fa-calendar-alt"></i>
-                            Jadwal Kuliah
-                        </a>
-                    </li>
-
-                    <li>
-                        <a href="#">
-                            <i class="fas fa-video"></i>
-                            Pertemuan Online
-                        </a>
-                    </li>
-
-                </ul>
-
-
-                {{-- EVALUASI --}}
-                <div class="student-menu-section">Evaluasi Akademik</div>
-
-                <ul class="student-menu">
-
-                    <li>
-                        <a href="#">
-                            <i class="fas fa-file-alt"></i>
-                            Tugas Saya
-                        </a>
-                    </li>
-
-                    <li>
-                        <a href="#">
-                            <i class="fas fa-pencil-alt"></i>
-                            Ujian
-                        </a>
-                    </li>
-
-                    <li>
-                        <a href="#">
-                            <i class="fas fa-chart-bar"></i>
-                            Nilai
-                        </a>
-                    </li>
-
-                    <li>
-                        <a href="#">
-                            <i class="fas fa-certificate"></i>
-                            Sertifikat
-                        </a>
-                    </li>
-
-                </ul>
-
-
-                {{-- AKUN --}}
-                <div class="student-menu-section">Akun Saya</div>
-
-                <ul class="student-menu">
-
-                    <li>
-                        <a href="#">
-                            <i class="fas fa-user"></i>
-                            Profil Saya
-                        </a>
-                    </li>
-
-                    <li>
-                        <a href="#">
-                            <i class="fas fa-lock"></i>
-                            Ubah Password
-                        </a>
-                    </li>
-
-                </ul>
-
-
-                {{-- LOGOUT --}}
-                <div class="student-sidebar-footer">
-
-                    <form method="POST" action="{{ route('lms.mahasiswa.logout') }}"
-                          onsubmit="return confirm('Apakah Anda yakin ingin logout?')">
-
-                        @csrf
-
-                        <button type="submit" class="student-logout">
-                            <i class="fas fa-sign-out-alt mr-2"></i>
-                            Keluar dari Akun
-                        </button>
-
-                    </form>
-
-                </div>
-
-            </div>
-
-        </div>
+      @include('lms.frontend.partials.sidebar')
 
 
         {{-- MAIN CONTENT --}}
@@ -656,7 +494,7 @@
                     <div class="col-md-6 mb-3">
 
                         <a href="{{ route('lms.mahasiswa.courses') }}"
-                           class="student-quick-link">
+                            class="student-quick-link">
 
                             <div class="quick-icon">
                                 <i class="fas fa-search"></i>
@@ -732,7 +570,7 @@
 
                 <h5 class="student-section-title">
                     <i class="fas fa-history mr-2"
-                       style="color:var(--dc-primary)"></i>
+                        style="color:var(--dc-primary)"></i>
                     Aktivitas Belajar Terakhir
                 </h5>
 
@@ -754,7 +592,7 @@
                     </p>
 
                     <a href="{{ route('lms.mahasiswa.courses') }}"
-                       class="student-primary-btn">
+                        class="student-primary-btn">
 
                         <i class="fas fa-search mr-1"></i>
                         Jelajahi Kursus

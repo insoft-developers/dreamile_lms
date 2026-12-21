@@ -2,6 +2,9 @@
 
 @section('content')
 <style>
+    .nowrap {
+        white-space: nowrap !important;
+    }
     .lms-content {
         margin-left: 235px;
         width: calc(100% - 235px);
@@ -137,10 +140,11 @@
     <div class="card">
         <div class="card-body">
             <div class="table-responsive">
-                <table class="table lms-table table-hover align-middle">
+                <table class="table lms-table table-hover align-middle nowrap">
                     <thead>
                         <tr>
                             <th>No</th>
+                            <th>Gambar</th>
                             <th>Kode</th>
                             <th>Nama Kelas</th>
                             <th>Dosen</th>
@@ -155,6 +159,16 @@
                         @forelse($classes as $index => $kelas)
                         <tr>
                             <td>{{ $classes->firstItem() + $index }}</td>
+                            <td>
+                                @if($kelas->image)
+                                <img src="{{ asset('storage/' . $kelas->image) }}"
+                                    width="75"
+                                    height="50"
+                                    style="object-fit: cover; border-radius: 6px;">
+                                @else
+                                <span class="text-muted">-</span>
+                                @endif
+                            </td>
                             <td><span class="fw-semibold">{{ $kelas->code }}</span></td>
                             <td>
                                 <div class="fw-semibold">{{ $kelas->name }}</div>
@@ -180,6 +194,7 @@
                                         onclick="editKelas(this)"
                                         data-id="{{ $kelas->id }}"
                                         data-code="{{ $kelas->code }}"
+                                        data-image="{{ $kelas->image ? asset('storage/' . $kelas->image) : '' }}"
                                         data-name="{{ $kelas->name }}"
                                         data-teacher="{{ $kelas->teacher_id }}"
                                         data-semester="{{ $kelas->semester }}"
@@ -221,7 +236,7 @@
                         </tr>
                         @empty
                         <tr>
-                            <td colspan="9" class="text-center text-muted py-5">
+                            <td colspan="10" class="text-center text-muted py-5">
                                 Belum ada data kelas.
                             </td>
                         </tr>
@@ -240,8 +255,13 @@
 {{-- Modal Tambah --}}
 <div class="modal fade" id="modalTambah" tabindex="-1">
     <div class="modal-dialog modal-lg">
-        <form method="POST" action="{{ route('lms.admin.kelas.store') }}" class="modal-content">
+
+        <form method="POST"
+            action="{{ route('lms.admin.kelas.store') }}"
+            class="modal-content"
+            enctype="multipart/form-data">
             @csrf
+
             <div class="modal-header">
                 <h5 class="modal-title">Tambah Kelas</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
@@ -262,7 +282,10 @@
 {{-- Modal Edit --}}
 <div class="modal fade" id="modalEdit" tabindex="-1">
     <div class="modal-dialog modal-lg">
-        <form method="POST" id="formEdit" class="modal-content">
+        <form method="POST"
+            id="formEdit"
+            class="modal-content"
+            enctype="multipart/form-data">
             @csrf
             @method('PUT')
             <div class="modal-header">
@@ -285,6 +308,26 @@
 
 @push('scripts')
 <script>
+    document.addEventListener('DOMContentLoaded', function() {
+
+        ['add_image', 'edit_image'].forEach(function(id) {
+
+            const input = document.getElementById(id);
+            const preview = document.getElementById(id + '_preview');
+
+            if (!input || !preview) return;
+
+            input.addEventListener('change', function() {
+
+                if (this.files && this.files[0]) {
+                    preview.src = URL.createObjectURL(this.files[0]);
+                    preview.style.display = 'block';
+                }
+            });
+        });
+
+    });
+
     function editKelas(button) {
         const data = button.dataset;
         const form = document.getElementById('formEdit');
@@ -298,6 +341,19 @@
         form.querySelector('[name="academic_year"]').value = data.year || '';
         form.querySelector('[name="quota"]').value = data.quota || 30;
         form.querySelector('[name="description"]').value = data.description || '';
+        // Preview gambar lama
+        const imagePreview = document.getElementById('edit_image_preview');
+        const imageInput = document.getElementById('edit_image');
+
+        imageInput.value = '';
+
+        if (data.image) {
+            imagePreview.src = data.image;
+            imagePreview.style.display = 'block';
+        } else {
+            imagePreview.src = '';
+            imagePreview.style.display = 'none';
+        }
 
         bootstrap.Modal.getOrCreateInstance(document.getElementById('modalEdit')).show();
     }

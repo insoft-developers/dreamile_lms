@@ -279,21 +279,65 @@
                             </td>
 
                             <td>
-                                @if($materi->video_url)
-
+                                @if($materi->video_provider === 'youtube' && $materi->video_url)
                                 <a href="{{ $materi->video_url }}"
                                     target="_blank"
                                     rel="noopener noreferrer"
                                     class="text-danger text-decoration-none">
-
-                                    <i class="ri-youtube-line"></i>
-                                    Buka Video
-
+                                    <i class="ri-youtube-line"></i> YouTube
                                 </a>
 
+                                @elseif($materi->video_provider === 'bunny')
+
+                                @if($materi->video_status === 'ready' && $materi->video_id)
+
+                                @php
+                                $bunnyExpires = time() + 3600;
+
+                                $bunnyToken = hash(
+                                'sha256',
+                                config('services.bunny.stream_token_key')
+                                . $materi->video_id
+                                . $bunnyExpires
+                                );
+
+                                $bunnyEmbedUrl =
+                                'https://player.mediadelivery.net/embed/'
+                                . config('services.bunny.stream_library_id')
+                                . '/'
+                                . $materi->video_id
+                                . '?token=' . $bunnyToken
+                                . '&expires=' . $bunnyExpires;
+                                @endphp
+
+                                <button type="button"
+                                    class="badge bg-success-subtle text-success border-0"
+                                    style="cursor:pointer"
+                                    onclick="lihatVideoBunny(this)"
+                                    data-video-url="{{ $bunnyEmbedUrl }}"
+                                    data-title="{{ $materi->title }}">
+
+                                    <i class="ri-play-circle-line"></i>
+                                    Bunny - Siap
+                                </button>
+
+                                @elseif($materi->video_status === 'processing')
+                                <span class="badge bg-warning-subtle text-warning">
+                                    Bunny - Encoding
+                                </span>
+
+                                @elseif($materi->video_status === 'failed')
+                                <span class="badge bg-danger-subtle text-danger">
+                                    Bunny - Gagal
+                                </span>
+
                                 @else
-                                <span class="text-muted">-</span>
+                                <span class="badge bg-secondary-subtle text-secondary">
+                                    Bunny - Menunggu
+                                </span>
                                 @endif
+                                @endif
+
                             </td>
 
                             <td>
@@ -352,6 +396,9 @@
                                         data-title="{{ $materi->title }}"
                                         data-description="{{ $materi->description }}"
                                         data-video="{{ $materi->video_url }}"
+                                        data-provider="{{ $materi->video_provider }}"
+                                        data-video-id="{{ $materi->video_id }}"
+                                        data-video-status="{{ $materi->video_status }}"
                                         data-order="{{ $materi->sort_order }}"
                                         data-published="{{ $materi->is_published ? 1 : 0 }}"
                                         data-files="{{ $materi->files->toJson() }}">
@@ -478,18 +525,36 @@
                     </div>
 
                     <div class="mb-3">
-                        <label class="form-label">
-                            Link Video YouTube
-                        </label>
+                        <label class="form-label">Sumber Video</label>
+
+                        <select name="video_provider"
+                            id="providerTambah"
+                            class="form-select"
+                            onchange="ubahProvider('tambah')">
+
+                            <option value="">Tidak ada video</option>
+                            <option value="youtube">YouTube</option>
+                            <option value="bunny">Upload ke Bunny Stream</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3" id="youtubeTambah" style="display:none">
+                        <label class="form-label">URL Video YouTube</label>
 
                         <input type="url"
                             name="video_url"
+                            id="videoTambah"
                             class="form-control"
                             placeholder="https://www.youtube.com/watch?v=...">
 
                         <small class="text-muted">
-                            Isi jika materi memiliki video pembelajaran.
+                            Masukkan link video YouTube.
                         </small>
+                    </div>
+
+                    <div class="alert alert-info py-2" id="bunnyInfoTambah" style="display:none">
+                        <i class="ri-information-line me-1"></i>
+                        Materi akan disimpan terlebih dahulu. Setelah itu buka Edit Materi untuk mengunggah video ke Bunny Stream.
                     </div>
 
                     <hr>
@@ -631,15 +696,75 @@
                     </div>
 
                     <div class="mb-3">
-                        <label class="form-label">
-                            Link Video YouTube
-                        </label>
+                        <label class="form-label">Sumber Video</label>
+
+                        <select name="video_provider"
+                            id="providerEdit"
+                            class="form-select"
+                            onchange="ubahProvider('edit')">
+
+                            <option value="">Tidak ada video</option>
+                            <option value="youtube">YouTube</option>
+                            <option value="bunny">Bunny Stream</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3" id="youtubeEdit" style="display:none">
+                        <label class="form-label">URL Video YouTube</label>
 
                         <input type="url"
                             name="video_url"
                             id="editVideo"
                             class="form-control"
                             placeholder="https://www.youtube.com/watch?v=...">
+                    </div>
+
+                    <div class="mb-3" id="bunnyPanelEdit" style="display:none">
+                        <div class="border rounded p-3">
+                            <div class="fw-semibold mb-2">
+                                <i class="ri-video-upload-line me-1"></i>
+                                Bunny Stream
+                            </div>
+
+                            <div id="bunnyCurrentStatus" class="small text-muted mb-3">
+                                Belum ada video Bunny.
+                            </div>
+
+                            <div id="bunnyUploadArea">
+                                <label class="form-label">Pilih File Video</label>
+
+                                <input type="file"
+                                    id="bunnyVideoFile"
+                                    class="form-control"
+                                    accept="video/*">
+
+                                <small class="text-muted d-block mt-2">
+                                    Video akan diunggah langsung ke Bunny Stream.
+                                </small>
+
+                                <button type="button"
+                                    class="btn btn-primary btn-sm mt-3"
+                                    id="btnUploadBunny"
+                                    onclick="uploadBunnyVideo()">
+                                    <i class="ri-upload-cloud-line me-1"></i>
+                                    Upload Video
+                                </button>
+                            </div>
+
+                            <div id="bunnyProgressArea" class="mt-3" style="display:none">
+                                <div class="progress" style="height:8px">
+                                    <div id="bunnyProgressBar"
+                                        class="progress-bar"
+                                        role="progressbar"
+                                        style="width:0%">
+                                    </div>
+                                </div>
+
+                                <small id="bunnyProgressText" class="text-muted mt-2 d-block">
+                                    Menyiapkan upload...
+                                </small>
+                            </div>
+                        </div>
                     </div>
 
                     <hr>
@@ -775,10 +900,67 @@
 </div>
 
 
+{{-- MODAL VIDEO BUNNY --}}
+<div class="modal fade" id="modalVideoBunny" tabindex="-1">
+    <div class="modal-dialog modal-xl modal-dialog-centered">
+        <div class="modal-content">
+
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold" id="judulVideoBunny">
+                    Video Pembelajaran
+                </h5>
+
+                <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body p-0 bg-dark">
+                <div class="ratio ratio-16x9">
+                    <iframe
+                        id="iframeVideoBunny"
+                        src=""
+                        allow="accelerometer; gyroscope; autoplay; encrypted-media; picture-in-picture;"
+                        allowfullscreen>
+                    </iframe>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+
 @endsection
 
 
 @push('scripts')
+
+@php
+$bunnyUploadUrl = route('materi.bunny-upload', [
+'kelas' => $kelas->id,
+'materi' => '__MATERI_ID__'
+]);
+
+$bunnyCompleteUrl = route('materi.bunny-complete', [
+'kelas' => $kelas->id,
+'materi' => '__MATERI_ID__'
+]);
+
+$bunnyStatusUrl = route('materi.bunny-status', [
+'kelas' => $kelas->id,
+'materi' => '__MATERI_ID__'
+]);
+@endphp
+
+<script>
+    window.bunnyUploaderConfig = {
+        uploadUrl: @json($bunnyUploadUrl),
+        completeUrl: @json($bunnyCompleteUrl),
+        statusUrl: @json($bunnyStatusUrl),
+        libraryId: @json(config('services.bunny.stream_library_id')),
+    };
+</script>
 
 <script>
     let fileIndexTambah = 0;
@@ -886,10 +1068,28 @@
         });
 
 
+    function ubahProvider(mode) {
+        const provider = document.getElementById(
+            mode === 'tambah' ? 'providerTambah' : 'providerEdit'
+        ).value;
+
+        const youtube = document.getElementById(
+            mode === 'tambah' ? 'youtubeTambah' : 'youtubeEdit'
+        );
+
+        const bunny = document.getElementById(
+            mode === 'tambah' ? 'bunnyInfoTambah' : 'bunnyPanelEdit'
+        );
+
+        youtube.style.display = provider === 'youtube' ? 'block' : 'none';
+        bunny.style.display = provider === 'bunny' ? 'block' : 'none';
+    }
+
     // Edit materi
     function editMateri(button) {
 
         let id = button.dataset.id;
+        window.currentBunnyMaterialId = id;
 
         document.getElementById('editTitle').value =
             button.dataset.title || '';
@@ -899,6 +1099,33 @@
 
         document.getElementById('editVideo').value =
             button.dataset.video || '';
+
+        const provider = button.dataset.provider || '';
+
+        document.getElementById('providerEdit').value = provider;
+
+        ubahProvider('edit');
+
+        const videoId = button.dataset.videoId || '';
+        const videoStatus = button.dataset.videoStatus || '';
+
+        const statusElement = document.getElementById('bunnyCurrentStatus');
+        const uploadArea = document.getElementById('bunnyUploadArea');
+
+        if (videoId) {
+            statusElement.innerHTML =
+                `Video Bunny terdaftar. Status: <strong>${escapeHtml(videoStatus)}</strong>`;
+
+            // Upload ulang belum didukung oleh controller.
+            uploadArea.style.display = 'none';
+        } else {
+            statusElement.textContent = 'Belum ada video Bunny.';
+            uploadArea.style.display = 'block';
+        }
+
+        document.getElementById('bunnyVideoFile').value = '';
+
+        document.getElementById('bunnyProgressArea').style.display = 'none';
 
         document.getElementById('editOrder').value =
             button.dataset.order || 0;
@@ -1000,6 +1227,35 @@
 
         modal.show();
     }
+
+
+    function lihatVideoBunny(button) {
+
+        const videoUrl = button.dataset.videoUrl;
+        const title = button.dataset.title || 'Video Pembelajaran';
+
+        if (!videoUrl) {
+            alert('URL video tidak tersedia.');
+            return;
+        }
+
+        document.getElementById('judulVideoBunny').textContent = title;
+
+        const iframe = document.getElementById('iframeVideoBunny');
+
+        iframe.src = videoUrl;
+
+        const modal = bootstrap.Modal.getOrCreateInstance(
+            document.getElementById('modalVideoBunny')
+        );
+
+        modal.show();
+    }
+
+    document.getElementById('modalVideoBunny')
+        .addEventListener('hidden.bs.modal', function() {
+            document.getElementById('iframeVideoBunny').src = '';
+        });
 </script>
 
 @endpush

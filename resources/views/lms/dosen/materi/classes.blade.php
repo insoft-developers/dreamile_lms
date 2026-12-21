@@ -2,6 +2,27 @@
 
 @section('content')
 <style>
+    .teacher-class-card {
+        background: #fff;
+        border: 1px solid #e9edf3;
+        border-radius: 12px;
+        padding: 0;
+        box-shadow: 0 3px 15px rgba(0, 0, 0, .025);
+        min-width: 0;
+        overflow: hidden;
+    }
+
+    .class-cover {
+        width: 100%;
+        aspect-ratio: 370 / 240;
+        object-fit: cover;
+        display: block;
+    }
+
+    .class-card-body {
+        padding: 20px 24px 24px;
+    }
+
     .lms-content {
         margin-left: 235px;
         width: calc(100% - 235px);
@@ -75,65 +96,79 @@
 
     @if($classes->count() > 0)
 
-        <div class="teacher-class-grid">
+    <div class="teacher-class-grid">
 
-            @foreach($classes as $kelas)
-                <div class="teacher-class-card">
+        @foreach($classes as $kelas)
+        <div class="teacher-class-card">
 
-                    <div class="d-flex justify-content-between align-items-center">
-                        <span class="badge bg-primary">
-                            {{ $kelas->code }}
-                        </span>
+            {{-- Gambar Cover Kelas --}}
+            @if($kelas->image)
+            <img src="{{ asset('storage/' . $kelas->image) }}"
+                alt="{{ $kelas->name }}"
+                class="class-cover">
+            @else
+            <div class="class-cover d-flex align-items-center justify-content-center bg-light">
+                <i class="ri-image-line fs-1 text-muted"></i>
+            </div>
+            @endif
 
-                        @if($kelas->is_active)
-                            <span class="badge bg-success">Aktif</span>
-                        @else
-                            <span class="badge bg-secondary">Tidak Aktif</span>
-                        @endif
-                    </div>
+            <div class="class-card-body">
 
-                    <h5>{{ $kelas->name }}</h5>
+                <div class="d-flex justify-content-between align-items-center">
+                    <span class="badge bg-primary">
+                        {{ $kelas->code }}
+                    </span>
 
-                    <p class="class-info mb-3">
-                        {{ $kelas->description ?: 'Tidak ada deskripsi kelas.' }}
-                    </p>
-
-                    <div class="d-flex justify-content-between mb-3">
-                        <span class="class-info">Peserta</span>
-                        <strong>
-                            {{ $kelas->students_count }} / {{ $kelas->quota }}
-                        </strong>
-                    </div>
-
-                    <div class="class-info">
-                        {{ $kelas->semester ?: '-' }}
-                        @if($kelas->academic_year)
-                            | {{ $kelas->academic_year }}
-                        @endif
-                    </div>
-
-                    <a href="{{ route('materi.index', $kelas->id) }}"
-                       class="btn btn-primary">
-                        <i class="ri-book-open-line me-1"></i>
-                        Kelola Materi
-                    </a>
-
+                    @if($kelas->is_active)
+                    <span class="badge bg-success">Aktif</span>
+                    @else
+                    <span class="badge bg-secondary">Tidak Aktif</span>
+                    @endif
                 </div>
-            @endforeach
 
+                <h5>{{ $kelas->name }}</h5>
+
+                <p class="class-info mb-3">
+                    {{ $kelas->description ?: 'Tidak ada deskripsi kelas.' }}
+                </p>
+
+                <div class="d-flex justify-content-between mb-3">
+                    <span class="class-info">Peserta</span>
+                    <strong>
+                        {{ $kelas->students_count }} / {{ $kelas->quota }}
+                    </strong>
+                </div>
+
+                <div class="class-info">
+                    {{ $kelas->semester ?: '-' }}
+                    @if($kelas->academic_year)
+                    | {{ $kelas->academic_year }}
+                    @endif
+                </div>
+
+                <a href="{{ route('materi.index', $kelas->id) }}"
+                    class="btn btn-primary">
+                    <i class="ri-book-open-line me-1"></i>
+                    Kelola Materi
+                </a>
+
+            </div>
         </div>
+        @endforeach
+
+    </div>
 
     @else
 
-        <div class="card">
-            <div class="card-body text-center py-5">
-                <i class="ri-book-open-line fs-1 text-muted"></i>
-                <h5 class="fw-bold mt-3">Belum Ada Kelas</h5>
-                <p class="text-muted mb-0">
-                    Saat ini belum ada kelas aktif yang ditugaskan kepada Anda.
-                </p>
-            </div>
+    <div class="card">
+        <div class="card-body text-center py-5">
+            <i class="ri-book-open-line fs-1 text-muted"></i>
+            <h5 class="fw-bold mt-3">Belum Ada Kelas</h5>
+            <p class="text-muted mb-0">
+                Saat ini belum ada kelas aktif yang ditugaskan kepada Anda.
+            </p>
         </div>
+    </div>
 
     @endif
 

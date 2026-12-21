@@ -129,7 +129,7 @@ request()->is('message_detail_report/*');
                     </a>
                 </li>
 
-                 <li class="pe-slide">
+                <li class="pe-slide">
                     <a href="{{ route('teacher.courses.index') }}"
                         class="pe-nav-link {{ request()->routeIs('teacher.ujian*') ? 'active' : '' }}">
                         <i class="ri-survey-line pe-nav-icon"></i>
@@ -187,7 +187,9 @@ request()->is('message_detail_report/*');
 
                     <a href="#collapsePages"
                         class="pe-nav-link {{ $customerMenu ? 'active' : '' }}"
-                        data-bs-toggle="collapse">
+                        data-menu-toggle="collapsePages"
+                        aria-expanded="{{ $customerMenu ? 'true' : 'false' }}"
+                        aria-controls="collapsePages">
 
                         <i class="ri-customer-service-2-line pe-nav-icon"></i>
                         <span class="pe-nav-content">Academics</span>
@@ -196,7 +198,7 @@ request()->is('message_detail_report/*');
 
 
 
-                    <ul class="pe-slide-menu collapse {{ $customerMenu ? 'show' : '' }}"
+                    <ul class="pe-slide-menu sidebar-submenu {{ $customerMenu ? 'is-open' : '' }}"
                         id="collapsePages">
 
                         <li class="slide pe-nav-content1">
@@ -245,45 +247,45 @@ request()->is('message_detail_report/*');
                     </ul>
                 </li>
 
-                 {{-- Courses --}}
+                {{-- Courses --}}
                 <li class="pe-slide pe-has-sub">
 
                     <a href="#collapseCourse"
                         class="pe-nav-link {{ $courseMenu ? 'active' : '' }}"
-                        data-bs-toggle="collapse">
+                        data-menu-toggle="collapseCourse" aria-expanded="{{ $courseMenu ? 'true' : 'false' }}" aria-controls="collapseCourse">
 
-                       <i class="ri-book-open-line pe-nav-icon"></i>
+                        <i class="ri-book-open-line pe-nav-icon"></i>
                         <span class="pe-nav-content">Courses</span>
                         <i class="ri-arrow-down-s-line pe-nav-arrow"></i>
                     </a>
 
-                    <ul class="pe-slide-menu collapse {{ $courseMenu ? 'show' : '' }}"
+                    <ul class="pe-slide-menu sidebar-submenu {{ $courseMenu ? 'is-open' : '' }}"
                         id="collapseCourse">
 
                         <li class="slide pe-nav-content1">
                             <a href="javascript:void(0)">Courses</a>
                         </li>
-                         @if (
+                        @if (
                         Auth::guard('web')->check() &&
                         (int) Auth::guard('web')->user()->is_lms_admin === 1
                         )
 
                         <li class="pe-slide-item">
                             <a href="{{ route('lms.admin.course-categories.index') }}"
-                               class="pe-nav-link {{ request()->is('lms/admin/course-categories') || request()->is('lms/admin/course-categories/*') ? 'active' : '' }}">
+                                class="pe-nav-link {{ request()->is('lms/admin/course-categories') || request()->is('lms/admin/course-categories/*') ? 'active' : '' }}">
                                 Course Category
                             </a>
                         </li>
                         @endif
 
-                         @if (
+                        @if (
                         Auth::guard('web')->check() &&
                         (int) Auth::guard('web')->user()->is_lms_admin === 1
                         )
 
                         <li class="pe-slide-item">
                             <a href="{{ route('lms.admin.courses.index') }}"
-                               class="pe-nav-link {{ request()->is('lms/admin/courses') || request()->is('lms/admin/courses/*') ? 'active' : '' }}">
+                                class="pe-nav-link {{ request()->is('lms/admin/courses') || request()->is('lms/admin/courses/*') ? 'active' : '' }}">
                                 Course Data
                             </a>
                         </li>
@@ -297,14 +299,14 @@ request()->is('message_detail_report/*');
                 <li class="pe-slide pe-has-sub">
 
                     <a href="#collapseBaseUI" class="pe-nav-link"
-                        data-bs-toggle="collapse">
+                        data-menu-toggle="collapseBaseUI" aria-expanded="{{ $reportMenu ? 'true' : 'false' }}" aria-controls="collapseBaseUI">
 
                         <i class="ri-file-chart-line pe-nav-icon"></i>
                         <span class="pe-nav-content">Reports</span>
                         <i class="ri-arrow-down-s-line pe-nav-arrow"></i>
                     </a>
 
-                    <ul class="pe-slide-menu collapse {{ $reportMenu ? 'show' : '' }}"
+                    <ul class="pe-slide-menu sidebar-submenu {{ $reportMenu ? 'is-open' : '' }}"
                         id="collapseBaseUI">
 
                         <li class="slide pe-nav-content1">
@@ -319,14 +321,14 @@ request()->is('message_detail_report/*');
 
                     <a href="#collapseFroms"
                         class="pe-nav-link {{ $userMenu ? 'active' : '' }}"
-                        data-bs-toggle="collapse">
+                        data-menu-toggle="collapseFroms" aria-expanded="{{ $userMenu ? 'true' : 'false' }}" aria-controls="collapseFroms">
 
                         <i class="ri-user-line pe-nav-icon"></i>
                         <span class="pe-nav-content">Users</span>
                         <i class="ri-arrow-down-s-line pe-nav-arrow"></i>
                     </a>
 
-                    <ul class="pe-slide-menu collapse {{ $userMenu ? 'show' : '' }}"
+                    <ul class="pe-slide-menu sidebar-submenu {{ $userMenu ? 'is-open' : '' }}"
                         id="collapseFroms">
 
                         <li class="slide pe-nav-content1">
@@ -355,14 +357,14 @@ request()->is('message_detail_report/*');
 
                     <a href="#collapseCharts"
                         class="pe-nav-link {{ $settingMenu ? 'active' : '' }}"
-                        data-bs-toggle="collapse">
+                        data-menu-toggle="collapseCharts" aria-expanded="{{ $settingMenu ? 'true' : 'false' }}" aria-controls="collapseCharts">
 
                         <i class="ri-settings-line pe-nav-icon"></i>
                         <span class="pe-nav-content">Settings</span>
                         <i class="ri-arrow-down-s-line pe-nav-arrow"></i>
                     </a>
 
-                    <ul class="pe-slide-menu collapse {{ $settingMenu ? 'show' : '' }}"
+                    <ul class="pe-slide-menu sidebar-submenu {{ $settingMenu ? 'is-open' : '' }}"
                         id="collapseCharts">
 
                         <li class="slide pe-nav-content1">
@@ -400,5 +402,38 @@ request()->is('message_detail_report/*');
         </div>
 
     </nav>
+
+
+<style>
+    /* Dropdown sidebar admin: dikendalikan satu mekanisme, bukan Bootstrap Collapse. */
+    #sidebar .sidebar-submenu {
+        display: none;
+        height: auto !important;
+        overflow: visible !important;
+    }
+    #sidebar .sidebar-submenu.is-open { display: block !important; }
+    #sidebar [data-menu-toggle] { cursor: pointer; }
+</style>
+<script>
+(function () {
+    const sidebar = document.getElementById('sidebar');
+    if (!sidebar || sidebar.dataset.menuToggleReady === '1') return;
+    sidebar.dataset.menuToggleReady = '1';
+
+    sidebar.addEventListener('click', function (event) {
+        const trigger = event.target.closest('[data-menu-toggle]');
+        if (!trigger || !sidebar.contains(trigger)) return;
+
+        event.preventDefault();
+        const targetId = trigger.getAttribute('data-menu-toggle');
+        const submenu = document.getElementById(targetId);
+        if (!submenu) return;
+
+        const willOpen = !submenu.classList.contains('is-open');
+        submenu.classList.toggle('is-open', willOpen);
+        trigger.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+    });
+})();
+</script>
 
 </aside>

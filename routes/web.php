@@ -42,6 +42,7 @@ use App\Http\Controllers\LMS\NewsController;
 use App\Http\Controllers\LMS\StudentAccountController;
 use App\Http\Controllers\LMS\StudentAuthController;
 use App\Http\Controllers\LMS\StudentDashboardController;
+use App\Http\Controllers\LMS\StudentMaterialController;
 use App\Http\Controllers\LMS\TeacherAssignmentController;
 use App\Http\Controllers\LMS\TeacherAssignmentQuestionController;
 use App\Http\Controllers\LMS\TeacherClassController;
@@ -315,6 +316,26 @@ Route::middleware(['teacher.access'])
         Route::delete('/kelas/{kelas}/materi/{materi}', [TeacherMaterialController::class, 'destroy'])
             ->name('materi.destroy');
 
+
+        Route::post(
+            '/kelas/{kelas}/materi/{materi}/bunny-upload',
+            [TeacherMaterialController::class, 'createBunnyUpload']
+        )->name('materi.bunny-upload');
+
+        Route::post(
+            '/kelas/{kelas}/materi/{materi}/bunny-complete',
+            [TeacherMaterialController::class, 'completeBunnyUpload']
+        )->name('materi.bunny-complete');
+
+        Route::get(
+            '/kelas/{kelas}/materi/{materi}/bunny-status',
+            [TeacherMaterialController::class, 'checkBunnyStatus']
+        )->name('materi.bunny-status');
+
+
+
+
+
         Route::get('/tugas', [TeacherAssignmentController::class, 'classes'])
             ->defaults('type', 'assignment')
             ->name('teacher.tugas');
@@ -563,6 +584,17 @@ Route::prefix('lms/mahasiswa')
 
             Route::get('/dashboard', [StudentDashboardController::class, 'index'])
                 ->name('dashboard');
+
+            Route::get('/materi', [StudentMaterialController::class, 'index'])
+                ->name('materi.index');
+
+            Route::get('/materi/{id}', [StudentMaterialController::class, 'show'])
+                ->name('materi.show');
+
+            Route::get(
+                '/materi/{id}/dokumen/{fileId}',
+                [StudentMaterialController::class, 'openFile']
+            )->name('materi.file.open');
         });
 
         Route::get(

@@ -36,6 +36,7 @@ return [
         'stream_api_key' => env('BUNNY_STREAM_API_KEY'),
         'stream_token_key' => env('BUNNY_STREAM_TOKEN_KEY'),
         'stream_cdn_hostname' => env('BUNNY_STREAM_CDN_HOSTNAME'),
+        'cdn_token_key' => env('BUNNY_CDN_TOKEN_KEY'),
     ],
 
 ];

@@ -14,6 +14,7 @@ class DcClass extends Model
         'teacher_id',
         'code',
         'name',
+        'image',
         'description',
         'semester',
         'academic_year',
