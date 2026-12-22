@@ -12,6 +12,7 @@ class DcExamAnswer extends Model
     protected $fillable = [
         'question_id',
         'customer_id',
+        'attempt_id',
         'answer_text',
         'answer_image',
         'score',
@@ -32,5 +33,10 @@ class DcExamAnswer extends Model
     public function customer(): BelongsTo
     {
         return $this->belongsTo(Customer::class, 'customer_id');
+    }
+
+    public function attempt(): BelongsTo
+    {
+        return $this->belongsTo(DcExamAttempt::class, 'attempt_id');
     }
 }

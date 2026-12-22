@@ -106,7 +106,7 @@ class TeacherExamController extends Controller
 
         abort_unless(
             $exam->class_id == $kelas->id &&
-            $exam->teacher_id == $teacher->id,
+                $exam->teacher_id == $teacher->id,
             404
         );
 
@@ -127,7 +127,7 @@ class TeacherExamController extends Controller
 
         abort_unless(
             $exam->class_id == $kelas->id &&
-            $exam->teacher_id == $teacher->id,
+                $exam->teacher_id == $teacher->id,
             404
         );
 
@@ -146,8 +146,14 @@ class TeacherExamController extends Controller
 
         abort_unless(
             $exam->class_id == $kelas->id &&
-            $exam->teacher_id == $teacher->id,
+                $exam->teacher_id == $teacher->id,
             404
+        );
+
+        abort_if(
+            $exam->attempts()->exists(),
+            403,
+            'Ujian tidak dapat dihapus karena sudah memiliki riwayat pengerjaan siswa.'
         );
 
         $exam->delete();
@@ -163,7 +169,7 @@ class TeacherExamController extends Controller
 
         abort_unless(
             $exam->class_id == $kelas->id &&
-            $exam->teacher_id == $teacher->id,
+                $exam->teacher_id == $teacher->id,
             404
         );
 
@@ -176,6 +182,13 @@ class TeacherExamController extends Controller
 
     private function validateExam(Request $request): array
     {
+        $request->merge([
+            'shuffle_questions' => $request->boolean('shuffle_questions'),
+            'shuffle_options'   => $request->boolean('shuffle_options'),
+            'show_result'       => $request->boolean('show_result'),
+            'is_published'      => $request->boolean('is_published'),
+        ]);
+
         return $request->validate([
             'title' => ['required', 'string', 'max:200'],
             'description' => ['nullable', 'string'],
@@ -185,10 +198,10 @@ class TeacherExamController extends Controller
             'max_attempts' => ['required', 'integer', 'min:1'],
             'max_score' => ['required', 'numeric', 'min:0'],
             'passing_score' => ['required', 'numeric', 'min:0', 'lte:max_score'],
-            'shuffle_questions' => ['nullable', 'boolean'],
-            'shuffle_options' => ['nullable', 'boolean'],
-            'show_result' => ['nullable', 'boolean'],
-            'is_published' => ['nullable', 'boolean'],
+            'shuffle_questions' => ['required', 'boolean'],
+            'shuffle_options' => ['required', 'boolean'],
+            'show_result' => ['required', 'boolean'],
+            'is_published' => ['required', 'boolean'],
         ]);
     }
 }

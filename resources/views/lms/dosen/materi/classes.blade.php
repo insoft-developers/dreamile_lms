@@ -34,7 +34,7 @@
 
     .teacher-class-grid {
         display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-columns: repeat(3, minmax(0, 1fr));
         gap: 24px;
         width: 100%;
     }
@@ -69,6 +69,12 @@
             margin-left: 0;
             width: 100%;
             padding: 90px 20px 30px;
+        }
+    }
+
+    @media(max-width: 1200px) {
+        .teacher-class-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
         }
     }
 

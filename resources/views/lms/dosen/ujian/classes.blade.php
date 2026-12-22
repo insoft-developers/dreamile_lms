@@ -1,4 +1,3 @@
-
 @extends('crm.master')
 
 @section('content')
@@ -36,7 +35,7 @@
 
     .teacher-class-grid {
         display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-columns: repeat(3, minmax(0, 1fr));
         gap: 24px;
     }
 
@@ -44,9 +43,11 @@
         background: #fff;
         border: 1px solid #edf0f5;
         border-radius: 14px;
-        padding: 24px;
+        padding: 0;
         box-shadow: 0 5px 20px rgba(30, 45, 70, .04);
         transition: .2s ease;
+        overflow: hidden;
+        min-width: 0;
     }
 
     .teacher-class-card:hover {
@@ -54,24 +55,23 @@
         box-shadow: 0 10px 25px rgba(30, 45, 70, .08);
     }
 
+    .class-cover {
+        width: 100%;
+        aspect-ratio: 370 / 200;
+        object-fit: cover;
+        display: block;
+    }
+
+    .exam-card-body {
+        padding: 20px 22px 24px;
+    }
+
     .exam-card-top {
         display: flex;
         justify-content: space-between;
-        align-items: flex-start;
-        gap: 12px;
-        margin-bottom: 18px;
-    }
-
-    .exam-card-icon {
-        width: 48px;
-        height: 48px;
-        border-radius: 12px;
-        background: #eef2ff;
-        color: #5265d8;
-        display: flex;
         align-items: center;
-        justify-content: center;
-        font-size: 23px;
+        gap: 12px;
+        margin-bottom: 16px;
     }
 
     .exam-card-code {
@@ -84,6 +84,10 @@
         border-radius: 20px;
     }
 
+    .exam-card-status {
+        font-size: 12px;
+    }
+
     .teacher-class-card h5 {
         font-size: 18px;
         font-weight: 700;
@@ -94,8 +98,9 @@
     .exam-card-description {
         color: #8992a5;
         font-size: 13px;
-        min-height: 20px;
+        min-height: 40px;
         margin-bottom: 18px;
+        line-height: 1.6;
     }
 
     .exam-card-info {
@@ -132,6 +137,7 @@
         font-weight: 600;
         text-decoration: none !important;
         transition: .2s;
+        width: 100%;
     }
 
     .btn-exam-class:hover {
@@ -151,6 +157,12 @@
         font-size: 42px;
         margin-bottom: 12px;
         color: #aab2c2;
+    }
+
+    @media(max-width: 1200px) {
+        .teacher-class-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
     }
 
     @media(max-width: 991px) {
@@ -176,7 +188,7 @@
             font-size: 21px;
         }
 
-        .teacher-class-card {
+        .exam-card-body {
             padding: 19px;
         }
     }
@@ -204,45 +216,61 @@
             @foreach($classes as $kelas)
                 <div class="teacher-class-card">
 
-                    <div class="exam-card-top">
-                        <div class="exam-card-icon">
-                            <i class="fas fa-file-alt"></i>
+                    {{-- Cover Kelas --}}
+                    @if($kelas->image)
+                        <img src="{{ asset('storage/' . $kelas->image) }}"
+                             alt="{{ $kelas->name }}"
+                             class="class-cover">
+                    @else
+                        <div class="class-cover d-flex align-items-center justify-content-center bg-light">
+                            <i class="ri-image-line fs-1 text-muted"></i>
+                        </div>
+                    @endif
+
+                    <div class="exam-card-body">
+
+                        <div class="exam-card-top">
+                            <span class="exam-card-code">
+                                {{ $kelas->code }}
+                            </span>
+
+                            @if($kelas->is_active)
+                                <span class="badge bg-success exam-card-status">Aktif</span>
+                            @else
+                                <span class="badge bg-secondary exam-card-status">Tidak Aktif</span>
+                            @endif
                         </div>
 
-                        <span class="exam-card-code">
-                            {{ $kelas->code }}
-                        </span>
+                        <h5>{{ $kelas->name }}</h5>
+
+                        <div class="exam-card-description">
+                            {{ $kelas->description ?: 'Tidak ada deskripsi kelas.' }}
+                        </div>
+
+                        <div class="exam-card-info">
+                            <div>
+                                <strong>{{ $kelas->exams_count }}</strong>
+                                Ujian
+                            </div>
+
+                            <div>
+                                <strong>{{ $kelas->students_count }}</strong>
+                                Mahasiswa
+                            </div>
+
+                            <div>
+                                <strong>{{ $kelas->quota ?: '-' }}</strong>
+                                Kuota
+                            </div>
+                        </div>
+
+                        <a href="{{ route('teacher.ujian.index', $kelas->id) }}"
+                           class="btn-exam-class">
+                            <i class="fas fa-folder-open"></i>
+                            Kelola Ujian
+                        </a>
+
                     </div>
-
-                    <h5>{{ $kelas->name }}</h5>
-
-                    <div class="exam-card-description">
-                        {{ $kelas->description ?: 'Tidak ada deskripsi kelas.' }}
-                    </div>
-
-                    <div class="exam-card-info">
-                        <div>
-                            <strong>{{ $kelas->exams_count }}</strong>
-                            Ujian
-                        </div>
-
-                        <div>
-                            <strong>{{ $kelas->students_count }}</strong>
-                            Mahasiswa
-                        </div>
-
-                        <div>
-                            <strong>{{ $kelas->quota ?: '-' }}</strong>
-                            Kuota
-                        </div>
-                    </div>
-
-                    <a href="{{ route('teacher.ujian.index', $kelas->id) }}"
-                       class="btn-exam-class">
-                        <i class="fas fa-folder-open"></i>
-                        Kelola Ujian
-                    </a>
-
                 </div>
             @endforeach
 

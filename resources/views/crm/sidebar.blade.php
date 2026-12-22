@@ -131,7 +131,7 @@ request()->is('message_detail_report/*');
 
                 <li class="pe-slide">
                     <a href="{{ route('teacher.courses.index') }}"
-                        class="pe-nav-link {{ request()->routeIs('teacher.ujian*') ? 'active' : '' }}">
+                        class="pe-nav-link {{ request()->routeIs('teacher.courses*') ? 'active' : '' }}">
                         <i class="ri-survey-line pe-nav-icon"></i>
                         <span class="pe-nav-content">Kursus</span>
                     </a>

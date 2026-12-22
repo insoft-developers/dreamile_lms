@@ -12,6 +12,22 @@ use Illuminate\Support\Facades\Storage;
 
 class TeacherExamQuestionController extends Controller
 {
+
+    /**
+     * Kunci seluruh pengelolaan soal jika sudah ada siswa
+     * yang mulai mengerjakan ujian.
+     */
+    private function ensureQuestionsUnlocked(DcExam $exam): void
+    {
+        abort_if(
+            $exam->attempts()->exists(),
+            403,
+            'Soal ujian sudah dikunci karena terdapat siswa yang telah mulai mengerjakan ujian.'
+        );
+    }
+
+
+
     private function teacher()
     {
         $teacher = Auth::guard('teacher')->user();
@@ -31,7 +47,7 @@ class TeacherExamQuestionController extends Controller
 
         abort_unless(
             (int) $exam->class_id === (int) $kelas->id &&
-            (int) $exam->teacher_id === (int) $teacher->id,
+                (int) $exam->teacher_id === (int) $teacher->id,
             404
         );
     }
@@ -67,6 +83,7 @@ class TeacherExamQuestionController extends Controller
         $teacher = $this->teacher();
 
         $this->authorizeExam($kelas, $exam, $teacher);
+        $this->ensureQuestionsUnlocked($exam);
 
         $question = null;
         $view = 'dosen-ujian';
@@ -85,6 +102,7 @@ class TeacherExamQuestionController extends Controller
         $teacher = $this->teacher();
 
         $this->authorizeExam($kelas, $exam, $teacher);
+        $this->ensureQuestionsUnlocked($exam);
 
         $validated = $this->validateQuestion($request);
 
@@ -145,6 +163,7 @@ class TeacherExamQuestionController extends Controller
         $teacher = $this->teacher();
 
         $this->authorizeExam($kelas, $exam, $teacher);
+        $this->ensureQuestionsUnlocked($exam);
 
         abort_unless(
             (int) $question->exam_id === (int) $exam->id,
@@ -162,6 +181,7 @@ class TeacherExamQuestionController extends Controller
     /**
      * Update soal.
      */
+
     public function update(
         Request $request,
         DcClass $kelas,
@@ -171,67 +191,129 @@ class TeacherExamQuestionController extends Controller
         $teacher = $this->teacher();
 
         $this->authorizeExam($kelas, $exam, $teacher);
+        $this->ensureQuestionsUnlocked($exam);
 
         abort_unless(
             (int) $question->exam_id === (int) $exam->id,
             404
         );
 
-        $validated = $this->validateQuestion($request);
+        // Validasi data
+        $validated = $this->validateQuestion($request, $question);
 
-        $questionImage = $question->question_image;
+        // Simpan referensi gambar lama
+        $oldFiles = [];
 
-        if ($request->hasFile('question_image')) {
-            if ($questionImage) {
-                Storage::disk('public')->delete($questionImage);
-            }
-
-            $questionImage = $request->file('question_image')
-                ->store('lms/exams/questions', 'public');
+        if ($question->question_image) {
+            $oldFiles[] = $question->question_image;
         }
 
-        $options = null;
-        $optionImages = null;
-        $correctAnswer = null;
+        if (!empty($question->option_images)) {
+            foreach ($question->option_images as $image) {
+                if ($image) {
+                    $oldFiles[] = $image;
+                }
+            }
+        }
 
-        if ($validated['type'] === 'multiple_choice') {
-            $options = $request->input('options', []);
+        // Menampung gambar baru yang berhasil diupload
+        $newFiles = [];
 
-            $optionImages = $question->option_images ?? [];
+        try {
+            // Pertahankan gambar pertanyaan lama
+            $questionImage = $question->question_image;
 
-            foreach (['A', 'B', 'C', 'D'] as $option) {
-                if ($request->hasFile("option_images.$option")) {
-                    if (!empty($optionImages[$option])) {
-                        Storage::disk('public')->delete(
-                            $optionImages[$option]
-                        );
+            // Upload gambar pertanyaan baru jika ada
+            if ($request->hasFile('question_image')) {
+                $questionImage = $request->file('question_image')
+                    ->store('lms/exams/questions', 'public');
+
+                if (!$questionImage) {
+                    throw new \RuntimeException(
+                        'Gagal mengupload gambar pertanyaan.'
+                    );
+                }
+
+                $newFiles[] = $questionImage;
+            }
+
+            $options = null;
+            $optionImages = null;
+            $correctAnswer = null;
+
+            if ($validated['type'] === 'multiple_choice') {
+                $options = $request->input('options', []);
+
+                // Pertahankan gambar pilihan yang lama
+                $optionImages = $question->option_images ?? [];
+
+                foreach (['A', 'B', 'C', 'D'] as $option) {
+                    if ($request->hasFile("option_images.$option")) {
+                        $newImage = $request
+                            ->file("option_images.$option")
+                            ->store('lms/exams/options', 'public');
+
+                        if (!$newImage) {
+                            throw new \RuntimeException(
+                                "Gagal mengupload gambar pilihan $option."
+                            );
+                        }
+
+                        $newFiles[] = $newImage;
+
+                        // Ganti gambar lama dengan gambar baru
+                        $optionImages[$option] = $newImage;
                     }
-
-                    $optionImages[$option] = $request
-                        ->file("option_images.$option")
-                        ->store('lms/exams/options', 'public');
                 }
+
+                $correctAnswer = $validated['correct_answer'];
             }
 
-            $correctAnswer = $validated['correct_answer'];
-        } else {
-            if (!empty($question->option_images)) {
-                foreach ($question->option_images as $image) {
-                    Storage::disk('public')->delete($image);
+            // Update database
+            $question->update([
+                'type' => $validated['type'],
+                'question' => $validated['question'] ?? null,
+                'question_image' => $questionImage,
+                'options' => $options,
+                'option_images' => $optionImages,
+                'correct_answer' => $correctAnswer,
+                'points' => $validated['points'],
+                'sort_order' => $validated['sort_order'] ?? 0,
+            ]);
+        } catch (\Throwable $e) {
+
+            // Jika proses gagal, hapus gambar baru
+            foreach ($newFiles as $file) {
+                Storage::disk('public')->delete($file);
+            }
+
+            throw $e;
+        }
+
+        // Ambil referensi gambar yang masih digunakan
+        $currentFiles = [];
+
+        if ($questionImage) {
+            $currentFiles[] = $questionImage;
+        }
+
+        if (!empty($optionImages)) {
+            foreach ($optionImages as $image) {
+                if ($image) {
+                    $currentFiles[] = $image;
                 }
             }
         }
 
-        $question->update([
-            'type' => $validated['type'],
-            'question' => $validated['question'] ?? null,
-            'question_image' => $questionImage,
-            'options' => $options,
-            'option_images' => $optionImages,
-            'correct_answer' => $correctAnswer,
-            'points' => $validated['points'],
-            'sort_order' => $validated['sort_order'] ?? 0,
-        ]);
+        // Hapus gambar lama yang sudah tidak digunakan
+        $filesToDelete = array_diff(
+            array_unique($oldFiles),
+            array_unique($currentFiles)
+        );
+
+        foreach ($filesToDelete as $file) {
+            Storage::disk('public')->delete($file);
+        }
 
         return redirect()
             ->route('teacher.ujian.questions.index', [
@@ -240,6 +322,7 @@ class TeacherExamQuestionController extends Controller
             ])
             ->with('success', 'Soal ujian berhasil diperbarui.');
     }
+
 
     /**
      * Hapus soal.
@@ -252,6 +335,7 @@ class TeacherExamQuestionController extends Controller
         $teacher = $this->teacher();
 
         $this->authorizeExam($kelas, $exam, $teacher);
+        $this->ensureQuestionsUnlocked($exam);
 
         abort_unless(
             (int) $question->exam_id === (int) $exam->id,
@@ -283,7 +367,9 @@ class TeacherExamQuestionController extends Controller
     /**
      * Validasi soal.
      */
-    private function validateQuestion(Request $request): array
+
+
+    private function validateQuestion(Request $request, ?DcExamQuestion $question = null): array
     {
         $rules = [
             'type' => 'required|in:multiple_choice,essay',
@@ -293,21 +379,91 @@ class TeacherExamQuestionController extends Controller
             'sort_order' => 'nullable|integer|min:0',
         ];
 
+        // Validasi pilihan ganda
         if ($request->input('type') === 'multiple_choice') {
             $rules['options'] = 'required|array';
-            $rules['options.A'] = 'nullable|string|max:2000';
-            $rules['options.B'] = 'nullable|string|max:2000';
-            $rules['options.C'] = 'nullable|string|max:2000';
-            $rules['options.D'] = 'nullable|string|max:2000';
-
             $rules['correct_answer'] = 'required|in:A,B,C,D';
 
             foreach (['A', 'B', 'C', 'D'] as $option) {
+                $rules["options.$option"] = 'nullable|string|max:2000';
+
                 $rules["option_images.$option"] =
                     'nullable|image|mimes:jpg,jpeg,png,webp|max:2048';
             }
         }
 
-        return $request->validate($rules);
+        $validated = $request->validate($rules);
+
+        // Validasi pertanyaan harus memiliki teks atau gambar
+        $questionText = trim($request->input('question', ''));
+
+        $hasQuestionText = $questionText !== '';
+        $hasNewQuestionImage = $request->hasFile('question_image');
+
+        $hasOldQuestionImage = $question &&
+            !empty($question->question_image);
+
+        if (
+            !$hasQuestionText &&
+            !$hasNewQuestionImage &&
+            !$hasOldQuestionImage
+        ) {
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                'question' => 'Pertanyaan wajib diisi dengan teks atau gambar.',
+            ]);
+        }
+
+        // Validasi pilihan ganda
+        if ($validated['type'] === 'multiple_choice') {
+            $oldImages = $question->option_images ?? [];
+
+            // Semua pilihan A, B, C, D wajib terisi
+            foreach (['A', 'B', 'C', 'D'] as $option) {
+                $text = trim(
+                    $request->input("options.$option", '')
+                );
+
+                $hasText = $text !== '';
+
+                $hasNewImage = $request->hasFile(
+                    "option_images.$option"
+                );
+
+                $hasOldImage = !empty($oldImages[$option]);
+
+                if (!$hasText && !$hasNewImage && !$hasOldImage) {
+                    throw \Illuminate\Validation\ValidationException::withMessages([
+                        "options.$option" =>
+                        "Pilihan jawaban $option wajib diisi dengan teks atau gambar.",
+                    ]);
+                }
+            }
+
+            // Jawaban benar wajib menunjuk pilihan yang terisi
+            $correct = $validated['correct_answer'];
+
+            $correctText = trim(
+                $request->input("options.$correct", '')
+            );
+
+            $correctHasNewImage = $request->hasFile(
+                "option_images.$correct"
+            );
+
+            $correctHasOldImage = !empty($oldImages[$correct]);
+
+            if (
+                $correctText === '' &&
+                !$correctHasNewImage &&
+                !$correctHasOldImage
+            ) {
+                throw \Illuminate\Validation\ValidationException::withMessages([
+                    'correct_answer' =>
+                    'Pilihan jawaban yang benar harus memiliki teks atau gambar.',
+                ]);
+            }
+        }
+
+        return $validated;
     }
 }

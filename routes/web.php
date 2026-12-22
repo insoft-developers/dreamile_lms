@@ -342,17 +342,12 @@ Route::middleware(['teacher.access'])
             ->defaults('type', 'assignment')
             ->name('teacher.tugas');
 
-        Route::get('/ujian', [TeacherAssignmentController::class, 'classes'])
-            ->defaults('type', 'quiz')
-            ->name('teacher.ujian');
 
         Route::get('/kelas/{kelas}/tugas', [TeacherAssignmentController::class, 'index'])
             ->defaults('type', 'assignment')
             ->name('teacher.tugas.index');
 
-        Route::get('/kelas/{kelas}/ujian', [TeacherAssignmentController::class, 'index'])
-            ->defaults('type', 'quiz')
-            ->name('teacher.ujian.index');
+      
 
         // ===============================
         // CRUD TUGAS
@@ -393,6 +388,9 @@ Route::middleware(['teacher.access'])
 
         // PENGELOLAAN SOAL TUGAS DAN UJIAN
 
+        Route::get('/ujian', [TeacherExamController::class, 'classes'])
+    ->name('teacher.ujian');
+
         Route::get(
             '/kelas/{kelas}/assignment/{assignment}/questions',
             [TeacherAssignmentQuestionController::class, 'index']
@@ -427,8 +425,7 @@ Route::middleware(['teacher.access'])
 
 
         // UJIAN DOSEN - TERPISAH DARI TUGAS
-        Route::get('/ujian', [TeacherExamController::class, 'classes'])
-            ->name('teacher.ujian');
+      
 
         Route::get('/kelas/{kelas}/ujian', [TeacherExamController::class, 'index'])
             ->name('teacher.ujian.index');
@@ -483,6 +480,7 @@ Route::middleware(['teacher.access'])
             '/kelas/{kelas}/ujian/{exam}/questions/{question}',
             [TeacherExamQuestionController::class, 'destroy']
         )->name('teacher.ujian.questions.destroy');
+
 
         // Kelas Saya
         Route::get('/kelas-saya', [TeacherClassController::class, 'index'])

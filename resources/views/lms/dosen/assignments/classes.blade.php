@@ -14,7 +14,7 @@
 
     .teacher-class-grid {
         display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-columns: repeat(3, minmax(0, 1fr));
         gap: 24px;
         width: 100%;
     }
@@ -23,25 +23,44 @@
         background: #fff;
         border: 1px solid #e9edf3;
         border-radius: 12px;
-        padding: 24px;
+        padding: 0;
         box-shadow: 0 3px 15px rgba(0, 0, 0, .025);
         min-width: 0;
+        overflow: hidden;
+    }
+
+    .class-cover {
+        width: 100%;
+        aspect-ratio: 370 / 200;
+        object-fit: cover;
+        display: block;
+    }
+
+    .class-card-body {
+        padding: 20px 22px 24px;
     }
 
     .teacher-class-card h5 {
         font-size: 18px;
         font-weight: 700;
-        margin: 12px 0;
+        margin: 14px 0 10px;
     }
 
     .teacher-class-card .class-info {
         color: #7b8494;
         font-size: 13px;
+        line-height: 1.6;
     }
 
     .teacher-class-card .btn {
         width: 100%;
         margin-top: 18px;
+    }
+
+    @media(max-width:1200px) {
+        .teacher-class-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
     }
 
     @media(max-width:991px) {
@@ -82,48 +101,63 @@
 
                 <div class="teacher-class-card">
 
-                    <div class="d-flex justify-content-between align-items-center">
-                        <span class="badge bg-primary">
-                            {{ $item->code }}
-                        </span>
+                    {{-- Cover Kelas --}}
+                    @if($item->image)
+                        <img src="{{ asset('storage/' . $item->image) }}"
+                             alt="{{ $item->name }}"
+                             class="class-cover">
+                    @else
+                        <div class="class-cover d-flex align-items-center justify-content-center bg-light">
+                            <i class="ri-image-line fs-1 text-muted"></i>
+                        </div>
+                    @endif
 
-                        @if($item->is_active)
-                            <span class="badge bg-success">Aktif</span>
-                        @else
-                            <span class="badge bg-secondary">Tidak Aktif</span>
-                        @endif
+                    <div class="class-card-body">
+
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="badge bg-primary">
+                                {{ $item->code }}
+                            </span>
+
+                            @if($item->is_active)
+                                <span class="badge bg-success">Aktif</span>
+                            @else
+                                <span class="badge bg-secondary">Tidak Aktif</span>
+                            @endif
+                        </div>
+
+                        <h5>{{ $item->name }}</h5>
+
+                        <p class="class-info mb-3">
+                            {{ $item->description ?: 'Tidak ada deskripsi kelas.' }}
+                        </p>
+
+                        <div class="d-flex justify-content-between mb-3">
+                            <span class="class-info">
+                                Jumlah {{ $judul }}
+                            </span>
+
+                            <strong>{{ $item->assignments_count }}</strong>
+                        </div>
+
+                        <div class="class-info">
+                            {{ $item->semester ?: '-' }}
+                            @if($item->academic_year)
+                                | {{ $item->academic_year }}
+                            @endif
+                        </div>
+
+                        <a href="{{ $type === 'assignment'
+                            ? route('teacher.tugas.index', $item->id)
+                            : route('teacher.ujian.index', $item->id) }}"
+                           class="btn btn-primary">
+
+                            <i class="ri-file-list-3-line me-1"></i>
+                            Kelola {{ $judul }}
+
+                        </a>
+
                     </div>
-
-                    <h5>{{ $item->name }}</h5>
-
-                    <p class="class-info mb-3">
-                        {{ $item->description ?: 'Tidak ada deskripsi kelas.' }}
-                    </p>
-
-                    <div class="d-flex justify-content-between mb-3">
-                        <span class="class-info">
-                            Jumlah {{ $judul }}
-                        </span>
-
-                        <strong>{{ $item->assignments_count }}</strong>
-                    </div>
-
-                    <div class="class-info">
-                        {{ $item->semester ?: '-' }}
-                        @if($item->academic_year)
-                            | {{ $item->academic_year }}
-                        @endif
-                    </div>
-
-                    <a href="{{ $type === 'assignment'
-                        ? route('teacher.tugas.index', $item->id)
-                        : route('teacher.ujian.index', $item->id) }}"
-                       class="btn btn-primary">
-
-                        <i class="ri-file-list-3-line me-1"></i>
-                        Kelola {{ $judul }}
-
-                    </a>
 
                 </div>
 
