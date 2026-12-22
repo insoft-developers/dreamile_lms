@@ -21,6 +21,8 @@ class DcAssignment extends Model
         'deadline_at',
         'max_score',
         'is_published',
+        'allow_resubmission',
+        'max_attempts',
     ];
 
     protected $casts = [
@@ -28,6 +30,8 @@ class DcAssignment extends Model
         'deadline_at' => 'datetime',
         'max_score' => 'decimal:2',
         'is_published' => 'boolean',
+        'allow_resubmission' => 'boolean',
+        'max_attempts' => 'integer',
     ];
 
     public function kelas(): BelongsTo
@@ -44,5 +48,10 @@ class DcAssignment extends Model
     {
         return $this->hasMany(DcAssignmentQuestion::class, 'assignment_id')
             ->orderBy('sort_order');
+    }
+
+    public function attempts(): HasMany
+    {
+        return $this->hasMany(DcAssignmentAttempt::class, 'assignment_id');
     }
 }

@@ -2,6 +2,7 @@
 
 @section('mcontent')
 
+
 <style>
     :root {
         --dc-primary: #4055b5;
@@ -14,134 +15,8 @@
 
     .student-dashboard {
         padding: 165px 0 60px;
-        /*background: var(--dc-bg);*/
+        /* background: var(--dc-bg); */
         min-height: 100vh;
-    }
-
-    /* SIDEBAR */
-    .student-sidebar {
-        background: #fff;
-        border: 1px solid var(--dc-border);
-        border-radius: 14px;
-        padding: 22px 16px;
-        box-shadow: 0 4px 20px rgba(30, 45, 80, .035);
-        position: sticky;
-        top: 25px;
-    }
-
-    .student-profile {
-        text-align: center;
-        padding-bottom: 22px;
-        border-bottom: 1px solid var(--dc-border);
-        margin-bottom: 20px;
-    }
-
-    .student-avatar {
-        width: 76px;
-        height: 76px;
-        border-radius: 50%;
-        background: var(--dc-primary-light);
-        color: var(--dc-primary);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 27px;
-        font-weight: 700;
-        margin: 0 auto 12px;
-        overflow: hidden;
-        border: 3px solid #f3f4ff;
-    }
-
-    .student-avatar img {
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-    }
-
-    .student-profile h5 {
-        font-size: 15px;
-        font-weight: 700;
-        color: var(--dc-text);
-        margin-bottom: 4px;
-    }
-
-    .student-profile small {
-        font-size: 12px;
-        color: var(--dc-muted);
-        word-break: break-word;
-    }
-
-    .student-menu-section {
-        font-size: 10px;
-        font-weight: 700;
-        letter-spacing: 1px;
-        color: #a0a9b8;
-        margin: 22px 0 9px 12px;
-        text-transform: uppercase;
-    }
-
-    .student-menu {
-        list-style: none;
-        padding: 0;
-        margin: 0;
-    }
-
-    .student-menu li {
-        margin-bottom: 4px;
-    }
-
-    .student-menu a {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        padding: 11px 13px;
-        color: #647084;
-        border-radius: 8px;
-        text-decoration: none;
-        font-size: 13px;
-        font-weight: 500;
-        transition: all .2s ease;
-    }
-
-    .student-menu a i {
-        width: 19px;
-        text-align: center;
-        font-size: 15px;
-    }
-
-    .student-menu a:hover,
-    .student-menu a.active {
-        background: var(--dc-primary-light);
-        color: var(--dc-primary);
-    }
-
-    .student-menu a.active {
-        font-weight: 700;
-    }
-
-    .student-sidebar-footer {
-        border-top: 1px solid var(--dc-border);
-        margin-top: 20px;
-        padding-top: 17px;
-    }
-
-    .student-logout {
-        width: 100%;
-        border: 0;
-        background: #fff1f1;
-        color: #dc5252;
-        padding: 11px 13px;
-        text-align: left;
-        border-radius: 8px;
-        font-size: 13px;
-        font-weight: 600;
-        transition: .2s;
-        cursor: pointer;
-    }
-
-    .student-logout:hover {
-        background: #dc5252;
-        color: #fff;
     }
 
     /* MAIN CONTENT */
@@ -159,24 +34,24 @@
         justify-content: space-between;
         align-items: center;
         gap: 20px;
-        background: linear-gradient(115deg, #4055b5, #6679d2);
-        color: #fff;
-        border: 0;
+        background: linear-gradient(115deg, #eef1ff, #f5f6ff);
+        border: 1px solid #e2e7ff;
         padding: 30px;
         overflow: hidden;
         position: relative;
+        color: var(--dc-text);
     }
 
     .student-welcome h4 {
         font-size: 20px;
         font-weight: 700;
         margin-bottom: 8px;
-        color: #fff;
+        color: #263248 !important;
     }
 
     .student-welcome p {
         font-size: 13px;
-        color: rgba(255, 255, 255, .85);
+        color: #647084 !important;
         margin: 0;
         line-height: 1.7;
     }
@@ -345,13 +220,6 @@
         background: #30449e;
     }
 
-    @media(max-width: 991px) {
-        .student-sidebar {
-            position: static;
-            margin-bottom: 22px;
-        }
-    }
-
     @media(max-width: 767px) {
         .student-dashboard {
             padding: 110px 0 35px;
@@ -382,11 +250,12 @@
 </style>
 
 
+
 <div class="container student-dashboard">
 
     <div class="row">
 
-      @include('lms.frontend.partials.sidebar')
+        @include('lms.frontend.partials.sidebar')
 
 
         {{-- MAIN CONTENT --}}
@@ -416,11 +285,7 @@
             {{-- STATISTIK --}}
             <div class="mb-4">
 
-                <h5 class="student-section-title">Ringkasan Pembelajaran</h5>
-
-                <p class="student-section-description">
-                    Informasi aktivitas akademik Anda.
-                </p>
+               
 
                 <div class="row">
 
@@ -511,7 +376,7 @@
 
                     <div class="col-md-6 mb-3">
 
-                        <a href="#" class="student-quick-link">
+                        <a href="{{ route('lms.mahasiswa.tugas.index') }}" class="student-quick-link">
 
                             <div class="quick-icon">
                                 <i class="fas fa-tasks"></i>

@@ -40,11 +40,13 @@ use App\Http\Controllers\LMS\CourseCategoryController;
 use App\Http\Controllers\LMS\CourseController;
 use App\Http\Controllers\LMS\NewsController;
 use App\Http\Controllers\LMS\StudentAccountController;
+use App\Http\Controllers\LMS\StudentAssignmentController;
 use App\Http\Controllers\LMS\StudentAuthController;
 use App\Http\Controllers\LMS\StudentDashboardController;
 use App\Http\Controllers\LMS\StudentMaterialController;
 use App\Http\Controllers\LMS\TeacherAssignmentController;
 use App\Http\Controllers\LMS\TeacherAssignmentQuestionController;
+use App\Http\Controllers\LMS\TeacherAssignmentSubmissionController;
 use App\Http\Controllers\LMS\TeacherClassController;
 use App\Http\Controllers\LMS\TeacherController;
 
@@ -549,6 +551,25 @@ Route::middleware(['teacher.access'])
             [TeacherCourseLessonController::class, 'preview']
         )->name('teacher.courses.lesson.preview');
 
+        Route::get(
+            '/kelas/{kelas}/tugas/{assignment}/pengumpulan',
+            [TeacherAssignmentSubmissionController::class, 'index']
+        )->name('teacher.tugas.submissions.index');
+
+        Route::get(
+            '/kelas/{kelas}/tugas/{assignment}/pengumpulan/{attempt}',
+            [TeacherAssignmentSubmissionController::class, 'show']
+        )->name('teacher.tugas.submissions.show');
+
+        Route::post(
+            '/kelas/{kelas}/tugas/{assignment}/pengumpulan/{attempt}/nilai',
+            [TeacherAssignmentSubmissionController::class, 'grade']
+        )->name('teacher.tugas.submissions.grade');
+
+        Route::post(
+            '/kelas/{kelas}/tugas/{assignment}/pengumpulan/{attempt}/periksa-semua',
+            [TeacherAssignmentSubmissionController::class, 'checkAllAnswers']
+        )->name('teacher.tugas.submissions.checkAll');
 
 
 
@@ -595,6 +616,25 @@ Route::prefix('lms/mahasiswa')
                 '/materi/{id}/dokumen/{fileId}',
                 [StudentMaterialController::class, 'openFile']
             )->name('materi.file.open');
+
+            // Area Tugas Mahasiswa
+            Route::get('/tugas', [StudentAssignmentController::class, 'index'])
+                ->name('tugas.index');
+
+            Route::get('/tugas/{id}', [StudentAssignmentController::class, 'show'])
+                ->name('tugas.show');
+
+            Route::post('/tugas/{id}/mulai', [StudentAssignmentController::class, 'start'])
+                ->name('tugas.start');
+
+            Route::post('/tugas/{id}/jawaban', [StudentAssignmentController::class, 'saveAnswer'])
+                ->name('tugas.answer');
+
+            Route::post('/tugas/{id}/kirim', [StudentAssignmentController::class, 'submit'])
+                ->name('tugas.submit');
+
+            Route::get('/tugas/{id}/riwayat', [StudentAssignmentController::class, 'history'])
+                ->name('tugas.history');
         });
 
         Route::get(

@@ -193,6 +193,19 @@
                         <td>
                             <div class="d-flex flex-wrap align-items-center" style="gap:6px;">
 
+                                {{-- PENGUMPULAN TUGAS --}}
+                                @if($type === 'assignment')
+                                <a href="{{ route('teacher.tugas.submissions.index', [
+    $kelas->id,
+    $item->id
+]) }}"
+                                    class="btn btn-sm"
+                                    style="background:#e8f4ff;color:#2563eb;"
+                                    title="Lihat Pengumpulan">
+                                    <i class="ri-file-list-3-line"></i>
+                                </a>
+                                @endif
+
                                 {{-- 1. KELOLA SOAL --}}
                                 <a href="{{ route('teacher.assignment.questions.index', [
                 $kelas->id,

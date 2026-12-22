@@ -2,6 +2,7 @@
 
 @section('mcontent')
 
+
 <style>
     :root {
         --dc-primary: #4055b5;
@@ -16,115 +17,12 @@
         min-height: 100vh;
     }
 
-    .student-sidebar,
     .student-content-card {
         background: #fff;
         border: 1px solid var(--dc-border);
         border-radius: 13px;
         padding: 22px 16px;
         box-shadow: 0 4px 20px rgba(30, 45, 80, .035);
-    }
-
-    .student-sidebar {
-        position: sticky;
-        top: 25px;
-    }
-
-    .student-profile {
-        text-align: center;
-        padding-bottom: 20px;
-        border-bottom: 1px solid var(--dc-border);
-        margin-bottom: 20px;
-    }
-
-    .student-avatar {
-        width: 65px;
-        height: 65px;
-        border-radius: 50%;
-        background: var(--dc-primary-light);
-        color: var(--dc-primary);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 24px;
-        font-weight: 700;
-        margin: 0 auto 10px;
-        overflow: hidden;
-    }
-
-    .student-avatar img {
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-    }
-
-    .student-profile h5 {
-        font-size: 14px;
-        font-weight: 700;
-        color: var(--dc-text);
-        margin-bottom: 4px;
-    }
-
-    .student-profile small {
-        font-size: 11px;
-        color: var(--dc-muted);
-    }
-
-    .student-menu-section {
-        font-size: 10px;
-        font-weight: 700;
-        letter-spacing: 1px;
-        color: #a0a9b8;
-        margin: 20px 0 8px 10px;
-        text-transform: uppercase;
-    }
-
-    .student-menu {
-        list-style: none;
-        padding: 0;
-        margin: 0;
-    }
-
-    .student-menu a {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        padding: 11px 13px;
-        color: #647084;
-        border-radius: 8px;
-        text-decoration: none;
-        font-size: 13px;
-        margin-bottom: 4px;
-    }
-
-    .student-menu a.active,
-    .student-menu a:hover {
-        background: var(--dc-primary-light);
-        color: var(--dc-primary);
-        font-weight: 700;
-    }
-
-    .student-menu a i {
-        width: 19px;
-        text-align: center;
-    }
-
-    .student-sidebar-footer {
-        border-top: 1px solid var(--dc-border);
-        margin-top: 20px;
-        padding-top: 17px;
-    }
-
-    .student-logout {
-        width: 100%;
-        border: 0;
-        background: #fff1f1;
-        color: #dc5252;
-        padding: 11px;
-        border-radius: 8px;
-        text-align: left;
-        font-size: 13px;
-        cursor: pointer;
     }
 
     .student-page-title {
@@ -234,18 +132,6 @@
         white-space: nowrap;
     }
 
-    @media (max-width: 991px) {
-        .material-grid {
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-        }
-    }
-
-    @media (max-width: 575px) {
-        .material-grid {
-            grid-template-columns: 1fr;
-        }
-    }
-
     .empty-state {
         text-align: center;
         padding: 45px 15px;
@@ -258,19 +144,25 @@
         color: #b8c0d0;
     }
 
-    @media(max-width: 991px) {
-        .student-sidebar {
-            position: static;
-            margin-bottom: 20px;
+    @media (max-width: 991px) {
+        .material-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
         }
     }
 
-    @media(max-width: 767px) {
+    @media (max-width: 575px) {
+        .material-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @media (max-width: 767px) {
         .student-dashboard {
             padding: 110px 0 35px;
         }
     }
 </style>
+
 
 <div class="container student-dashboard">
     <div class="row">
