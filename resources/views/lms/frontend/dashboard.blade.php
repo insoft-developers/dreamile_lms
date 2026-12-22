@@ -393,7 +393,7 @@
 
                     <div class="col-md-6 mb-3">
 
-                        <a href="#" class="student-quick-link">
+                        <a href="{{ route('lms.mahasiswa.ujian.index') }}" class="student-quick-link">
 
                             <div class="quick-icon">
                                 <i class="fas fa-pencil-alt"></i>

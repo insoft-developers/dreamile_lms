@@ -1,4 +1,3 @@
-
 <style>
     :root {
         --dc-primary: #4055b5;
@@ -147,10 +146,10 @@
 
             <div class="student-avatar">
                 @if(!empty($student->photo_profile))
-                    <img src="{{ asset('storage/'.$student->photo_profile) }}"
-                        alt="Foto Profil">
+                <img src="{{ asset('storage/'.$student->photo_profile) }}"
+                    alt="Foto Profil">
                 @else
-                    {{ strtoupper(substr($student->display_name ?? 'M', 0, 1)) }}
+                {{ strtoupper(substr($student->display_name ?? 'M', 0, 1)) }}
                 @endif
             </div>
 
@@ -232,13 +231,15 @@
                 </a>
             </li>
 
-            <li>
-                <a href="#"
+
+             <li>
+                <a href="{{ route('lms.mahasiswa.ujian.index') }}"
                     class="{{ request()->routeIs('lms.mahasiswa.ujian.*') ? 'active' : '' }}">
-                    <i class="fas fa-pencil-alt"></i>
+                    <i class="fas fa-file-alt"></i>
                     Ujian
                 </a>
             </li>
+
 
             <li>
                 <a href="#"

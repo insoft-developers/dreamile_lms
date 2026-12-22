@@ -18,6 +18,9 @@ class DcExamAttempt extends Model
         'finished_at',
         'total_score',
         'status',
+        'expires_at',
+        'question_order',
+        'option_order',
     ];
 
     protected $casts = [
@@ -25,6 +28,9 @@ class DcExamAttempt extends Model
         'started_at' => 'datetime',
         'finished_at' => 'datetime',
         'total_score' => 'decimal:2',
+        'expires_at' => 'datetime',
+        'question_order' => 'array',
+        'option_order' => 'array',
     ];
 
     public function exam(): BelongsTo
@@ -40,5 +46,10 @@ class DcExamAttempt extends Model
     public function answers(): HasMany
     {
         return $this->hasMany(DcExamAnswer::class, 'attempt_id');
+    }
+
+    public function violations(): HasMany
+    {
+        return $this->hasMany(DcExamViolation::class, 'attempt_id');
     }
 }

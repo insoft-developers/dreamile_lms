@@ -43,6 +43,7 @@ use App\Http\Controllers\LMS\StudentAccountController;
 use App\Http\Controllers\LMS\StudentAssignmentController;
 use App\Http\Controllers\LMS\StudentAuthController;
 use App\Http\Controllers\LMS\StudentDashboardController;
+use App\Http\Controllers\LMS\StudentExamController;
 use App\Http\Controllers\LMS\StudentMaterialController;
 use App\Http\Controllers\LMS\TeacherAssignmentController;
 use App\Http\Controllers\LMS\TeacherAssignmentQuestionController;
@@ -347,7 +348,7 @@ Route::middleware(['teacher.access'])
             ->defaults('type', 'assignment')
             ->name('teacher.tugas.index');
 
-      
+
 
         // ===============================
         // CRUD TUGAS
@@ -389,7 +390,7 @@ Route::middleware(['teacher.access'])
         // PENGELOLAAN SOAL TUGAS DAN UJIAN
 
         Route::get('/ujian', [TeacherExamController::class, 'classes'])
-    ->name('teacher.ujian');
+            ->name('teacher.ujian');
 
         Route::get(
             '/kelas/{kelas}/assignment/{assignment}/questions',
@@ -425,7 +426,7 @@ Route::middleware(['teacher.access'])
 
 
         // UJIAN DOSEN - TERPISAH DARI TUGAS
-      
+
 
         Route::get('/kelas/{kelas}/ujian', [TeacherExamController::class, 'index'])
             ->name('teacher.ujian.index');
@@ -633,6 +634,32 @@ Route::prefix('lms/mahasiswa')
 
             Route::get('/tugas/{id}/riwayat', [StudentAssignmentController::class, 'history'])
                 ->name('tugas.history');
+
+
+            // Area Ujian Mahasiswa
+            Route::get('/ujian', [StudentExamController::class, 'index'])
+                ->name('ujian.index');
+
+            Route::get('/ujian/{id}', [StudentExamController::class, 'show'])
+                ->name('ujian.show');
+
+            Route::post('/ujian/{id}/mulai', [StudentExamController::class, 'start'])
+                ->name('ujian.start');
+
+            Route::get('/ujian/attempt/{attemptId}', [StudentExamController::class, 'take'])
+                ->name('ujian.take');
+
+            Route::post('/ujian/attempt/{attemptId}/jawaban', [StudentExamController::class, 'saveAnswer'])
+                ->name('ujian.answer');
+
+            Route::post('/ujian/attempt/{attemptId}/pelanggaran', [StudentExamController::class, 'violation'])
+                ->name('ujian.violation');
+
+            Route::post('/ujian/attempt/{attemptId}/kirim', [StudentExamController::class, 'submit'])
+                ->name('ujian.submit');
+
+            Route::get('/ujian/attempt/{attemptId}/hasil', [StudentExamController::class, 'result'])
+                ->name('ujian.result');
         });
 
         Route::get(
