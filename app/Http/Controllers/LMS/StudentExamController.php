@@ -176,15 +176,13 @@ class StudentExamController extends Controller
 
             if ($existingAttempt) {
                 if (
-                    $existingAttempt->expires_at &&
+                    !$existingAttempt->expires_at ||
                     $now->gte($existingAttempt->expires_at)
                 ) {
-
-                    $existingAttempt->update([
-                        'status' => 'submitted',
-                        'finished_at' => $existingAttempt->expires_at,
-                    ]);
+                    // Finalisasi attempt dan hitung nilai pilihan ganda.
+                    $this->finalizeAttempt($existingAttempt, $now);
                 } else {
+                    // Attempt masih aktif, lanjutkan ujian sebelumnya.
                     return $existingAttempt;
                 }
             }
@@ -232,14 +230,16 @@ class StudentExamController extends Controller
         $now = now();
 
         // Periksa batas waktu berdasarkan server.
+        // Periksa batas waktu berdasarkan server.
         if (!$attempt->expires_at || $now->gte($attempt->expires_at)) {
-            $attempt->update([
-                'status' => 'submitted',
-                'finished_at' => $attempt->expires_at ?? $now,
-            ]);
 
+            // Finalisasi attempt dan hitung nilai otomatis.
+            $this->finalizeAttempt($attempt, $now);
 
-            return redirect()->route('lms.mahasiswa.ujian.result', $attempt->id);
+            return redirect()->route(
+                'lms.mahasiswa.ujian.result',
+                $attempt->id
+            );
         }
 
         $exam = $attempt->exam;
@@ -349,6 +349,7 @@ class StudentExamController extends Controller
     }
 
 
+
     public function saveAnswer(Request $request, $attemptId)
     {
         $student = $this->student();
@@ -358,29 +359,44 @@ class StudentExamController extends Controller
             'answer' => ['nullable', 'string', 'max:10000'],
         ]);
 
-        $attempt = DcExamAttempt::query()
-            ->where('id', $attemptId)
-            ->where('customer_id', $student->customer_id)
-            ->where('status', 'in_progress')
-            ->firstOrFail();
+        $result = DB::transaction(function () use (
+            $attemptId,
+            $student,
+            $validated
+        ) {
+            $attempt = DcExamAttempt::query()
+                ->where('id', $attemptId)
+                ->where('customer_id', $student->customer_id)
+                ->lockForUpdate()
+                ->firstOrFail();
 
-        if (!$attempt->expires_at || now()->gte($attempt->expires_at)) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Waktu ujian telah berakhir.',
-                'expired' => true,
-            ], 422);
-        }
+            if ($attempt->status !== 'in_progress') {
+                return [
+                    'success' => false,
+                    'message' => 'Ujian sudah tidak aktif.',
+                    'finished' => true,
+                ];
+            }
 
-        $question = DcExamQuestion::query()
-            ->where('id', $validated['question_id'])
-            ->where('exam_id', $attempt->exam_id)
-            ->firstOrFail();
+            $now = now();
 
-        $answer = $validated['answer'] ?? null;
+            if (!$attempt->expires_at || $now->gte($attempt->expires_at)) {
+                $totalScore = $this->finalizeAttempt($attempt, $now);
 
-        // Simpan satu jawaban saja.
-        DB::transaction(function () use ($attempt, $question, $student, $answer) {
+                return [
+                    'success' => false,
+                    'message' => 'Waktu ujian telah berakhir.',
+                    'finished' => true,
+                    'expired' => true,
+                    'total_score' => $totalScore,
+                ];
+            }
+
+            $question = DcExamQuestion::query()
+                ->where('id', $validated['question_id'])
+                ->where('exam_id', $attempt->exam_id)
+                ->firstOrFail();
+
             DcExamAnswer::updateOrCreate(
                 [
                     'attempt_id' => $attempt->id,
@@ -388,17 +404,24 @@ class StudentExamController extends Controller
                 ],
                 [
                     'customer_id' => $student->customer_id,
-                    'answer_text' => $answer,
+                    'answer_text' => $validated['answer'] ?? null,
                 ]
             );
-        });
 
-        return response()->json([
-            'success' => true,
-            'message' => 'Jawaban tersimpan.',
-            'saved_at' => now()->toDateTimeString(),
-        ]);
+            return [
+                'success' => true,
+                'message' => 'Jawaban tersimpan.',
+                'finished' => false,
+                'saved_at' => $now->toDateTimeString(),
+            ];
+        }, 3);
+
+        return response()->json(
+            $result,
+            !empty($result['expired']) ? 422 : 200
+        );
     }
+
 
     public function violation(Request $request, $attemptId)
     {
@@ -433,19 +456,21 @@ class StudentExamController extends Controller
 
             $now = now();
 
+            // Jika waktu habis, langsung finalisasi ujian.
             if (!$attempt->expires_at || $now->gte($attempt->expires_at)) {
-                $attempt->update([
-                    'status' => 'submitted',
-                    'finished_at' => $attempt->expires_at ?? $now,
-                ]);
+
+                $totalScore = $this->finalizeAttempt($attempt, $now);
 
                 return [
-                    'success' => false,
+                    'success' => true,
                     'message' => 'Waktu ujian telah berakhir.',
                     'finished' => true,
+                    'auto_submit' => true,
+                    'total_score' => $totalScore,
                 ];
             }
 
+            // Catat pelanggaran.
             DcExamViolation::create([
                 'attempt_id' => $attempt->id,
                 'type' => $validated['type'],
@@ -458,16 +483,36 @@ class StudentExamController extends Controller
                 ->where('attempt_id', $attempt->id)
                 ->count();
 
+            // Pelanggaran ketiga: langsung kumpulkan di server.
+            if ($totalViolations >= 3) {
+
+                $totalScore = $this->finalizeAttempt($attempt, $now);
+
+                return [
+                    'success' => true,
+                    'message' => 'Ujian dikumpulkan otomatis karena mencapai batas pelanggaran.',
+                    'finished' => true,
+                    'auto_submit' => true,
+                    'violations' => $totalViolations,
+                    'total_score' => $totalScore,
+                ];
+            }
+
             return [
                 'success' => true,
+                'message' => 'Pelanggaran berhasil dicatat.',
+                'finished' => false,
                 'violations' => $totalViolations,
                 'remaining' => max(0, 3 - $totalViolations),
-                'auto_submit' => $totalViolations >= 3,
+                'auto_submit' => false,
             ];
         }, 3);
 
         return response()->json($result);
     }
+
+
+
 
     public function submit($attemptId)
     {
@@ -475,7 +520,6 @@ class StudentExamController extends Controller
 
         $result = DB::transaction(function () use ($attemptId, $student) {
 
-            // Kunci attempt agar tidak bisa dikumpulkan bersamaan.
             $attempt = DcExamAttempt::query()
                 ->where('id', $attemptId)
                 ->where('customer_id', $student->customer_id)
@@ -492,64 +536,20 @@ class StudentExamController extends Controller
 
             $now = now();
 
-            // Gunakan batas waktu server.
-            $finishedAt = $attempt->expires_at && $now->gte($attempt->expires_at)
-                ? $attempt->expires_at
-                : $now;
-
-            // Ambil seluruh jawaban beserta kunci soal dari server.
-            $answers = DcExamAnswer::query()
-                ->where('attempt_id', $attempt->id)
-                ->with([
-                    'question:id,exam_id,type,correct_answer,points',
-                ])
-                ->get();
-
-            $totalScore = 0;
-
-            foreach ($answers as $answer) {
-                $question = $answer->question;
-
-                if (!$question || $question->exam_id != $attempt->exam_id) {
-                    continue;
-                }
-
-                // Pilihan ganda dinilai otomatis.
-                if ($question->type === 'multiple_choice') {
-                    $isCorrect = strtoupper(trim((string) $answer->answer_text))
-                        === strtoupper(trim((string) $question->correct_answer));
-
-                    $score = $isCorrect ? (float) $question->points : 0;
-
-                    $answer->score = $score;
-                    $answer->submitted_at = $finishedAt;
-                    $answer->save();
-
-                    $totalScore += $score;
-                } else {
-                    // Esai menunggu penilaian dosen.
-                    $answer->score = null;
-                    $answer->submitted_at = $finishedAt;
-                    $answer->save();
-                }
-            }
-
-            $attempt->update([
-                'status' => 'submitted',
-                'finished_at' => $finishedAt,
-                'total_score' => round($totalScore, 2),
-            ]);
+            $totalScore = $this->finalizeAttempt($attempt, $now);
 
             return [
                 'success' => true,
                 'message' => 'Ujian berhasil dikumpulkan.',
                 'finished' => true,
-                'total_score' => round($totalScore, 2),
+                'total_score' => $totalScore,
             ];
         }, 3);
 
         return response()->json($result);
     }
+
+
 
     public function result($attemptId)
     {
@@ -598,5 +598,56 @@ class StudentExamController extends Controller
             'totalScore',
             'exam'
         ));
+    }
+
+
+    private function finalizeAttempt(DcExamAttempt $attempt, $now = null)
+    {
+        $now = $now ?? now();
+
+        $finishedAt = $attempt->expires_at && $now->gte($attempt->expires_at)
+            ? $attempt->expires_at
+            : $now;
+
+        $answers = DcExamAnswer::query()
+            ->where('attempt_id', $attempt->id)
+            ->with([
+                'question:id,exam_id,type,correct_answer,points',
+            ])
+            ->get();
+
+        $totalScore = 0;
+
+        foreach ($answers as $answer) {
+            $question = $answer->question;
+
+            if (!$question || $question->exam_id != $attempt->exam_id) {
+                continue;
+            }
+
+            if ($question->type === 'multiple_choice') {
+                $isCorrect = strtoupper(trim((string) $answer->answer_text))
+                    === strtoupper(trim((string) $question->correct_answer));
+
+                $score = $isCorrect ? (float) $question->points : 0;
+
+                $answer->score = $score;
+                $totalScore += $score;
+            } else {
+                // Essay menunggu penilaian dosen.
+                $answer->score = null;
+            }
+
+            $answer->submitted_at = $finishedAt;
+            $answer->save();
+        }
+
+        $attempt->update([
+            'status' => 'submitted',
+            'finished_at' => $finishedAt,
+            'total_score' => round($totalScore, 2),
+        ]);
+
+        return round($totalScore, 2);
     }
 }

@@ -450,6 +450,28 @@ Route::middleware(['teacher.access'])
             ->name('teacher.ujian.toggle');
 
 
+        Route::get(
+            '/kelas/{kelas}/ujian/{exam}/hasil',
+            [TeacherExamController::class, 'results']
+        )->name('teacher.ujian.results');
+
+        Route::get(
+            '/kelas/{kelas}/ujian/{exam}/hasil/{attempt}/koreksi',
+            [TeacherExamController::class, 'grade']
+        )->name('teacher.ujian.grade');
+
+        Route::post(
+            '/kelas/{kelas}/ujian/{exam}/hasil/{attempt}/koreksi',
+            [TeacherExamController::class, 'saveGrade']
+        )->name('teacher.ujian.grade.save');
+
+        Route::get(
+            '/teacher/kelas/{kelas}/ujian/{exam}/hasil/{attempt}/detail',
+            [TeacherExamController::class, 'detail']
+        )->name('teacher.ujian.detail');
+
+
+
         // KELOLA SOAL UJIAN
 
         Route::get(

@@ -345,6 +345,16 @@
                                 <i class="ri-question-line"></i>
                             </a>
 
+                            <a href="{{ route('teacher.ujian.results', [
+                                    $kelas->id,
+                                    $exam->id
+                                ]) }}"
+                                class="exam-action"
+                                style="background:#e8f8ef;color:#20965a;"
+                                title="Lihat Hasil Ujian">
+                                <i class="ri-bar-chart-line"></i>
+                            </a>
+
                             {{-- Edit --}}
                             <a href="{{ route('teacher.ujian.edit', [$kelas->id, $exam->id]) }}"
                                 class="exam-action action-edit"

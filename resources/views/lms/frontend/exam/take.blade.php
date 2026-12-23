@@ -576,6 +576,65 @@ document.addEventListener('DOMContentLoaded', function () {
     const resultUrl = @json(route('lms.mahasiswa.ujian.result', $attempt->id));
     const csrfToken = @json(csrf_token());
 
+    const violationUrl = @json(
+        route('lms.mahasiswa.ujian.violation', $attempt->id)
+    );
+
+    let violationSending = false;
+
+    async function reportViolation(type) {
+
+        if (violationSending || submitting) return;
+
+        violationSending = true;
+
+        try {
+
+            const response = await fetch(violationUrl, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': csrfToken
+                },
+                body: JSON.stringify({
+                    type: type
+                })
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.message || 'Gagal mencatat pelanggaran');
+            }
+
+            if (data.finished) {
+                window.location.href = resultUrl;
+                return;
+            }
+
+            if (data.success) {
+
+                alert(
+                    'Peringatan! Aktivitas meninggalkan halaman ujian terdeteksi.\n\n' +
+                    'Jumlah pelanggaran: ' + data.violations +
+                    '\nSisa toleransi: ' + data.remaining
+                );
+
+            }
+
+            if (data.auto_submit) {
+                await finishExam(true);
+            }
+
+        } catch (error) {
+            console.error('Violation:', error);
+        } finally {
+            violationSending = false;
+        }
+
+    }
+
     
 
     const slides = [...document.querySelectorAll('.question-slide')];
@@ -832,6 +891,29 @@ document.addEventListener('DOMContentLoaded', function () {
 
         if (confirm(message)) {
             finishExam(false);
+        }
+
+    });
+
+        // Siswa berpindah tab atau menyembunyikan halaman.
+    document.addEventListener('visibilitychange', function () {
+
+        if (document.hidden) {
+            reportViolation('tab_hidden');
+        }
+
+    });
+
+    // Siswa meninggalkan jendela browser.
+    window.addEventListener('blur', function () {
+        reportViolation('window_blur');
+    });
+
+    // Siswa keluar dari fullscreen.
+    document.addEventListener('fullscreenchange', function () {
+
+        if (!document.fullscreenElement) {
+            reportViolation('fullscreen_exit');
         }
 
     });

@@ -5,8 +5,10 @@ namespace App\Http\Controllers\LMS;
 use App\Http\Controllers\Controller;
 use App\Models\DcClass;
 use App\Models\DcExam;
+use App\Models\DcExamAttempt;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 
 class TeacherExamController extends Controller
@@ -179,6 +181,233 @@ class TeacherExamController extends Controller
 
         return back()->with('success', 'Status publikasi ujian diperbarui.');
     }
+
+
+    /**
+     * DAFTAR HASIL UJIAN
+     */
+    public function results(DcClass $kelas, DcExam $exam)
+    {
+        $teacher = $this->teacher();
+
+        $this->authorizeClass($kelas, $teacher);
+
+        abort_unless(
+            $exam->class_id == $kelas->id &&
+                $exam->teacher_id == $teacher->id,
+            404
+        );
+
+        $attempts = DcExamAttempt::where('exam_id', $exam->id)
+            ->where('status', 'submitted')
+            ->with([
+                'customer',
+                'answers.question',
+            ])
+            ->latest('finished_at')
+            ->get();
+
+        $view = 'lms.dosen.ujian.result';
+
+        return view($view, compact(
+            'kelas',
+            'exam',
+            'attempts',
+            'view'
+        ));
+    }
+
+    /**
+     * DETAIL HASIL UJIAN MAHASISWA
+     */
+    public function detail(
+        DcClass $kelas,
+        DcExam $exam,
+        DcExamAttempt $attempt
+    ) {
+        $teacher = $this->teacher();
+
+        $this->authorizeClass($kelas, $teacher);
+
+        abort_unless(
+            $exam->class_id == $kelas->id &&
+                $exam->teacher_id == $teacher->id &&
+                $attempt->exam_id == $exam->id &&
+                $attempt->status === 'submitted',
+            404
+        );
+
+        $attempt->load([
+            'customer',
+            'answers.question',
+        ]);
+
+        // Ambil semua soal ujian, termasuk soal yang tidak dijawab.
+        $questions = \App\Models\DcExamQuestion::where('exam_id', $exam->id)
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->get();
+
+        // Pasangkan setiap soal dengan jawaban mahasiswa.
+        $answers = $attempt->answers->keyBy('question_id');
+
+        $view = 'lms.dosen.ujian.detail';
+
+        return view($view, compact(
+            'kelas',
+            'exam',
+            'attempt',
+            'questions',
+            'answers',
+            'view'
+        ));
+    }
+
+
+    /**
+     * HALAMAN KOREKSI JAWABAN ESAI
+     */
+    public function grade(
+        DcClass $kelas,
+        DcExam $exam,
+        DcExamAttempt $attempt
+    ) {
+        $teacher = $this->teacher();
+
+        $this->authorizeClass($kelas, $teacher);
+
+        abort_unless(
+            $exam->class_id == $kelas->id &&
+                $exam->teacher_id == $teacher->id &&
+                $attempt->exam_id == $exam->id,
+            404
+        );
+
+        abort_unless(
+            $attempt->status === 'submitted',
+            403,
+            'Ujian belum dikumpulkan oleh siswa.'
+        );
+
+        $attempt->load([
+            'customer',
+            'answers.question',
+        ]);
+
+        $answers = $attempt->answers
+            ->filter(function ($answer) {
+                return $answer->question &&
+                    $answer->question->type === 'essay';
+            })
+            ->sortBy('question.sort_order');
+
+        $view = 'lms.dosen.ujian.grade';
+
+        return view($view, compact(
+            'kelas',
+            'exam',
+            'attempt',
+            'answers',
+            'view'
+        ));
+    }
+
+
+    /**
+     * SIMPAN NILAI ESAI
+     */
+    public function saveGrade(
+        Request $request,
+        DcClass $kelas,
+        DcExam $exam,
+        DcExamAttempt $attempt
+    ) {
+        $teacher = $this->teacher();
+
+        $this->authorizeClass($kelas, $teacher);
+
+        abort_unless(
+            $exam->class_id == $kelas->id &&
+                $exam->teacher_id == $teacher->id &&
+                $attempt->exam_id == $exam->id,
+            404
+        );
+
+        abort_unless(
+            $attempt->status === 'submitted',
+            403,
+            'Ujian belum dikumpulkan oleh siswa.'
+        );
+
+        $data = $request->validate([
+            'answers' => ['required', 'array'],
+            'answers.*.score' => [
+                'required',
+                'numeric',
+                'min:0',
+            ],
+            'answers.*.teacher_feedback' => [
+                'nullable',
+                'string',
+            ],
+        ]);
+
+        DB::transaction(function () use ($data, $attempt) {
+
+            foreach ($data['answers'] as $answerId => $grade) {
+
+                $answer = $attempt->answers()
+                    ->with('question')
+                    ->where('id', $answerId)
+                    ->firstOrFail();
+
+                abort_unless(
+                    $answer->question &&
+                        $answer->question->type === 'essay',
+                    422
+                );
+
+                $score = (float) $grade['score'];
+                $maxPoints = (float) $answer->question->points;
+
+                if ($score > $maxPoints) {
+                    throw \Illuminate\Validation\ValidationException::withMessages([
+                        "answers.$answerId.score" =>
+                        "Nilai tidak boleh melebihi {$maxPoints} poin.",
+                    ]);
+                }
+
+                $answer->update([
+                    'score' => $score,
+                    'teacher_feedback' =>
+                    $grade['teacher_feedback'] ?? null,
+                ]);
+            }
+
+            // Hitung ulang nilai seluruh jawaban.
+            // Nilai pilihan ganda tetap dipertahankan.
+            $allAnswers = $attempt->answers()->get();
+
+            $totalScore = 0;
+
+            foreach ($allAnswers as $answer) {
+                $totalScore += (float) ($answer->score ?? 0);
+            }
+
+            $attempt->update([
+                'total_score' => $totalScore,
+            ]);
+        });
+
+        return redirect()
+            ->route('teacher.ujian.grade', [
+                $kelas->id,
+                $exam->id,
+                $attempt->id,
+            ])
+            ->with('success', 'Nilai esai berhasil disimpan.');
+    }
+
 
     private function validateExam(Request $request): array
     {
