@@ -45,6 +45,9 @@ use App\Http\Controllers\LMS\StudentAuthController;
 use App\Http\Controllers\LMS\StudentDashboardController;
 use App\Http\Controllers\LMS\StudentExamController;
 use App\Http\Controllers\LMS\StudentMaterialController;
+use App\Http\Controllers\LMS\StudentPasswordController;
+use App\Http\Controllers\LMS\StudentProfileController;
+use App\Http\Controllers\LMS\StudentScheduleController;
 use App\Http\Controllers\LMS\TeacherAssignmentController;
 use App\Http\Controllers\LMS\TeacherAssignmentQuestionController;
 use App\Http\Controllers\LMS\TeacherAssignmentSubmissionController;
@@ -682,6 +685,24 @@ Route::prefix('lms/mahasiswa')
 
             Route::get('/ujian/attempt/{attemptId}/hasil', [StudentExamController::class, 'result'])
                 ->name('ujian.result');
+
+
+
+            Route::get('/profil', [StudentProfileController::class, 'index'])
+                ->name('profile');
+
+            Route::put('/profil', [StudentProfileController::class, 'update'])
+                ->name('profile.update');
+
+            Route::get('/ubah-password', [StudentPasswordController::class, 'edit'])
+                ->name('password.edit');
+
+            Route::put('/ubah-password', [StudentPasswordController::class, 'update'])
+                ->name('password.update');
+
+            // Jadwal Kuliah Mahasiswa
+            Route::get('/jadwal', [StudentScheduleController::class, 'index'])
+                ->name('jadwal.index');
         });
 
         Route::get(

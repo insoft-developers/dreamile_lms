@@ -201,7 +201,7 @@
             </li>
 
             <li>
-                <a href="#"
+                <a href="{{ route('lms.mahasiswa.jadwal.index') }}"
                     class="{{ request()->routeIs('lms.mahasiswa.jadwal.*') ? 'active' : '' }}">
                     <i class="fas fa-calendar-alt"></i>
                     Jadwal Kuliah
@@ -232,7 +232,7 @@
             </li>
 
 
-             <li>
+            <li>
                 <a href="{{ route('lms.mahasiswa.ujian.index') }}"
                     class="{{ request()->routeIs('lms.mahasiswa.ujian.*') ? 'active' : '' }}">
                     <i class="fas fa-file-alt"></i>
@@ -265,18 +265,18 @@
         <ul class="student-menu">
 
             <li>
-                <a href="#"
-                    class="{{ request()->routeIs('lms.mahasiswa.profil.*') ? 'active' : '' }}">
+                <a href="{{ route('lms.mahasiswa.profile') }}"
+                    class="{{ request()->routeIs('lms.mahasiswa.profile', 'lms.mahasiswa.profile.*') ? 'active' : '' }}">
                     <i class="fas fa-user"></i>
                     Profil Saya
                 </a>
             </li>
 
             <li>
-                <a href="#"
+                <a href="{{ route('lms.mahasiswa.password.edit') }}"
                     class="{{ request()->routeIs('lms.mahasiswa.password.*') ? 'active' : '' }}">
-                    <i class="fas fa-lock"></i>
-                    Ubah Password
+                    <i class="fas fa-key"></i>
+                    <span>Ubah Password</span>
                 </a>
             </li>
 
