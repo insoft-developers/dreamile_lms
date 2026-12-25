@@ -77,7 +77,8 @@
 
                                     <div class="my-btn d-none d-sm-block">
                                         @auth('student')
-                                        <a href="#" class="btn theme-bg">
+                                        <a href="{{ route('lms.mahasiswa.checkout.show', $course->slug) }}"
+                                            class="btn theme-bg">
                                             Beli Sekarang
                                         </a>
                                         @else

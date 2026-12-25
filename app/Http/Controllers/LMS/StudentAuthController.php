@@ -15,6 +15,7 @@ class StudentAuthController extends Controller
         return view('lms.frontend.auth.login');
     }
 
+
     public function login(Request $request)
     {
         $credentials = $request->validate([
@@ -48,10 +49,17 @@ class StudentAuthController extends Controller
             'last_login_at' => now(),
         ]);
 
+
+        if ($account->account_type === 'general') {
+            return redirect()->route('lms.mahasiswa.general.dashboard');
+        }
+
+        // Mahasiswa diarahkan ke dashboard mahasiswa
         return redirect()->intended(
             route('lms.mahasiswa.dashboard')
         );
     }
+
 
     public function logout(Request $request)
     {
@@ -61,5 +69,43 @@ class StudentAuthController extends Controller
         $request->session()->regenerateToken();
 
         return redirect()->route('lms.mahasiswa.login');
+    }
+
+
+    public function showRegister()
+    {
+        return view('lms.frontend.auth.register');
+    }
+
+    public function register(Request $request)
+    {
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:150'],
+            'email' => ['required', 'email', 'max:150', 'unique:dc_student_accounts,email'],
+            'password' => ['required', 'string', 'min:8', 'confirmed'],
+        ], [
+            'name.required' => 'Nama lengkap wajib diisi.',
+            'email.required' => 'Email wajib diisi.',
+            'email.email' => 'Format email tidak valid.',
+            'email.unique' => 'Email sudah terdaftar.',
+            'password.required' => 'Password wajib diisi.',
+            'password.min' => 'Password minimal 8 karakter.',
+            'password.confirmed' => 'Konfirmasi password tidak sesuai.',
+        ]);
+
+
+
+        $account = StudentAccount::create([
+            'customer_id' => null,
+            'name' => $validated['name'],
+            'account_type' => 'general',
+            'email' => $validated['email'],
+            'password' => Hash::make($validated['password']),
+            'is_active' => true,
+        ]);
+
+        return redirect()
+            ->route('lms.mahasiswa.login')
+            ->with('success', 'Pendaftaran berhasil. Silakan login untuk membeli course.');
     }
 }

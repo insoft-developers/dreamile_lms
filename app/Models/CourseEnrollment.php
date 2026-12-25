@@ -7,9 +7,12 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class CourseEnrollment extends Model
 {
+
+
     protected $fillable = [
         'course_id',
         'customer_id',
+        'student_account_id',
         'amount',
         'status',
         'paid_at',
@@ -17,6 +20,7 @@ class CourseEnrollment extends Model
     ];
 
     protected $casts = [
+        'student_account_id' => 'integer',
         'course_id' => 'integer',
         'customer_id' => 'integer',
         'amount' => 'decimal:2',
@@ -39,5 +43,13 @@ class CourseEnrollment extends Model
         return $this->status === 'active'
             && $this->expires_at !== null
             && $this->expires_at->isFuture();
+    }
+
+    public function studentAccount(): BelongsTo
+    {
+        return $this->belongsTo(
+            StudentAccount::class,
+            'student_account_id'
+        );
     }
 }

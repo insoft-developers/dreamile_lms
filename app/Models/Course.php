@@ -121,4 +121,9 @@ class Course extends Model
     {
         return $this->reviews()->count();
     }
+
+    public function orders(): HasMany
+    {
+        return $this->hasMany(CourseOrder::class);
+    }
 }

@@ -20,7 +20,7 @@
 
                                 <div class="home4-hero-bottom d-flex align-items-center justify-content-center justify-content-md-start pt-18">
                                     <div class="home4-btn1 transition5 mr-30">
-                                        <a href="login.html" class="btn text-uppercase f-500 text-white transition5">Daftar</a>
+                                        <a href="{{ route('lms.mahasiswa.register') }}" class="btn text-uppercase f-500 text-white transition5">Daftar</a>
                                     </div><!-- /btn -->
 
                                     <div class="video-player-btn d-flex align-items-center z-index11">
@@ -324,7 +324,7 @@
 
                                 Dreamile International hadir sebagai ruang belajar dan pengembangan diri untuk membantu Anda meraih potensi terbaik dan mempersiapkan masa depan yang lebih gemilang.</p>
                             <div class="home4-btn1 transition5 mt-55">
-                                <a href="login.html" class="btn text-white text-uppercase f-500 transition5">Daftar</a>
+                                <a href="{{ route('lms.mahasiswa.register') }}" class="btn text-white text-uppercase f-500 transition5">Daftar</a>
                             </div><!-- /btn -->
                         </div><!-- /about-content -->
                     </div><!-- /col -->
@@ -564,7 +564,7 @@
                                     <h2 class="text-white mb-0">Jangan Tunda Kesempatan untuk Berkembang! Bergabunglah bersama Dreamile International hari ini dan mulailah perjalanan belajar Anda.</h2>
                                     <div class="home4-banner-btn text-center mt-60">
                                         <div class="home4-btn2">
-                                            <a href="contact.html" class="btn text-white f-500 text-uppercase">Daftar</a>
+                                            <a href="{{ route('lms.mahasiswa.register') }}" class="btn text-white f-500 text-uppercase">Daftar</a>
                                         </div><!-- /my-btn -->
                                     </div><!-- /work-banner-content -->
                                 </div><!-- /work-banner-content -->

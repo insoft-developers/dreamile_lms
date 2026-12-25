@@ -83,7 +83,7 @@
             margin-bottom: 8px;
             line-height: 1.5;
         }
-        }
+        
     </style>
 </head>
 
@@ -140,18 +140,28 @@
                                     <li>
                                         @if(Auth::guard('student')->check())
                                         <a class="d-inline-block main-color"
-                                            href="{{ route('lms.mahasiswa.dashboard') }}"
-                                            title="Dashboard Mahasiswa">
+                                            href="{{ Auth::guard('student')->user()->account_type === 'general'
+            ? route('lms.mahasiswa.general.dashboard')
+            : route('lms.mahasiswa.dashboard') }}"
+                                            title="Dashboard">
                                             DASHBOARD
                                         </a>
+
                                         @else
                                         <a class="d-inline-block main-color"
                                             href="{{ route('lms.mahasiswa.login') }}"
                                             data-toggle="tooltip"
                                             data-selector="true"
                                             data-placement="bottom"
-                                            title="Login / Register">
+                                            title="Login">
                                             LOGIN
+                                        </a>
+                                        <span style="margin-left: 10px;"></span>
+
+                                        <a href="{{ route('lms.mahasiswa.register') }}"
+                                            class="btn btn-primary btn-sm ml-2"
+                                            style="border-radius: 6px; padding: 7px 16px; font-weight: 600;">
+                                            DAFTAR
                                         </a>
                                         @endif
                                     </li>
@@ -328,7 +338,7 @@
                                         <li>
                                             <a href="about.html" class="position-relative d-inline-block mb-1">Kursus</a>
                                         </li>
-                                      
+
                                         <li>
                                             <a href="about.html" class="position-relative d-inline-block mb-2">Berita</a>
                                         </li>

@@ -67,5 +67,6 @@ class Kernel extends HttpKernel
         'verified' => \Illuminate\Auth\Middleware\EnsureEmailIsVerified::class,
         'super' => \App\Http\Middleware\SuperadminMiddleware::class,
         'teacher.access' => TeacherAccess::class,
+        'account.type' => \App\Http\Middleware\StudentAccountType::class,
     ];
 }

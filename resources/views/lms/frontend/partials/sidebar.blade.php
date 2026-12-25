@@ -7,6 +7,8 @@
         --dc-border: #edf0f5;
     }
 
+
+
     .student-sidebar,
     .student-content-card {
         background: #fff;
@@ -136,26 +138,36 @@
     }
 </style>
 
+
+
+@php
+$sidebarAccount = auth('student')->user();
+$isGeneralAccount = $sidebarAccount?->account_type === 'general';
+@endphp
+
 {{-- SIDEBAR --}}
 <div class="col-lg-3">
-
     <div class="student-sidebar">
 
         {{-- PROFILE --}}
         <div class="student-profile">
-
             <div class="student-avatar">
-                @if(!empty($student->photo_profile))
-                <img src="{{ asset('storage/'.$student->photo_profile) }}"
+                @if(!$isGeneralAccount && !empty($sidebarAccount->photo_profile))
+                <img src="{{ asset('storage/'.$sidebarAccount->photo_profile) }}"
                     alt="Foto Profil">
                 @else
-                {{ strtoupper(substr($student->display_name ?? 'M', 0, 1)) }}
+                {{ strtoupper(substr($sidebarAccount->display_name ?? 'M', 0, 1)) }}
                 @endif
             </div>
 
-            <h5>{{ $student->display_name }}</h5>
-            <small>{{ $student->email }}</small>
+            <h5>{{ $sidebarAccount->display_name }}</h5>
+            <small>{{ $sidebarAccount->email }}</small>
 
+            @if($isGeneralAccount)
+            <div class="mt-2">
+                <span class="badge badge-primary">Pengguna Umum</span>
+            </div>
+            @endif
         </div>
 
         {{-- MENU UTAMA --}}
@@ -163,8 +175,14 @@
 
         <ul class="student-menu">
             <li>
-                <a href="{{ route('lms.mahasiswa.dashboard') }}"
-                    class="{{ request()->routeIs('lms.mahasiswa.dashboard') ? 'active' : '' }}">
+                <a href="{{ $isGeneralAccount
+                    ? route('lms.mahasiswa.general.dashboard')
+                    : route('lms.mahasiswa.dashboard') }}"
+                    class="{{ request()->routeIs(
+                        $isGeneralAccount
+                            ? 'lms.mahasiswa.general.dashboard'
+                            : 'lms.mahasiswa.dashboard'
+                    ) ? 'active' : '' }}">
                     <i class="fas fa-th-large"></i>
                     Dashboard
                 </a>
@@ -175,7 +193,6 @@
         <div class="student-menu-section">Pembelajaran</div>
 
         <ul class="student-menu">
-
             <li>
                 <a href="{{ route('lms.mahasiswa.courses') }}"
                     class="{{ request()->routeIs('lms.mahasiswa.courses*') ? 'active' : '' }}">
@@ -191,7 +208,41 @@
                     Kursus Saya
                 </a>
             </li>
+        </ul>
 
+
+         @if($isGeneralAccount)
+
+        <div class="student-menu-section">Layanan Saya</div>
+
+        <ul class="student-menu">
+            <li>
+                <a href="#"
+                    class="{{ request()->routeIs('lms.mahasiswa.general.sertifikat.*') ? 'active' : '' }}">
+                    <i class="fas fa-certificate"></i>
+                    Sertifikat
+                </a>
+            </li>
+
+            <li>
+                <a href="{{ route('lms.mahasiswa.pembelian.index') }}"
+                    class="{{ request()->routeIs('lms.mahasiswa.pembelian.*') ? 'active' : '' }}">
+                    <i class="fas fa-receipt"></i>
+                    Riwayat Pembelian
+                </a>
+            </li>
+        </ul>
+
+        @endif
+
+
+        {{-- MENU KHUSUS MAHASISWA --}}
+        @if(!$isGeneralAccount)
+
+        {{-- PEMBELAJARAN AKADEMIK --}}
+        <div class="student-menu-section">Akademik</div>
+
+        <ul class="student-menu">
             <li>
                 <a href="{{ route('lms.mahasiswa.materi.index') }}"
                     class="{{ request()->routeIs('lms.mahasiswa.materi.*') ? 'active' : '' }}">
@@ -215,14 +266,12 @@
                     Pertemuan Online
                 </a>
             </li>
-
         </ul>
 
         {{-- EVALUASI --}}
         <div class="student-menu-section">Evaluasi Akademik</div>
 
         <ul class="student-menu">
-
             <li>
                 <a href="{{ route('lms.mahasiswa.tugas.index') }}"
                     class="{{ request()->routeIs('lms.mahasiswa.tugas.*') ? 'active' : '' }}">
@@ -231,7 +280,6 @@
                 </a>
             </li>
 
-
             <li>
                 <a href="{{ route('lms.mahasiswa.ujian.index') }}"
                     class="{{ request()->routeIs('lms.mahasiswa.ujian.*') ? 'active' : '' }}">
@@ -239,7 +287,6 @@
                     Ujian
                 </a>
             </li>
-
 
             <li>
                 <a href="{{ route('lms.mahasiswa.nilai.index') }}"
@@ -256,14 +303,27 @@
                     Sertifikat
                 </a>
             </li>
-
         </ul>
 
-        {{-- AKUN --}}
+
+        {{-- RIWAYAT TRANSAKSI MAHASISWA --}}
+        <div class="student-menu-section">Transaksi</div>
+
+        <ul class="student-menu">
+            <li>
+                <a href="{{ route('lms.mahasiswa.pembelian.index') }}"
+                    class="{{ request()->routeIs('lms.mahasiswa.pembelian.*') ? 'active' : '' }}">
+                    <i class="fas fa-receipt"></i>
+                    Riwayat Pembelian
+                </a>
+            </li>
+        </ul>
+
+
+        {{-- AKUN MAHASISWA --}}
         <div class="student-menu-section">Akun Saya</div>
 
         <ul class="student-menu">
-
             <li>
                 <a href="{{ route('lms.mahasiswa.profile') }}"
                     class="{{ request()->routeIs('lms.mahasiswa.profile', 'lms.mahasiswa.profile.*') ? 'active' : '' }}">
@@ -276,16 +336,17 @@
                 <a href="{{ route('lms.mahasiswa.password.edit') }}"
                     class="{{ request()->routeIs('lms.mahasiswa.password.*') ? 'active' : '' }}">
                     <i class="fas fa-key"></i>
-                    <span>Ubah Password</span>
+                    Ubah Password
                 </a>
             </li>
-
         </ul>
+
+        @endif
 
         {{-- LOGOUT --}}
         <div class="student-sidebar-footer">
-
-            <form method="POST" action="{{ route('lms.mahasiswa.logout') }}"
+            <form method="POST"
+                action="{{ route('lms.mahasiswa.logout') }}"
                 onsubmit="return confirm('Apakah Anda yakin ingin logout?')">
 
                 @csrf
@@ -294,11 +355,8 @@
                     <i class="fas fa-sign-out-alt mr-2"></i>
                     Keluar dari Akun
                 </button>
-
             </form>
-
         </div>
 
     </div>
-
 </div>

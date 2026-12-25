@@ -38,6 +38,8 @@ use App\Http\Controllers\LMS\ClassScheduleController;
 use App\Http\Controllers\LMS\ClassStudentController;
 use App\Http\Controllers\LMS\CourseCategoryController;
 use App\Http\Controllers\LMS\CourseController;
+use App\Http\Controllers\LMS\CourseOrderController;
+use App\Http\Controllers\LMS\GeneralAccountController;
 use App\Http\Controllers\LMS\NewsController;
 use App\Http\Controllers\LMS\StudentAccountController;
 use App\Http\Controllers\LMS\StudentAssignmentController;
@@ -68,7 +70,9 @@ use App\Http\Controllers\LMS\TeacherGradeController;
 use App\Http\Controllers\LMS\TeacherMaterialController;
 use App\Http\Controllers\LMS\TeacherOnlineMeetingController;
 use App\Http\Controllers\LMS\TeacherScheduleController;
+use App\Http\Controllers\MHS\CourseCheckoutController;
 use App\Http\Controllers\MHS\MainController;
+use App\Http\Controllers\MHS\PurchaseHistoryController;
 use App\Http\Controllers\TestController;
 use App\Models\ContactGroup;
 use App\Models\LeadSource;
@@ -263,6 +267,26 @@ Route::middleware(['auth'])->group(function () {
 
             Route::post('/news/upload-image', [NewsController::class, 'uploadImage'])
                 ->name('news.upload-image');
+
+
+            // =====================================
+            // TRANSAKSI KURSUS
+            // =====================================
+
+            Route::get('/pembelian', [CourseOrderController::class, 'index'])
+                ->name('pembelian.index');
+
+            Route::get('/pembelian/{order}', [CourseOrderController::class, 'show'])
+                ->name('pembelian.show');
+
+            Route::get('/verifikasi-pembayaran', [CourseOrderController::class, 'verification'])
+                ->name('pembayaran.verification');
+
+            Route::post('/pembayaran/{payment}/approve', [CourseOrderController::class, 'approve'])
+                ->name('pembayaran.approve');
+
+            Route::post('/pembayaran/{payment}/reject', [CourseOrderController::class, 'reject'])
+                ->name('pembayaran.reject');
         });
 
 
@@ -666,12 +690,17 @@ Route::prefix('lms/mahasiswa')
 
             Route::post('/login', [StudentAuthController::class, 'login'])
                 ->name('login.process');
+
+            Route::get('/register', [StudentAuthController::class, 'showRegister'])
+                ->name('register');
+
+            Route::post('/register', [StudentAuthController::class, 'register'])
+                ->name('register.process');
         });
 
         // Area mahasiswa
-        Route::middleware('auth:student')->group(function () {
-            Route::post('/logout', [StudentAuthController::class, 'logout'])
-                ->name('logout');
+        // Area khusus mahasiswa
+        Route::middleware(['auth:student', 'account.type:student'])->group(function () {
 
             Route::get('/dashboard', [StudentDashboardController::class, 'index'])
                 ->name('dashboard');
@@ -765,6 +794,43 @@ Route::prefix('lms/mahasiswa')
             ])->name('pertemuan-online.index');
         });
 
+
+        Route::middleware(['auth:student', 'account.type:general'])->group(function () {
+            Route::get('/akun', [GeneralAccountController::class, 'index'])
+                ->name('general.dashboard');
+        });
+
+        // PEMBELIAN KURSUS - SISWA DAN UMUM
+        Route::middleware(['auth:student'])->group(function () {
+
+            Route::get(
+                '/courses/{slug}/checkout',
+                [CourseCheckoutController::class, 'show']
+            )->name('checkout.show');
+
+            Route::post(
+                '/courses/{slug}/checkout',
+                [CourseCheckoutController::class, 'store']
+            )->name('checkout.store');
+
+            Route::get(
+                '/invoice/{orderNumber}',
+                [CourseCheckoutController::class, 'invoice']
+            )->name('checkout.invoice');
+
+            Route::post(
+                '/invoice/{orderNumber}/upload-payment',
+                [CourseCheckoutController::class, 'uploadPayment']
+            )->name('checkout.upload-payment');
+
+            Route::get(
+                '/riwayat-pembelian',
+                [PurchaseHistoryController::class, 'index']
+            )->name('pembelian.index');
+        });
+
+
+
         Route::get(
             '/courses/{slug}/preview/{lesson}',
             [MainController::class, 'previewLesson']
@@ -774,6 +840,11 @@ Route::prefix('lms/mahasiswa')
             '/courses/{slug}/preview/{lesson}/file',
             [MainController::class, 'previewLessonFile']
         )->name('courses.preview.file');
+
+        // Logout untuk semua akun LMS
+        Route::post('/logout', [StudentAuthController::class, 'logout'])
+            ->middleware('auth:student')
+            ->name('logout');
     });
 
 

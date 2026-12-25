@@ -49,6 +49,13 @@ request()->is('message_report') ||
 request()->is('message_detail_report/*');
 
 
+$transactionMenu =
+request()->is('lms/admin/pembelian') ||
+request()->is('lms/admin/pembelian/*') ||
+request()->is('lms/admin/verifikasi-pembayaran') ||
+request()->is('lms/admin/pembayaran/*');
+
+
 
 @endphp
 
@@ -148,7 +155,7 @@ request()->is('message_detail_report/*');
                     </a>
                 </li>
 
-              
+
 
                 <li class="pe-slide">
                     <a href="{{ route('teacher.nilai') }}"
@@ -308,6 +315,52 @@ request()->is('message_detail_report/*');
 
                     </ul>
                 </li>
+
+
+                {{-- TRANSAKSI LMS --}}
+                @if (
+                Auth::guard('web')->check() &&
+                (int) Auth::guard('web')->user()->is_lms_admin === 1
+                )
+                <li class="pe-slide pe-has-sub">
+
+                    <a href="#collapseTransaction"
+                        class="pe-nav-link {{ $transactionMenu ? 'active' : '' }}"
+                        data-menu-toggle="collapseTransaction"
+                        aria-expanded="{{ $transactionMenu ? 'true' : 'false' }}"
+                        aria-controls="collapseTransaction">
+
+                        <i class="ri-shopping-bag-3-line pe-nav-icon"></i>
+                        <span class="pe-nav-content">Transaksi</span>
+                        <i class="ri-arrow-down-s-line pe-nav-arrow"></i>
+                    </a>
+
+                    <ul class="pe-slide-menu sidebar-submenu {{ $transactionMenu ? 'is-open' : '' }}"
+                        id="collapseTransaction">
+
+                        <li class="slide pe-nav-content1">
+                            <a href="javascript:void(0)">Transaksi Kursus</a>
+                        </li>
+
+                        <li class="pe-slide-item">
+                            <a href="{{ route('lms.admin.pembelian.index') }}"
+                                class="pe-nav-link {{ request()->is('lms/admin/pembelian') || request()->is('lms/admin/pembelian/*') ? 'active' : '' }}">
+                                Daftar Pembelian
+                            </a>
+                        </li>
+
+                        <li class="pe-slide-item">
+                            <a href="{{ route('lms.admin.pembayaran.verification') }}"
+                                class="pe-nav-link {{ request()->is('lms/admin/verifikasi-pembayaran') || request()->is('lms/admin/pembayaran/*') ? 'active' : '' }}">
+                                Verifikasi Pembayaran
+                            </a>
+                        </li>
+
+                    </ul>
+                </li>
+                @endif
+
+
 
                 {{-- Reports --}}
                 <li class="pe-slide pe-has-sub">

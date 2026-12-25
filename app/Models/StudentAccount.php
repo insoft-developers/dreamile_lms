@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class StudentAccount extends Authenticatable
 {
@@ -43,5 +44,21 @@ class StudentAccount extends Authenticatable
         return $this->customer?->fullname
             ?? $this->name
             ?? 'Pengguna LMS';
+    }
+
+    public function enrollments(): HasMany
+    {
+        return $this->hasMany(
+            CourseEnrollment::class,
+            'student_account_id'
+        );
+    }
+
+    public function orders(): HasMany
+    {
+        return $this->hasMany(
+            CourseOrder::class,
+            'student_account_id'
+        );
     }
 }
