@@ -55,4 +55,9 @@ class DcClass extends Model
         return $this->hasMany(DcClassStudent::class, 'class_id')
             ->where('status', 'active');
     }
+
+    public function onlineMeetings(): HasMany
+    {
+        return $this->hasMany(DcOnlineMeeting::class, 'class_id');
+    }
 }

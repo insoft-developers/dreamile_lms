@@ -209,8 +209,8 @@
             </li>
 
             <li>
-                <a href="#"
-                    class="{{ request()->routeIs('lms.mahasiswa.pertemuan.*') ? 'active' : '' }}">
+                <a href="{{ route('lms.mahasiswa.pertemuan-online.index') }}"
+                    class="{{ request()->routeIs('lms.mahasiswa.pertemuan-online.*') ? 'active' : '' }}">
                     <i class="fas fa-video"></i>
                     Pertemuan Online
                 </a>
@@ -242,9 +242,9 @@
 
 
             <li>
-                <a href="#"
+                <a href="{{ route('lms.mahasiswa.nilai.index') }}"
                     class="{{ request()->routeIs('lms.mahasiswa.nilai.*') ? 'active' : '' }}">
-                    <i class="fas fa-chart-bar"></i>
+                    <i class="fas fa-file-alt"></i>
                     Nilai
                 </a>
             </li>

@@ -44,7 +44,9 @@ use App\Http\Controllers\LMS\StudentAssignmentController;
 use App\Http\Controllers\LMS\StudentAuthController;
 use App\Http\Controllers\LMS\StudentDashboardController;
 use App\Http\Controllers\LMS\StudentExamController;
+use App\Http\Controllers\LMS\StudentGradeController;
 use App\Http\Controllers\LMS\StudentMaterialController;
+use App\Http\Controllers\LMS\StudentOnlineMeetingController;
 use App\Http\Controllers\LMS\StudentPasswordController;
 use App\Http\Controllers\LMS\StudentProfileController;
 use App\Http\Controllers\LMS\StudentScheduleController;
@@ -62,7 +64,9 @@ use App\Http\Controllers\LMS\TeacherCourseLessonController;
 
 use App\Http\Controllers\LMS\TeacherExamController;
 use App\Http\Controllers\LMS\TeacherExamQuestionController;
+use App\Http\Controllers\LMS\TeacherGradeController;
 use App\Http\Controllers\LMS\TeacherMaterialController;
+use App\Http\Controllers\LMS\TeacherOnlineMeetingController;
 use App\Http\Controllers\LMS\TeacherScheduleController;
 use App\Http\Controllers\MHS\MainController;
 use App\Http\Controllers\TestController;
@@ -595,6 +599,48 @@ Route::middleware(['teacher.access'])
             [TeacherAssignmentSubmissionController::class, 'checkAllAnswers']
         )->name('teacher.tugas.submissions.checkAll');
 
+        // ===============================
+        // REKAP NILAI DOSEN
+        // ===============================
+
+        Route::get('/nilai', [TeacherGradeController::class, 'classes'])
+            ->name('teacher.nilai');
+
+        Route::get('/kelas/{kelas}/nilai', [TeacherGradeController::class, 'index'])
+            ->name('teacher.nilai.index');
+
+
+        Route::get('/pertemuan-online', [TeacherOnlineMeetingController::class, 'classes'])
+            ->name('online-meetings.classes');
+
+        Route::prefix('kelas/{kelas}/pertemuan-online')
+            ->name('online-meetings.')
+            ->group(function () {
+                Route::get('/', [TeacherOnlineMeetingController::class, 'index'])
+                    ->name('index');
+
+                Route::get('/create', [TeacherOnlineMeetingController::class, 'create'])
+                    ->name('create');
+
+                Route::post('/', [TeacherOnlineMeetingController::class, 'store'])
+                    ->name('store');
+
+                Route::get('/{meeting}/edit', [TeacherOnlineMeetingController::class, 'edit'])
+                    ->name('edit');
+
+                Route::put('/{meeting}', [TeacherOnlineMeetingController::class, 'update'])
+                    ->name('update');
+
+                Route::patch('/{meeting}/start', [TeacherOnlineMeetingController::class, 'start'])
+                    ->name('start');
+
+                Route::patch('/{meeting}/finish', [TeacherOnlineMeetingController::class, 'finish'])
+                    ->name('finish');
+
+                Route::patch('/{meeting}/cancel', [TeacherOnlineMeetingController::class, 'cancel'])
+                    ->name('cancel');
+            });
+
 
 
         // Menu dan fitur dosen berikutnya
@@ -703,6 +749,20 @@ Route::prefix('lms/mahasiswa')
             // Jadwal Kuliah Mahasiswa
             Route::get('/jadwal', [StudentScheduleController::class, 'index'])
                 ->name('jadwal.index');
+
+            Route::get('/nilai', [StudentGradeController::class, 'index'])
+                ->name('nilai.index');
+
+            Route::get('/nilai/tugas/{attemptId}', [StudentGradeController::class, 'assignmentDetail'])
+                ->name('nilai.tugas.detail');
+
+            Route::get('/nilai/ujian/{attemptId}', [StudentGradeController::class, 'examDetail'])
+                ->name('nilai.ujian.detail');
+
+            Route::get('/pertemuan-online', [
+                StudentOnlineMeetingController::class,
+                'index'
+            ])->name('pertemuan-online.index');
         });
 
         Route::get(

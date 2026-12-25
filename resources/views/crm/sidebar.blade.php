@@ -148,13 +148,27 @@ request()->is('message_detail_report/*');
                     </a>
                 </li>
 
+              
+
                 <li class="pe-slide">
-                    <a href="#"
-                        class="pe-nav-link">
-                        <i class="ri-bar-chart-line pe-nav-icon"></i>
-                        <span class="pe-nav-content">Nilai Siswa</span>
+                    <a href="{{ route('teacher.nilai') }}"
+                        class="pe-nav-link {{ request()->routeIs('teacher.nilai*') ? 'active' : '' }}">
+                        <i class="ri-bar-chart-box-line pe-nav-icon"></i>
+                        <span class="pe-nav-content">Nilai</span>
                     </a>
                 </li>
+
+
+
+                <li class="pe-slide">
+                    <a href="{{ route('online-meetings.classes') }}"
+                        class="pe-nav-link {{ request()->routeIs('online-meetings.*') ? 'active' : '' }}">
+                        <i class="ri-video-chat-line pe-nav-icon"></i>
+                        <span class="pe-nav-content">Pertemuan Online</span>
+                    </a>
+                </li>
+
+
 
                 <li class="pe-menu-title">Account</li>
 
@@ -404,36 +418,42 @@ request()->is('message_detail_report/*');
     </nav>
 
 
-<style>
-    /* Dropdown sidebar admin: dikendalikan satu mekanisme, bukan Bootstrap Collapse. */
-    #sidebar .sidebar-submenu {
-        display: none;
-        height: auto !important;
-        overflow: visible !important;
-    }
-    #sidebar .sidebar-submenu.is-open { display: block !important; }
-    #sidebar [data-menu-toggle] { cursor: pointer; }
-</style>
-<script>
-(function () {
-    const sidebar = document.getElementById('sidebar');
-    if (!sidebar || sidebar.dataset.menuToggleReady === '1') return;
-    sidebar.dataset.menuToggleReady = '1';
+    <style>
+        /* Dropdown sidebar admin: dikendalikan satu mekanisme, bukan Bootstrap Collapse. */
+        #sidebar .sidebar-submenu {
+            display: none;
+            height: auto !important;
+            overflow: visible !important;
+        }
 
-    sidebar.addEventListener('click', function (event) {
-        const trigger = event.target.closest('[data-menu-toggle]');
-        if (!trigger || !sidebar.contains(trigger)) return;
+        #sidebar .sidebar-submenu.is-open {
+            display: block !important;
+        }
 
-        event.preventDefault();
-        const targetId = trigger.getAttribute('data-menu-toggle');
-        const submenu = document.getElementById(targetId);
-        if (!submenu) return;
+        #sidebar [data-menu-toggle] {
+            cursor: pointer;
+        }
+    </style>
+    <script>
+        (function() {
+            const sidebar = document.getElementById('sidebar');
+            if (!sidebar || sidebar.dataset.menuToggleReady === '1') return;
+            sidebar.dataset.menuToggleReady = '1';
 
-        const willOpen = !submenu.classList.contains('is-open');
-        submenu.classList.toggle('is-open', willOpen);
-        trigger.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
-    });
-})();
-</script>
+            sidebar.addEventListener('click', function(event) {
+                const trigger = event.target.closest('[data-menu-toggle]');
+                if (!trigger || !sidebar.contains(trigger)) return;
+
+                event.preventDefault();
+                const targetId = trigger.getAttribute('data-menu-toggle');
+                const submenu = document.getElementById(targetId);
+                if (!submenu) return;
+
+                const willOpen = !submenu.classList.contains('is-open');
+                submenu.classList.toggle('is-open', willOpen);
+                trigger.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+            });
+        })();
+    </script>
 
 </aside>

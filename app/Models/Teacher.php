@@ -45,4 +45,9 @@ class Teacher extends Authenticatable
     {
         return $this->hasMany(Course::class, 'teacher_id');
     }
+
+    public function onlineMeetings(): HasMany
+    {
+        return $this->hasMany(DcOnlineMeeting::class, 'teacher_id');
+    }
 }
