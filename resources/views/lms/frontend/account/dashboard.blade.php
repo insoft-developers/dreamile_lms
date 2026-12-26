@@ -384,7 +384,7 @@
                         </div>
                     </a>
 
-                    <a href="#"
+                    <a href="{{ route('lms.mahasiswa.my-courses.index') }}"
                         class="account-menu-item">
                         <div class="account-menu-icon">
                             <i class="fas fa-graduation-cap"></i>
@@ -420,37 +420,7 @@
                 </div>
             </div>
 
-            {{-- AKTIVITAS --}}
-            <div class="student-content-card">
-
-                <h5 class="section-heading">
-                    <i class="fas fa-history mr-1"
-                        style="color:var(--dc-primary)"></i>
-                    Aktivitas Terakhir
-                </h5>
-
-                <p class="section-description">
-                    Riwayat pembelian dan aktivitas pembelajaran Anda.
-                </p>
-
-                <div class="empty-state">
-                    <i class="fas fa-book-reader d-block"></i>
-
-                    <h6>Belum Ada Aktivitas</h6>
-
-                    <p>
-                        Riwayat pembelian dan pembelajaran
-                        Anda akan ditampilkan di sini.
-                    </p>
-
-                    <a href="{{ route('lms.mahasiswa.courses') }}"
-                        class="account-primary-btn">
-                        <i class="fas fa-search mr-1"></i>
-                        Jelajahi Kursus
-                    </a>
-                </div>
-
-            </div>
+           
 
         </div>
     </div>

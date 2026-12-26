@@ -126,4 +126,15 @@ class Course extends Model
     {
         return $this->hasMany(CourseOrder::class);
     }
+
+    /*
+|--------------------------------------------------------------------------
+| Relasi Ujian Kursus
+|--------------------------------------------------------------------------
+*/
+    public function exams(): HasMany
+    {
+        return $this->hasMany(CourseExam::class, 'course_id')
+            ->orderBy('sort_order');
+    }
 }

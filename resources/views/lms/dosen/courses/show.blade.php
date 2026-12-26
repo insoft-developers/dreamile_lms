@@ -239,6 +239,7 @@
 
     </div>
 
+
     {{-- HEADER MATERI --}}
     <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
 
@@ -249,16 +250,25 @@
             </p>
         </div>
 
-        <button type="button"
-            class="btn btn-primary"
-            data-bs-toggle="modal"
-            data-bs-target="#modalTambahSection">
-            <i class="ri-add-line me-1"></i>
-            Tambah Bab
-        </button>
+        <div class="d-flex gap-2 flex-wrap">
+
+            <a href="{{ route('teacher.courses.exams.index', $course->id) }}"
+                class="btn btn-outline-primary">
+                <i class="ri-file-list-3-line me-1"></i>
+                Kelola Ujian
+            </a>
+
+            <button type="button"
+                class="btn btn-primary"
+                data-bs-toggle="modal"
+                data-bs-target="#modalTambahSection">
+                <i class="ri-add-line me-1"></i>
+                Tambah Bab
+            </button>
+
+        </div>
 
     </div>
-
     {{-- DAFTAR SECTION --}}
     @forelse($course->sections as $sectionIndex => $section)
 

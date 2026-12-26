@@ -38,6 +38,7 @@ use App\Http\Controllers\LMS\ClassScheduleController;
 use App\Http\Controllers\LMS\ClassStudentController;
 use App\Http\Controllers\LMS\CourseCategoryController;
 use App\Http\Controllers\LMS\CourseController;
+use App\Http\Controllers\LMS\CourseExamController;
 use App\Http\Controllers\LMS\CourseOrderController;
 use App\Http\Controllers\LMS\GeneralAccountController;
 use App\Http\Controllers\LMS\NewsController;
@@ -71,7 +72,9 @@ use App\Http\Controllers\LMS\TeacherMaterialController;
 use App\Http\Controllers\LMS\TeacherOnlineMeetingController;
 use App\Http\Controllers\LMS\TeacherScheduleController;
 use App\Http\Controllers\MHS\CourseCheckoutController;
+use App\Http\Controllers\MHS\CourseStudentExamController;
 use App\Http\Controllers\MHS\MainController;
+use App\Http\Controllers\MHS\MyCourseController;
 use App\Http\Controllers\MHS\PurchaseHistoryController;
 use App\Http\Controllers\TestController;
 use App\Models\ContactGroup;
@@ -666,6 +669,77 @@ Route::middleware(['teacher.access'])
             });
 
 
+        Route::get(
+            '/kursus-saya/{course}/ujian',
+            [CourseExamController::class, 'teacherIndex']
+        )->name('teacher.courses.exams.index');
+
+        Route::get(
+            '/kursus-saya/{course}/ujian/tambah',
+            [CourseExamController::class, 'teacherCreate']
+        )->name('teacher.courses.exams.create');
+
+        Route::post(
+            '/kursus-saya/{course}/ujian',
+            [CourseExamController::class, 'teacherStore']
+        )->name('teacher.courses.exams.store');
+
+        // Kelola soal ujian
+        Route::get(
+            '/kursus-saya/{course}/ujian/{exam}',
+            [CourseExamController::class, 'teacherQuestions']
+        )->name('teacher.courses.exams.questions');
+
+        // Form tambah soal
+        Route::get(
+            '/kursus-saya/{course}/ujian/{exam}/soal/tambah',
+            [CourseExamController::class, 'teacherCreateQuestion']
+        )->name('teacher.courses.exams.questions.create');
+
+        // Simpan soal
+        Route::post(
+            '/kursus-saya/{course}/ujian/{exam}/soal',
+            [CourseExamController::class, 'teacherStoreQuestion']
+        )->name('teacher.courses.exams.questions.store');
+
+        // Edit ujian kursus
+        Route::get(
+            '/kursus-saya/{course}/ujian/{exam}/edit',
+            [CourseExamController::class, 'teacherEdit']
+        )->name('teacher.courses.exams.edit');
+
+        // Update ujian kursus
+        Route::put(
+            '/kursus-saya/{course}/ujian/{exam}',
+            [CourseExamController::class, 'teacherUpdate']
+        )->name('teacher.courses.exams.update');
+
+        // Hapus ujian kursus
+        Route::delete(
+            '/kursus-saya/{course}/ujian/{exam}',
+            [CourseExamController::class, 'teacherDestroy']
+        )->name('teacher.courses.exams.destroy');
+
+
+        // Edit soal ujian kursus
+        Route::get(
+            '/kursus-saya/{course}/ujian/{exam}/soal/{question}/edit',
+            [CourseExamController::class, 'teacherEditQuestion']
+        )->name('teacher.courses.exams.questions.edit');
+
+        // Update soal ujian kursus
+        Route::put(
+            '/kursus-saya/{course}/ujian/{exam}/soal/{question}',
+            [CourseExamController::class, 'teacherUpdateQuestion']
+        )->name('teacher.courses.exams.questions.update');
+
+        // Hapus soal ujian kursus
+        Route::delete(
+            '/kursus-saya/{course}/ujian/{exam}/soal/{question}',
+            [CourseExamController::class, 'teacherDestroyQuestion']
+        )->name('teacher.courses.exams.questions.destroy');
+
+
 
         // Menu dan fitur dosen berikutnya
     });
@@ -827,6 +901,60 @@ Route::prefix('lms/mahasiswa')
                 '/riwayat-pembelian',
                 [PurchaseHistoryController::class, 'index']
             )->name('pembelian.index');
+
+
+
+            // KURSUS SAYA
+            Route::get(
+                '/kursus-saya',
+                [MyCourseController::class, 'index']
+            )->name('my-courses.index');
+
+            Route::get(
+                '/kursus-saya/{slug}',
+                [MyCourseController::class, 'show']
+            )->name('my-courses.show');
+
+            Route::get(
+                '/my-courses/{slug}/lesson/{lesson}/file',
+                [MyCourseController::class, 'lessonFile']
+            )->name('my-courses.lesson.file');
+
+
+            Route::post(
+                '/kursus-saya/{slug}/lesson/{lesson}/complete',
+                [MyCourseController::class, 'completeLesson']
+            )->name('my-courses.lesson.complete');
+
+            Route::get(
+                '/kursus-saya/{slug}/ujian/{exam}',
+                [CourseStudentExamController::class, 'show']
+            )->name('my-courses.exams.show');
+
+            Route::post(
+                '/kursus-saya/{slug}/ujian/{exam}/mulai',
+                [CourseStudentExamController::class, 'start']
+            )->name('my-courses.exams.start');
+
+            Route::get(
+                '/kursus-saya/{slug}/ujian/attempt/{attempt}',
+                [CourseStudentExamController::class, 'take']
+            )->name('my-courses.exams.take');
+
+            Route::post(
+                '/kursus-saya/{slug}/ujian/attempt/{attempt}/jawaban',
+                [CourseStudentExamController::class, 'saveAnswer']
+            )->name('my-courses.exams.answer');
+
+            Route::post(
+                '/kursus-saya/{slug}/ujian/attempt/{attempt}/kirim',
+                [CourseStudentExamController::class, 'submit']
+            )->name('my-courses.exams.submit');
+
+            Route::get(
+                '/kursus-saya/{slug}/ujian/attempt/{attempt}/hasil',
+                [CourseStudentExamController::class, 'result']
+            )->name('my-courses.exams.result');
         });
 
 

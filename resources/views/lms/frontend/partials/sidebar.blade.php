@@ -202,8 +202,8 @@ $isGeneralAccount = $sidebarAccount?->account_type === 'general';
             </li>
 
             <li>
-                <a href="#"
-                    class="{{ request()->routeIs('lms.mahasiswa.kursus.*') ? 'active' : '' }}">
+                <a href="{{ route('lms.mahasiswa.my-courses.index') }}"
+                    class="{{ request()->routeIs('lms.mahasiswa.my-courses.*') ? 'active' : '' }}">
                     <i class="fas fa-graduation-cap"></i>
                     Kursus Saya
                 </a>
@@ -211,7 +211,7 @@ $isGeneralAccount = $sidebarAccount?->account_type === 'general';
         </ul>
 
 
-         @if($isGeneralAccount)
+        @if($isGeneralAccount)
 
         <div class="student-menu-section">Layanan Saya</div>
 
