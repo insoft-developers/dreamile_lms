@@ -70,6 +70,13 @@
             padding: 17px;
         }
     }
+
+    @media (max-width: 767px) {
+    .student-dashboard {
+        padding-left: 20px !important;
+        padding-right: 20px !important;
+    }
+}
 </style>
 
 <div class="container student-dashboard">

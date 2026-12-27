@@ -83,7 +83,42 @@
             margin-bottom: 8px;
             line-height: 1.5;
         }
-        
+
+        .home4-footer-img img {
+            width: auto !important;
+            height: 300px !important;
+            object-fit: cover !important;
+        }
+
+        /* Sidebar mahasiswa di dalam mobile drawer */
+        .mobile-student-menu .col-lg-3 {
+            width: 100%;
+            max-width: 100%;
+            flex: 0 0 100%;
+            padding: 0;
+        }
+
+        .mobile-student-menu .student-sidebar {
+            position: static;
+            width: 100%;
+            border: none;
+            box-shadow: none;
+            padding: 10px 0;
+            margin: 0;
+        }
+
+        .mobile-student-menu .student-profile {
+            padding-bottom: 20px;
+        }
+
+        .mobile-student-menu .student-menu a {
+            padding: 12px 13px;
+            font-size: 13px;
+        }
+
+        .mobile-student-menu .student-menu-section {
+            margin-top: 22px;
+        }
     </style>
 </head>
 
@@ -127,10 +162,25 @@
                                         <li><a href="{{ url('/lms/mahasiswa/courses') }}">Kursus</a></li>
                                         <li><a href="{{ url('/lms/mahasiswa/berita') }}">Berita</a></li>
                                         <li><a href="{{ url('/lms/mahasiswa/contact') }}">Kontak</a></li>
+                                        <div class="d-lg-none">
+
+                                            <div style="margin-top: 20px;"></div>
+                                            @if(Auth::guard('student')->check())
+                                            <li><a href="{{ Auth::guard('student')->user()->account_type === 'general'
+            ? route('lms.mahasiswa.general.dashboard')
+            : route('lms.mahasiswa.dashboard') }}">Dashboard</a></li>
+                                            @else
+                                            <li><a href="{{ route('lms.mahasiswa.login')}}">Login</a></li>
+                                            <li><a href="{{ route('lms.mahasiswa.register')}}">Daftar</a></li>
+                                            @endif
+                                        </div>
+
 
 
                                     </ul>
                                 </nav>
+
+
                             </div><!-- /main-menu -->
                         </div><!-- /col -->
                         <div class="col-xl-2 col-lg-3 col-md-6 col-sm-4 col-4 pl-lg-0">
@@ -181,7 +231,7 @@
                         </div><!-- /col -->
                         <div class="col-xl-2  col-lg-2  col-md-3  col-sm-1 col-12 d-none d-sm-block d-lg-none d-xl-block">
                             <div class="header-right-right-content text-right d-flex align-items-center justify-content-end">
-                                <!-- <div class="mobile-menu"></div> -->
+
                                 <ul class="social-link d-none d-md-block">
                                     <li class="d-inline-block">
                                         <a class="facebook-color text-center pr-15 d-inline-block transition-3" href="#"><i class="fab fa-facebook-f"></i></a>
@@ -211,20 +261,30 @@
 
     <!--  ====== header extra info start================================== -->
     <!-- side-mobile-menu start -->
+   
+
+    <!-- side-mobile-menu start -->
+
     <div class="side-mobile-menu white-bg pt-10 pb-30 pl-35 pr-30 pb-100">
         <div class="d-fle justify-content-between w-100">
             <div class="close-icon d-inline-block float-right clear-both mt-15 mb-10">
                 <a href="javascript:void(0);"><span class="icon-clear theme-color"><i class="fa fa-times"></i></span></a>
             </div>
         </div>
-        <div class="side-menu-search header-search-content mt-80 pr-15">
-            <form action="#" class="position-relative">
-                <input class="w-100 rounded-0 pb-2" type="text" placeholder="Type Keyword...">
-                <a class="position-absolute right-0 top-0 dark-black-color d-block" href="#"><i class="fas fa-search"></i></a>
-            </form>
+
+        @if(Auth::guard('student')->check())
+
+        {{-- MENU MAHASISWA YANG SUDAH LOGIN --}}
+        <div class="mobile-student-menu mt-30 w-100">
+            @include('lms.frontend.partials.msidebar')
         </div>
 
+        @else
+
+        {{-- MENU PUBLIK --}}
         <div class="mobile-menu mt-50 w-100"></div>
+
+        @endif
         <ul class="social-link pt-85 clear-both">
             <li class="d-inline-block">
                 <a class="facebook-color text-center pr-15 d-inline-block transition-3" href="#"><i class="fab fa-facebook-f"></i></a>
@@ -242,52 +302,25 @@
 
         <!-- mobile phone area -->
         <div class="mobile-phone-contact phone-contact mt-30 mb-30">
-            <h6 class="f-500 mb-0 d-inline-block pr-2">Call Us</h6>
-            <a class="theme-color f-700" href="tell:+8801234567890">+8801234567890</a>
+            <h6 class="f-500 mb-0 d-inline-block pr-2">Hubungi Kami</h6>
+            <a class="theme-color f-700" href="tell:+8801234567890">0811-3666-896</a>
         </div><!-- /mobile phone area -->
 
         <!-- mobile subscribe area -->
-        <div class="mobile-subscribe pb-55">
-            <h6 class="mb-1">Subscribe to Our Newsletter</h6>
-            <form action="#">
-                <div class="subscribe-info mt-15 position-relative">
-                    <input class="sub-name w-100 primary-border2 pl-20 pt-15 pb-15 pr-10 secondary-color rounded-0" type="email" name="email" id="m-email" placeholder="Submit email">
-                    <span class="secondary-color d-inline-block position-absolute pointer"><i class="far fa-envelope"></i></span>
-                </div>
-            </form>
-        </div>
+
 
     </div><!-- /side-mobile-menu -->
     <div class="body-overlay"></div>
 
+  
 
-    <!-- header-search-details start -->
-    <div class="header-search-details text-center white-bg pt-50 pb-50 pl-10 pr-10">
-        <div class="close-icon position-absolute top-0 right-0 mx-4 my-3">
-            <a href="javascript:void(0);" class="secondary-color"><i class="fa fa-times"></i></a>
-        </div>
-        <div class="header-search-content">
-            <h3 class="mt-5 pt-5 pb-50">Search</h3>
-            <form action="#" class="header-search-form position-absolute">
-                <input class="w-100 rounded-0 pb-20" type="text" placeholder="Type Keyword...">
-                <a class="position-absolute right-0 top-0 dark-black-color d-block" href="#"><i class="fas fa-search"></i></a>
-            </form>
-        </div>
-    </div>
-    <!-- header-search-details end -->
 
     <!-- header extra info end  -->
     <div class="header-search-details text-center white-bg pt-55 pl-60 pr-60">
         <div class="close-icon float-right">
             <a href="javascript:void(0);" class="dark-black-color"><i class="fa fa-times"></i></a>
         </div>
-        <div class="header-search-content container mt-100">
-            <h3 class="f-700 pb-50">Search</h3>
-            <form action="#" class="position-relative mt-200">
-                <input class="w-100 rounded-0 pb-20" type="text" placeholder="Type Keyword...">
-                <a class="position-absolute right-0 top-0 dark-black-color d-block" href="#"><i class="fas fa-search"></i></a>
-            </form>
-        </div>
+
     </div>
     <!-- header-search-details end -->
 
@@ -309,7 +342,7 @@
                                 </div><!-- /f-logo -->
 
                                 <p>
-                                    Jl. Sumatera No. 67 Sananwetan - Kota Blitar<br>0811-3666-896</p>
+                                    Jl. Sumatera No. 67 Sananwetan<br>Kota Blitar - Jawa Timur<br>0811-3666-896</p>
 
                                 <ul class="social-link mt-15">
                                     <li class="d-inline-block">
@@ -333,31 +366,31 @@
                                 <div class="d-flex">
                                     <ul>
                                         <li>
-                                            <a href="about.html" class="position-relative d-inline-block mb-1">Beranda</a>
+                                            <a href="{{ url('/lms/mahasiswa') }}" class="position-relative d-inline-block mb-1">Beranda</a>
                                         </li>
                                         <li>
-                                            <a href="about.html" class="position-relative d-inline-block mb-1">Kursus</a>
+                                            <a href="{{ url('/lms/mahasiswa/courses') }}" class="position-relative d-inline-block mb-1">Kursus</a>
                                         </li>
 
                                         <li>
-                                            <a href="about.html" class="position-relative d-inline-block mb-2">Berita</a>
+                                            <a href="{{ url('/lms/mahasiswa/berita') }}" class="position-relative d-inline-block mb-2">Berita</a>
                                         </li>
                                         <li>
-                                            <a href="about.html" class="position-relative d-inline-block mb-2">Kontak</a>
+                                            <a href="{{ url('/lms/mahasiswa/contact') }}" class="position-relative d-inline-block mb-2">Kontak</a>
                                         </li>
                                     </ul>
                                     <ul class="pl-65">
                                         <li>
-                                            <a href="about.html" class="position-relative d-inline-block mb-1">Tentang</a>
+                                            <a href="{{ url('/lms/mahasiswa/about') }}" class="position-relative d-inline-block mb-1">Tentang</a>
                                         </li>
                                         <li>
-                                            <a href="about.html" class="position-relative d-inline-block mb-1">Lowongan Kerja</a>
+                                            <a href="#" class="position-relative d-inline-block mb-1">Lowongan Kerja</a>
                                         </li>
                                         <li>
-                                            <a href="about.html" class="position-relative d-inline-block mb-2">FAQ</a>
+                                            <a href="#" class="position-relative d-inline-block mb-2">FAQ</a>
                                         </li>
                                         <li>
-                                            <a href="about.html" class="position-relative d-inline-block mb-2">Komunitas</a>
+                                            <a href="#" class="position-relative d-inline-block mb-2">Komunitas</a>
                                         </li>
                                     </ul>
                                 </div>
@@ -385,13 +418,13 @@
                             <div class="col-xl-6  col-lg-7  col-md-12  col-sm-12 col-12">
                                 <ul class="useful-link text-center text-lg-right mt-20">
                                     <li class="d-inline-block mb-20">
-                                        <a href="about.html" class="secondary-color d-inline-block">Syarat &amp; Ketentuan</a>
+                                        <a href="#" class="secondary-color d-inline-block">Syarat &amp; Ketentuan</a>
                                     </li>
                                     <li class="d-inline-block pl-45 mb-20">
-                                        <a href="about.html" class="secondary-color d-inline-block">Privasi</a>
+                                        <a href="#" class="secondary-color d-inline-block">Privasi</a>
                                     </li>
                                     <li class="d-inline-block pl-45 mb-20">
-                                        <a href="about.html" class="secondary-color d-inline-block">Refund</a>
+                                        <a href="#" class="secondary-color d-inline-block">Refund</a>
                                     </li>
                                 </ul><!-- social -->
                             </div><!-- /col -->

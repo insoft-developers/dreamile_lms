@@ -330,6 +330,12 @@
             align-items: flex-start;
         }
     }
+
+       @media (max-width: 767px) {
+    .exam-dashboard {
+        padding-left: 20px !important;
+        padding-right: 20px !important;
+    }
 </style>
 
 <div class="container exam-dashboard">

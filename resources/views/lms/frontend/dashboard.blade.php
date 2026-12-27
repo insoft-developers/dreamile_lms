@@ -247,6 +247,13 @@
             min-height: 85px;
         }
     }
+
+    @media (max-width: 767px) {
+    .student-dashboard > .row > .col-lg-9 {
+        padding-left: 25px !important;
+        padding-right: 25px !important;
+    }
+}
 </style>
 
 
@@ -255,7 +262,9 @@
 
     <div class="row">
 
+
         @include('lms.frontend.partials.sidebar')
+
 
 
         {{-- MAIN CONTENT --}}
@@ -270,7 +279,7 @@
                     </h4>
 
                     <p>
-                        Selamat belajar di Dreamile Circle.<br>
+                        Selamat belajar di Dreamile International.<br>
                         Terus tingkatkan pengetahuan dan kemampuan Anda.
                     </p>
                 </div>
@@ -285,7 +294,7 @@
             {{-- STATISTIK --}}
             <div class="mb-4">
 
-               
+
 
                 <div class="row">
 
@@ -297,10 +306,8 @@
                                 <i class="fas fa-book-open"></i>
                             </div>
 
-                            <div>
-                                <h4>0</h4>
-                                <p>Kursus Diikuti</p>
-                            </div>
+                            <h4>{{ $coursesFollowed }}</h4>
+                            <p>Kursus Diikuti</p>
 
                         </div>
 
@@ -315,7 +322,7 @@
                             </div>
 
                             <div>
-                                <h4>0</h4>
+                                <h4>{{ $coursesCompleted }}</h4>
                                 <p>Kursus Selesai</p>
                             </div>
 
@@ -332,7 +339,7 @@
                             </div>
 
                             <div>
-                                <h4>0</h4>
+                                <h4>{{ $certificatesCount }}</h4>
                                 <p>Sertifikat</p>
                             </div>
 
@@ -410,7 +417,7 @@
 
                     <div class="col-md-6 mb-3">
 
-                        <a href="#" class="student-quick-link">
+                        <a href="{{ route('lms.mahasiswa.jadwal.index') }}" class="student-quick-link">
 
                             <div class="quick-icon">
                                 <i class="fas fa-calendar-alt"></i>

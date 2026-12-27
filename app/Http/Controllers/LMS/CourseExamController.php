@@ -5,6 +5,8 @@ namespace App\Http\Controllers\LMS;
 use App\Http\Controllers\Controller;
 use App\Models\Course;
 use App\Models\CourseExam;
+use App\Models\CourseExamAnswer;
+use App\Models\CourseExamAttempt;
 use App\Models\CourseExamQuestion;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -421,5 +423,251 @@ class CourseExamController extends Controller
         return redirect()
             ->route('teacher.courses.exams.questions', [$course->id, $exam->id])
             ->with('success', 'Soal berhasil dihapus.');
+    }
+
+
+
+    /**
+     * Daftar peserta yang sudah mengerjakan ujian kursus.
+     */
+    public function teacherAttempts(
+        Course $course,
+        CourseExam $exam
+    ) {
+        $this->authorizeTeacher($course);
+
+        abort_unless($exam->course_id == $course->id, 404);
+
+        $exam->loadCount('questions');
+
+        $attempts = CourseExamAttempt::query()
+            ->where('exam_id', $exam->id)
+            ->with([
+                'studentAccount.customer',
+            ])
+            ->withCount([
+                'answers',
+                'answers as essay_answers_count' => function ($query) {
+                    $query->whereHas('question', function ($q) {
+                        $q->where('question_type', 'essay');
+                    });
+                },
+            ])
+            ->orderByDesc('submitted_at')
+            ->paginate(15);
+
+        $view = 'dosen.courses.exams';
+
+        return view(
+            'lms.dosen.courses.exams.results',
+            compact('course', 'exam', 'attempts', 'view')
+        );
+    }
+
+
+    /**
+     * Detail jawaban peserta untuk diperiksa dosen.
+     */
+    public function teacherReviewAttempt(
+        Course $course,
+        CourseExam $exam,
+        CourseExamAttempt $attempt
+    ) {
+        $this->authorizeTeacher($course);
+
+        abort_unless($exam->course_id == $course->id, 404);
+        abort_unless($attempt->exam_id == $exam->id, 404);
+
+        $exam->load([
+            'questions.options',
+        ]);
+
+        $attempt->load([
+            'studentAccount.customer',
+            'answers.question',
+            'answers.selectedOption',
+        ]);
+
+        $answers = $attempt->answers->keyBy('question_id');
+
+        $totalPoints = $exam->questions->sum('points');
+
+        $essayQuestions = $exam->questions
+            ->where('question_type', 'essay');
+
+        $view = 'dosen.courses.exams';
+
+        return view(
+            'lms.dosen.courses.exams.review',
+            compact(
+                'course',
+                'exam',
+                'attempt',
+                'answers',
+                'totalPoints',
+                'essayQuestions',
+                'view'
+            )
+        );
+    }
+
+
+    /**
+     * Simpan penilaian jawaban esai dan hitung nilai akhir.
+     */
+    public function teacherGradeAttempt(
+        Request $request,
+        Course $course,
+        CourseExam $exam,
+        CourseExamAttempt $attempt
+    ) {
+        $this->authorizeTeacher($course);
+
+        abort_unless($exam->course_id == $course->id, 404);
+        abort_unless($attempt->exam_id == $exam->id, 404);
+
+        if (!in_array($attempt->status, ['submitted', 'graded'], true)) {
+            return back()->with(
+                'error',
+                'Ujian belum dikirim oleh peserta.'
+            );
+        }
+
+        $validated = $request->validate([
+            'scores' => 'nullable|array',
+            'scores.*' => 'nullable|numeric|min:0',
+            'feedback' => 'nullable|array',
+            'feedback.*' => 'nullable|string|max:5000',
+        ]);
+
+        $result = DB::transaction(function () use (
+            $exam,
+            $attempt,
+            $validated
+        ) {
+            $lockedAttempt = CourseExamAttempt::query()
+                ->whereKey($attempt->id)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            $exam->load('questions.options');
+
+            $questions = $exam->questions;
+
+            $answers = CourseExamAnswer::query()
+                ->where('attempt_id', $lockedAttempt->id)
+                ->get()
+                ->keyBy('question_id');
+
+            $scores = $validated['scores'] ?? [];
+            $feedback = $validated['feedback'] ?? [];
+
+            // Pastikan semua penilaian yang dikirim hanya untuk soal esai.
+            foreach ($scores as $questionId => $score) {
+                $question = $questions->firstWhere(
+                    'id',
+                    (int) $questionId
+                );
+
+                abort_unless(
+                    $question && $question->question_type === 'essay',
+                    422,
+                    'Soal yang dinilai tidak valid.'
+                );
+
+                if ($score !== null && (float) $score > (float) $question->points) {
+                    throw \Illuminate\Validation\ValidationException::withMessages([
+                        "scores.{$questionId}" =>
+                        "Nilai maksimal soal ini adalah {$question->points}.",
+                    ]);
+                }
+            }
+
+            // Simpan nilai seluruh soal esai.
+            foreach ($questions->where('question_type', 'essay') as $question) {
+                $answer = $answers->get($question->id);
+
+                if (!$answer) {
+                    $answer = CourseExamAnswer::create([
+                        'attempt_id' => $lockedAttempt->id,
+                        'question_id' => $question->id,
+                        'answer_text' => null,
+                        'score' => 0,
+                    ]);
+
+                    $answers->put($question->id, $answer);
+                }
+
+                $answer->score = (float) (
+                    $scores[$question->id] ?? 0
+                );
+
+                $answer->teacher_feedback =
+                    $feedback[$question->id] ?? null;
+
+                $answer->save();
+            }
+
+            // Hitung nilai pilihan ganda dan esai.
+            $earnedPoints = 0;
+            $totalPoints = 0;
+
+            foreach ($questions as $question) {
+                $totalPoints += (float) $question->points;
+
+                $answer = $answers->get($question->id);
+
+                if (!$answer) {
+                    continue;
+                }
+
+                if ($question->question_type === 'multiple_choice') {
+                    $correctOption = $question->options
+                        ->firstWhere('is_correct', true);
+
+                    $isCorrect = $correctOption
+                        && (int) $answer->selected_option_id
+                        === (int) $correctOption->id;
+
+                    $score = $isCorrect
+                        ? (float) $question->points
+                        : 0;
+
+                    $answer->score = $score;
+                    $answer->save();
+
+                    $earnedPoints += $score;
+                } else {
+                    $earnedPoints += (float) ($answer->score ?? 0);
+                }
+            }
+
+            $finalScore = $totalPoints > 0
+                ? round(($earnedPoints / $totalPoints) * 100, 2)
+                : 0;
+
+            $lockedAttempt->score = $finalScore;
+            $lockedAttempt->is_passed =
+                $finalScore >= (float) $exam->passing_score;
+            $lockedAttempt->status = 'graded';
+            $lockedAttempt->graded_at = now();
+            $lockedAttempt->save();
+
+            return $lockedAttempt;
+        }, 3);
+
+        return redirect()
+            ->route('teacher.courses.exams.results.show', [
+                'course' => $course->id,
+                'exam' => $exam->id,
+                'attempt' => $attempt->id,
+            ])
+            ->with(
+                'success',
+                'Penilaian berhasil disimpan. Nilai akhir: ' .
+                    number_format((float) $result->score, 2) .
+                    ' dan status: ' .
+                    ($result->is_passed ? 'Lulus' : 'Tidak Lulus') . '.'
+            );
     }
 }

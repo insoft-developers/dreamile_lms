@@ -71,6 +71,7 @@ use App\Http\Controllers\LMS\TeacherGradeController;
 use App\Http\Controllers\LMS\TeacherMaterialController;
 use App\Http\Controllers\LMS\TeacherOnlineMeetingController;
 use App\Http\Controllers\LMS\TeacherScheduleController;
+use App\Http\Controllers\MHS\CourseCertificateController;
 use App\Http\Controllers\MHS\CourseCheckoutController;
 use App\Http\Controllers\MHS\CourseStudentExamController;
 use App\Http\Controllers\MHS\MainController;
@@ -740,6 +741,26 @@ Route::middleware(['teacher.access'])
         )->name('teacher.courses.exams.questions.destroy');
 
 
+        // =====================================
+        // HASIL DAN PENILAIAN UJIAN KURSUS
+        // =====================================
+
+        Route::get(
+            '/kursus-saya/{course}/ujian/{exam}/hasil',
+            [CourseExamController::class, 'teacherAttempts']
+        )->name('teacher.courses.exams.results');
+
+        Route::get(
+            '/kursus-saya/{course}/ujian/{exam}/hasil/{attempt}',
+            [CourseExamController::class, 'teacherReviewAttempt']
+        )->name('teacher.courses.exams.results.show');
+
+        Route::post(
+            '/kursus-saya/{course}/ujian/{exam}/hasil/{attempt}/nilai',
+            [CourseExamController::class, 'teacherGradeAttempt']
+        )->name('teacher.courses.exams.results.grade');
+
+
 
         // Menu dan fitur dosen berikutnya
     });
@@ -837,17 +858,7 @@ Route::prefix('lms/mahasiswa')
 
 
 
-            Route::get('/profil', [StudentProfileController::class, 'index'])
-                ->name('profile');
 
-            Route::put('/profil', [StudentProfileController::class, 'update'])
-                ->name('profile.update');
-
-            Route::get('/ubah-password', [StudentPasswordController::class, 'edit'])
-                ->name('password.edit');
-
-            Route::put('/ubah-password', [StudentPasswordController::class, 'update'])
-                ->name('password.update');
 
             // Jadwal Kuliah Mahasiswa
             Route::get('/jadwal', [StudentScheduleController::class, 'index'])
@@ -955,6 +966,41 @@ Route::prefix('lms/mahasiswa')
                 '/kursus-saya/{slug}/ujian/attempt/{attempt}/hasil',
                 [CourseStudentExamController::class, 'result']
             )->name('my-courses.exams.result');
+
+
+
+            // SERTIFIKAT KURSUS
+
+            Route::get(
+                '/sertifikat',
+                [CourseCertificateController::class, 'index']
+            )->name('certificates.index');
+
+            Route::post(
+                '/kursus-saya/{slug}/sertifikat/terbitkan',
+                [CourseCertificateController::class, 'issue']
+            )->name('my-courses.certificates.issue');
+
+            Route::get(
+                '/sertifikat/{certificate}/download',
+                [CourseCertificateController::class, 'download']
+            )->name('certificates.download');
+
+
+
+
+            Route::get('/ubah-password', [StudentPasswordController::class, 'edit'])
+                ->name('password.edit');
+
+            Route::put('/ubah-password', [StudentPasswordController::class, 'update'])
+                ->name('password.update');
+
+
+            Route::get('/profil', [StudentProfileController::class, 'index'])
+                ->name('profile');
+
+            Route::put('/profil', [StudentProfileController::class, 'update'])
+                ->name('profile.update');
         });
 
 

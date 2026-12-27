@@ -41,10 +41,11 @@ class CourseEnrollment extends Model
     public function isActive(): bool
     {
         return $this->status === 'active'
-            && $this->expires_at !== null
-            && $this->expires_at->isFuture();
+            && (
+                $this->expires_at === null
+                || $this->expires_at->isFuture()
+            );
     }
-
     public function studentAccount(): BelongsTo
     {
         return $this->belongsTo(

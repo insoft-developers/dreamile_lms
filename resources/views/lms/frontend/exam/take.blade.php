@@ -367,6 +367,12 @@
             flex-wrap: wrap;
         }
     }
+
+       @media (max-width: 767px) {
+    .take-exam {
+        padding-left: 20px !important;
+        padding-right: 20px !important;
+    }
 </style>
 
 <div class="container take-exam">

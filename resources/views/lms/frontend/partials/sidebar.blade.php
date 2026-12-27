@@ -136,13 +136,29 @@
             margin-bottom: 20px;
         }
     }
+
+    @media (max-width: 991px) {
+        .student-sidebar {
+            display: none !important;
+        }
+
+        .mobile-student-menu .student-sidebar {
+            display: block !important;
+        }
+    }
 </style>
+
+
 
 
 
 @php
 $sidebarAccount = auth('student')->user();
 $isGeneralAccount = $sidebarAccount?->account_type === 'general';
+
+$sidebarPhoto = !$isGeneralAccount && $sidebarAccount?->customer?->photo
+? asset('storage/' . $sidebarAccount->customer->photo)
+: null;
 @endphp
 
 {{-- SIDEBAR --}}
@@ -152,9 +168,8 @@ $isGeneralAccount = $sidebarAccount?->account_type === 'general';
         {{-- PROFILE --}}
         <div class="student-profile">
             <div class="student-avatar">
-                @if(!$isGeneralAccount && !empty($sidebarAccount->photo_profile))
-                <img src="{{ asset('storage/'.$sidebarAccount->photo_profile) }}"
-                    alt="Foto Profil">
+                @if($sidebarPhoto)
+                <img src="{{ $sidebarPhoto }}" alt="Foto Profil">
                 @else
                 {{ strtoupper(substr($sidebarAccount->display_name ?? 'M', 0, 1)) }}
                 @endif
@@ -216,9 +231,11 @@ $isGeneralAccount = $sidebarAccount?->account_type === 'general';
         <div class="student-menu-section">Layanan Saya</div>
 
         <ul class="student-menu">
+
+
             <li>
-                <a href="#"
-                    class="{{ request()->routeIs('lms.mahasiswa.general.sertifikat.*') ? 'active' : '' }}">
+                <a href="{{ route('lms.mahasiswa.certificates.index') }}"
+                    class="{{ request()->routeIs('lms.mahasiswa.certificates.*') ? 'active' : '' }}">
                     <i class="fas fa-certificate"></i>
                     Sertifikat
                 </a>
@@ -296,9 +313,11 @@ $isGeneralAccount = $sidebarAccount?->account_type === 'general';
                 </a>
             </li>
 
+
+
             <li>
-                <a href="#"
-                    class="{{ request()->routeIs('lms.mahasiswa.sertifikat.*') ? 'active' : '' }}">
+                <a href="{{ route('lms.mahasiswa.certificates.index') }}"
+                    class="{{ request()->routeIs('lms.mahasiswa.certificates.*') ? 'active' : '' }}">
                     <i class="fas fa-certificate"></i>
                     Sertifikat
                 </a>
@@ -321,6 +340,30 @@ $isGeneralAccount = $sidebarAccount?->account_type === 'general';
 
 
         {{-- AKUN MAHASISWA --}}
+        <div class="student-menu-section">Akun Saya</div>
+
+        <ul class="student-menu">
+            <li>
+                <a href="{{ route('lms.mahasiswa.profile') }}"
+                    class="{{ request()->routeIs('lms.mahasiswa.profile', 'lms.mahasiswa.profile.*') ? 'active' : '' }}">
+                    <i class="fas fa-user"></i>
+                    Profil Saya
+                </a>
+            </li>
+
+            <li>
+                <a href="{{ route('lms.mahasiswa.password.edit') }}"
+                    class="{{ request()->routeIs('lms.mahasiswa.password.*') ? 'active' : '' }}">
+                    <i class="fas fa-key"></i>
+                    Ubah Password
+                </a>
+            </li>
+        </ul>
+
+        @endif
+
+        @if($isGeneralAccount)
+
         <div class="student-menu-section">Akun Saya</div>
 
         <ul class="student-menu">

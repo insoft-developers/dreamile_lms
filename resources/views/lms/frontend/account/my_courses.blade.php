@@ -200,6 +200,12 @@
             height: 175px;
         }
     }
+
+    @media (max-width: 767px) {
+    .mycourses-page > .row > .col-lg-9 {
+        padding-left: 25px !important;
+        padding-right: 25px !important;
+    }
 </style>
 
 <div class="container mycourses-page">

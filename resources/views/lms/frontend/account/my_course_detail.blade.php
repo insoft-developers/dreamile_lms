@@ -526,6 +526,16 @@
             flex-direction: column;
         }
     }
+
+    @media (max-width: 767px) {
+    .learning-page {
+        padding-left: 20px !important;
+        padding-right: 20px !important;
+    }
+}
+
+
+
 </style>
 
 <div class="container learning-page">
@@ -1042,6 +1052,89 @@
                 </div>
 
                 @endif
+
+                {{-- SERTIFIKAT KURSUS --}}
+                @php
+                $requiredCourseExams = $courseExams->where('is_required', true);
+
+                $allRequiredExamsPassed = $requiredCourseExams->isNotEmpty()
+                && $requiredCourseExams->every(function ($exam) {
+                $attempt = $exam->latest_attempt;
+
+                return $attempt
+                && $attempt->status === 'graded'
+                && $attempt->is_passed;
+                });
+
+                $allLessonsCompleted = $totalLessons > 0
+                && $completedCount >= $totalLessons;
+
+                $certificateEligible = $allLessonsCompleted
+                && $allRequiredExamsPassed;
+                @endphp
+
+                <div style="padding:18px;border-top:1px solid #edf0f5;">
+
+                    <h6 style="font-size:14px;font-weight:800;color:#263248;margin-bottom:8px;">
+                        <i class="fas fa-certificate mr-2" style="color:#4055b5;"></i>
+                        Sertifikat Kursus
+                    </h6>
+
+                    @if($certificateEligible)
+
+                    <p style="font-size:12px;color:#16834a;margin-bottom:13px;">
+                        <i class="fas fa-check-circle mr-1"></i>
+                        Selamat! Anda telah memenuhi persyaratan sertifikat kursus ini.
+                    </p>
+
+                    <form method="POST"
+                        action="{{ route('lms.mahasiswa.my-courses.certificates.issue', $course->slug) }}">
+
+                        @csrf
+
+                        <button type="submit"
+                            style="
+                    width:100%;
+                    border:0;
+                    background:#4055b5;
+                    color:#fff;
+                    padding:12px;
+                    border-radius:8px;
+                    font-size:12px;
+                    font-weight:700;
+                    cursor:pointer;
+                ">
+                            <i class="fas fa-award mr-2"></i>
+                            Terbitkan Sertifikat
+                        </button>
+
+                    </form>
+
+                    @else
+
+                    <p style="font-size:11px;color:#8490a3;margin-bottom:12px;">
+                        Selesaikan seluruh materi dan lulus ujian wajib untuk memperoleh sertifikat.
+                    </p>
+
+                    <div style="font-size:11px;line-height:2;color:#667085;">
+
+                        <div>
+                            <i class="fas {{ $allLessonsCompleted ? 'fa-check-circle text-success' : 'fa-circle text-muted' }} mr-1"></i>
+                            Materi: {{ $completedCount }}/{{ $totalLessons }} selesai
+                        </div>
+
+                        <div>
+                            <i class="fas {{ $allRequiredExamsPassed ? 'fa-check-circle text-success' : 'fa-circle text-muted' }} mr-1"></i>
+                            Ujian wajib: {{ $allRequiredExamsPassed ? 'Lulus' : 'Belum lulus seluruhnya' }}
+                        </div>
+
+                    </div>
+
+                    @endif
+
+                </div>
+
+
                 <div class="course-progress-info">
                     <i class="fas fa-check-circle mr-1"></i>
                     {{ $completedCount }} materi selesai dari {{ $totalLessons }} materi

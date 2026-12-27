@@ -19,9 +19,11 @@
                             Dengan dukungan teknologi digital, pengalaman belajar menjadi lebih fleksibel, interaktif, dan mudah diakses.
                             Kami membangun lingkungan pendidikan yang inspiratif, kolaboratif, dan berorientasi pada masa depan.
                             Dreamile International, membentuk generasi unggul yang siap bersaing dan berkontribusi di tingkat global.</p>
+                            @if(!Auth::guard('student')->check())
                         <div class="my-btn full-btn transition5 d-block">
                             <a href="#" class="btn theme-bg transition5">Daftar Sekarang</a>
                         </div><!-- /btn -->
+                        @endif
                     </div><!-- /about-content -->
                 </div><!-- /col -->
 

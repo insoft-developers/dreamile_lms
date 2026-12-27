@@ -82,114 +82,123 @@
     </div>
 
     @if(session('success'))
-        <div class="alert alert-success">
-            {{ session('success') }}
-        </div>
+    <div class="alert alert-success">
+        {{ session('success') }}
+    </div>
     @endif
 
     @if(session('error'))
-        <div class="alert alert-danger">
-            {{ session('error') }}
-        </div>
+    <div class="alert alert-danger">
+        {{ session('error') }}
+    </div>
     @endif
 
     @forelse($exams as $exam)
 
-        <div class="exam-card">
+    <div class="exam-card">
 
-            <div class="d-flex justify-content-between align-items-start flex-wrap gap-3">
+        <div class="d-flex justify-content-between align-items-start flex-wrap gap-3">
 
-                <div class="flex-grow-1">
+            <div class="flex-grow-1">
 
-                    <div class="exam-title mb-2">
-                        {{ $exam->title }}
-                    </div>
+                <div class="exam-title mb-2">
+                    {{ $exam->title }}
+                </div>
 
-                    <div class="exam-meta mb-3">
-                        {{ $exam->questions_count }} Soal
-                        · {{ $exam->duration_minutes }} Menit
-                        · Nilai lulus {{ number_format((float) $exam->passing_score, 0) }}
-                    </div>
+                <div class="exam-meta mb-3">
+                    {{ $exam->questions_count }} Soal
+                    · {{ $exam->duration_minutes }} Menit
+                    · Nilai lulus {{ number_format((float) $exam->passing_score, 0) }}
+                </div>
 
-                    <div class="d-flex flex-wrap gap-2">
+                <div class="d-flex flex-wrap gap-2">
 
-                        @if($exam->is_published)
-                            <span class="badge bg-success-subtle text-success">
-                                Published
-                            </span>
-                        @else
-                            <span class="badge bg-secondary-subtle text-secondary">
-                                Draft
-                            </span>
-                        @endif
+                    @if($exam->is_published)
+                    <span class="badge bg-success-subtle text-success">
+                        Published
+                    </span>
+                    @else
+                    <span class="badge bg-secondary-subtle text-secondary">
+                        Draft
+                    </span>
+                    @endif
 
-                        @if($exam->is_required)
-                            <span class="badge bg-primary-subtle text-primary">
-                                Wajib untuk Sertifikat
-                            </span>
-                        @else
-                            <span class="badge bg-light text-secondary">
-                                Tidak wajib
-                            </span>
-                        @endif
-
-                    </div>
+                    @if($exam->is_required)
+                    <span class="badge bg-primary-subtle text-primary">
+                        Wajib untuk Sertifikat
+                    </span>
+                    @else
+                    <span class="badge bg-light text-secondary">
+                        Tidak wajib
+                    </span>
+                    @endif
 
                 </div>
 
             </div>
 
-            @if($exam->description)
-                <p class="text-muted small mt-3 mb-0">
-                    {{ $exam->description }}
-                </p>
-            @endif
+        </div>
 
-            <div class="mt-3 pt-3 border-top d-flex flex-wrap gap-2">
+        @if($exam->description)
+        <p class="text-muted small mt-3 mb-0">
+            {{ $exam->description }}
+        </p>
+        @endif
 
-                <a href="{{ route('teacher.courses.exams.questions', [$course->id, $exam->id]) }}"
-                    class="btn btn-sm btn-outline-primary">
-                    <i class="ri-questionnaire-line me-1"></i>
-                    Kelola Soal
-                </a>
+        <div class="mt-3 pt-3 border-top d-flex flex-wrap gap-2">
 
-                <a href="{{ route('teacher.courses.exams.edit', [$course->id, $exam->id]) }}"
-                    class="btn btn-sm btn-outline-warning">
-                    <i class="ri-edit-line me-1"></i>
-                    Edit Ujian
-                </a>
+            <a href="{{ route('teacher.courses.exams.questions', [$course->id, $exam->id]) }}"
+                class="btn btn-sm btn-outline-primary">
+                <i class="ri-questionnaire-line me-1"></i>
+                Kelola Soal
+            </a>
 
-                <form action="{{ route('teacher.courses.exams.destroy', [$course->id, $exam->id]) }}"
-                    method="POST"
-                    onsubmit="return confirm('Apakah Anda yakin ingin menghapus ujian ini?')">
+            <a href="{{ route('teacher.courses.exams.edit', [$course->id, $exam->id]) }}"
+                class="btn btn-sm btn-outline-warning">
+                <i class="ri-edit-line me-1"></i>
+                Edit Ujian
+            </a>
 
-                    @csrf
-                    @method('DELETE')
+            <form action="{{ route('teacher.courses.exams.destroy', [$course->id, $exam->id]) }}"
+                method="POST"
+                onsubmit="return confirm('Apakah Anda yakin ingin menghapus ujian ini?')">
 
-                    <button type="submit" class="btn btn-sm btn-outline-danger">
-                        <i class="ri-delete-bin-line me-1"></i>
-                        Hapus
-                    </button>
+                @csrf
+                @method('DELETE')
 
-                </form>
+                <button type="submit" class="btn btn-sm btn-outline-danger">
+                    <i class="ri-delete-bin-line me-1"></i>
+                    Hapus
+                </button>
 
-            </div>
+            </form>
+
+            <a href="{{ route('teacher.courses.exams.results', [
+    'course' => $course->id,
+    'exam' => $exam->id,
+]) }}"
+                class="btn btn-outline-primary btn-sm">
+                <i class="ri-bar-chart-box-line"></i>
+                Hasil & Penilaian
+            </a>
 
         </div>
+
+    </div>
 
     @empty
 
-        <div class="empty-content">
+    <div class="empty-content">
 
-            <i class="ri-file-list-3-line fs-1"></i>
+        <i class="ri-file-list-3-line fs-1"></i>
 
-            <h5 class="fw-bold mt-3">Belum Ada Ujian</h5>
+        <h5 class="fw-bold mt-3">Belum Ada Ujian</h5>
 
-            <p class="mb-0">
-                Belum ada ujian yang dibuat untuk kursus ini.
-            </p>
+        <p class="mb-0">
+            Belum ada ujian yang dibuat untuk kursus ini.
+        </p>
 
-        </div>
+    </div>
 
     @endforelse
 
