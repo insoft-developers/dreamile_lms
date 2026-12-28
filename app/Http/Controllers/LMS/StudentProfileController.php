@@ -12,20 +12,29 @@ class StudentProfileController extends Controller
     {
         $student = auth('student')->user();
 
-        $student->load('customer');
+        abort_if(!$student, 401);
 
-        abort_if(!$student->customer, 404, 'Data mahasiswa tidak ditemukan.');
+        $isGeneralAccount = $student->account_type === 'general';
 
-        return view('lms.frontend.profile', compact('student'));
+        if (!$isGeneralAccount) {
+            $student->load('customer');
+
+            abort_if(!$student->customer, 404, 'Data mahasiswa tidak ditemukan.');
+        }
+
+        return view('lms.frontend.profile', compact(
+            'student',
+            'isGeneralAccount'
+        ));
     }
 
     public function update(Request $request)
     {
         $student = auth('student')->user();
 
-        $student->load('customer');
+        abort_if(!$student, 401);
 
-        abort_if(!$student->customer, 404, 'Data mahasiswa tidak ditemukan.');
+        $isGeneralAccount = $student->account_type === 'general';
 
         $validated = $request->validate([
             'phone_number' => ['nullable', 'string', 'max:30'],
@@ -37,33 +46,64 @@ class StudentProfileController extends Controller
             'photo.max' => 'Ukuran foto maksimal 2 MB.',
         ]);
 
-        $customer = $student->customer;
+        if ($isGeneralAccount) {
+            // Profil akun general disimpan di dc_student_accounts.
+            $oldPhoto = $student->photo_profile;
 
-        if ($request->hasFile('photo')) {
+            if ($request->hasFile('photo')) {
+                $validated['photo_profile'] = $request->file('photo')
+                    ->store('students/profiles', 'public');
+
+                if (
+                    $oldPhoto &&
+                    str_starts_with($oldPhoto, 'students/profiles/') &&
+                    Storage::disk('public')->exists($oldPhoto)
+                ) {
+                    Storage::disk('public')->delete($oldPhoto);
+                }
+            }
+
+            $student->update([
+                'phone_number' => $validated['phone_number'] ?? null,
+                'full_address' => $validated['full_address'] ?? null,
+                ...(
+                    isset($validated['photo_profile'])
+                        ? ['photo_profile' => $validated['photo_profile']]
+                        : []
+                ),
+            ]);
+        } else {
+            // Profil mahasiswa tetap disimpan di tabel customers.
+            $student->load('customer');
+
+            abort_if(!$student->customer, 404, 'Data mahasiswa tidak ditemukan.');
+
+            $customer = $student->customer;
             $oldPhoto = $customer->photo;
 
-            $validated['photo'] = $request->file('photo')
-                ->store('students/profiles', 'public');
+            if ($request->hasFile('photo')) {
+                $validated['photo'] = $request->file('photo')
+                    ->store('students/profiles', 'public');
 
-            // Hapus foto lama hanya jika berasal dari folder profil mahasiswa.
-            if (
-                $oldPhoto &&
-                str_starts_with($oldPhoto, 'students/profiles/') &&
-                Storage::disk('public')->exists($oldPhoto)
-            ) {
-                Storage::disk('public')->delete($oldPhoto);
+                if (
+                    $oldPhoto &&
+                    str_starts_with($oldPhoto, 'students/profiles/') &&
+                    Storage::disk('public')->exists($oldPhoto)
+                ) {
+                    Storage::disk('public')->delete($oldPhoto);
+                }
             }
-        }
 
-        $customer->update([
-            'phone_number' => $validated['phone_number'] ?? null,
-            'full_address' => $validated['full_address'] ?? null,
-            ...(
-                isset($validated['photo'])
-                    ? ['photo' => $validated['photo']]
-                    : []
-            ),
-        ]);
+            $customer->update([
+                'phone_number' => $validated['phone_number'] ?? null,
+                'full_address' => $validated['full_address'] ?? null,
+                ...(
+                    isset($validated['photo'])
+                        ? ['photo' => $validated['photo']]
+                        : []
+                ),
+            ]);
+        }
 
         return redirect()
             ->route('lms.mahasiswa.profile')

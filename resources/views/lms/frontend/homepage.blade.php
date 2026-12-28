@@ -90,7 +90,7 @@
 
     <!-- ====== course-category-area-start
             ==================================================== -->
-    <div class="home4-category-bg bg-no-repeat" data-background="{{ asset('/template/lms/main-files') }}/images/bg/home4-course-bg.png">
+    <div class="home4-category-bg bg-no-repeat d-none d-md-block" data-background="{{ asset('/template/lms/main-files') }}/images/bg/home4-course-bg.png">
         <div class="home4-course-category-area home4-course-category-padding over-hidden">
             <div class="course-category-wrapper position-relative">
                 <div class="container">

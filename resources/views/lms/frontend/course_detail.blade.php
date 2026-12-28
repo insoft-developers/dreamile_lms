@@ -3,6 +3,28 @@
 @section('mcontent')
 
 
+<style>
+@media (max-width: 767px) {
+    .course-details-info .my-btn {
+        display: block !important;
+        width: 100%;
+        margin-top: 12px;
+    }
+
+    .course-details-info .my-btn .btn {
+        display: block;
+        width: 100%;
+        text-align: center;
+    }
+
+    .course-details-info {
+        flex-wrap: wrap;
+    }
+}
+
+</style>
+
+
 <main>
 
 
@@ -75,7 +97,7 @@
                                             @endif
                                     </div>
 
-                                    <div class="my-btn d-none d-sm-block">
+                                    <div class="my-btn d-block">
                                         @auth('student')
                                         <a href="{{ route('lms.mahasiswa.checkout.show', $course->slug) }}"
                                             class="btn theme-bg">

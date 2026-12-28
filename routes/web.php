@@ -48,6 +48,7 @@ use App\Http\Controllers\LMS\StudentAuthController;
 use App\Http\Controllers\LMS\StudentDashboardController;
 use App\Http\Controllers\LMS\StudentExamController;
 use App\Http\Controllers\LMS\StudentGradeController;
+use App\Http\Controllers\LMS\StudentLandingPageController;
 use App\Http\Controllers\LMS\StudentMaterialController;
 use App\Http\Controllers\LMS\StudentOnlineMeetingController;
 use App\Http\Controllers\LMS\StudentPasswordController;
@@ -96,6 +97,11 @@ use Svg\Tag\Group;
 |
 */
 
+
+Route::get('/profil/{slug}', [
+    StudentLandingPageController::class,
+    'publicProfile'
+])->name('lms.public-profile');
 
 
 
@@ -778,6 +784,12 @@ Route::prefix('lms/mahasiswa')
         Route::get('/courses', [MainController::class, 'courses'])->name('courses');
         Route::get('/courses/{slug}', [MainController::class, 'courseDetail'])->name('courses.show');
 
+        Route::get('/demo-profil-profesional', function () {
+            return view('lms.frontend.mahasiswa.landing-page.public');
+        })->name('demo.profil-profesional');
+
+
+
         // Login mahasiswa
         Route::middleware('guest:student')->group(function () {
             Route::get('/login', [StudentAuthController::class, 'showLogin'])
@@ -857,9 +869,6 @@ Route::prefix('lms/mahasiswa')
                 ->name('ujian.result');
 
 
-
-
-
             // Jadwal Kuliah Mahasiswa
             Route::get('/jadwal', [StudentScheduleController::class, 'index'])
                 ->name('jadwal.index');
@@ -877,6 +886,43 @@ Route::prefix('lms/mahasiswa')
                 StudentOnlineMeetingController::class,
                 'index'
             ])->name('pertemuan-online.index');
+
+
+            Route::get(
+                '/landing-page',
+                [StudentLandingPageController::class, 'index']
+            )->name('landing-page.index');
+
+            Route::get(
+                '/landing-page/biodata',
+                [StudentLandingPageController::class, 'biodata']
+            )->name('landing-page.biodata');
+
+            Route::put(
+                '/landing-page/biodata',
+                [StudentLandingPageController::class, 'updateBiodata']
+            )->name('landing-page.biodata.update');
+
+            // Riwayat Pendidikan
+            Route::get(
+                '/landing-page/pendidikan',
+                [StudentLandingPageController::class, 'education']
+            )->name('landing-page.education');
+
+            Route::post(
+                '/landing-page/pendidikan',
+                [StudentLandingPageController::class, 'storeEducation']
+            )->name('landing-page.education.store');
+
+            Route::put(
+                '/landing-page/pendidikan/{id}',
+                [StudentLandingPageController::class, 'updateEducation']
+            )->name('landing-page.education.update');
+
+            Route::delete(
+                '/landing-page/pendidikan/{id}',
+                [StudentLandingPageController::class, 'deleteEducation']
+            )->name('landing-page.education.delete');
         });
 
 
@@ -1020,6 +1066,8 @@ Route::prefix('lms/mahasiswa')
             ->middleware('auth:student')
             ->name('logout');
     });
+
+
 
 
 

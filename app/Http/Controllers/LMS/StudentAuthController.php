@@ -55,9 +55,7 @@ class StudentAuthController extends Controller
         }
 
         // Mahasiswa diarahkan ke dashboard mahasiswa
-        return redirect()->intended(
-            route('lms.mahasiswa.dashboard')
-        );
+        return redirect()->route('lms.mahasiswa.dashboard');
     }
 
 
@@ -81,6 +79,7 @@ class StudentAuthController extends Controller
     {
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:150'],
+            'phone_number' => ['required', 'string', 'max:30'],
             'email' => ['required', 'email', 'max:150', 'unique:dc_student_accounts,email'],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
         ], [
@@ -88,18 +87,18 @@ class StudentAuthController extends Controller
             'email.required' => 'Email wajib diisi.',
             'email.email' => 'Format email tidak valid.',
             'email.unique' => 'Email sudah terdaftar.',
+            'phone_number.required' => 'Nomor WhatsApp wajib diisi.',
             'password.required' => 'Password wajib diisi.',
             'password.min' => 'Password minimal 8 karakter.',
             'password.confirmed' => 'Konfirmasi password tidak sesuai.',
         ]);
-
-
 
         $account = StudentAccount::create([
             'customer_id' => null,
             'name' => $validated['name'],
             'account_type' => 'general',
             'email' => $validated['email'],
+            'phone_number' => $validated['phone_number'],
             'password' => Hash::make($validated['password']),
             'is_active' => true,
         ]);

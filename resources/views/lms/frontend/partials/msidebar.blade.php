@@ -85,13 +85,14 @@
     .student-menu a {
         display: flex;
         align-items: center;
-        gap: 12px;
-        padding: 11px 13px;
+        gap: 13px;
+        padding: 13px 14px;
         color: #647084;
-        border-radius: 8px;
+        border-radius: 9px;
         text-decoration: none;
-        font-size: 13px;
-        margin-bottom: 4px;
+        font-size: 15px;
+        font-weight: 500;
+        margin-bottom: 5px;
         transition: .2s;
     }
 
@@ -143,10 +144,17 @@
 $sidebarAccount = auth('student')->user();
 $isGeneralAccount = $sidebarAccount?->account_type === 'general';
 
-$sidebarPhoto = !$isGeneralAccount && $sidebarAccount?->customer?->photo
+if ($isGeneralAccount) {
+$sidebarPhoto = $sidebarAccount->photo_profile
+? asset('storage/' . $sidebarAccount->photo_profile)
+: null;
+} else {
+$sidebarPhoto = $sidebarAccount?->customer?->photo
 ? asset('storage/' . $sidebarAccount->customer->photo)
 : null;
+}
 @endphp
+
 
 {{-- SIDEBAR --}}
 <div class="col-lg-3">
@@ -154,7 +162,7 @@ $sidebarPhoto = !$isGeneralAccount && $sidebarAccount?->customer?->photo
 
         {{-- PROFILE --}}
         <div class="student-profile">
-           <div class="student-avatar">
+            <div class="student-avatar">
                 @if($sidebarPhoto)
                 <img src="{{ $sidebarPhoto }}" alt="Foto Profil">
                 @else
@@ -327,6 +335,29 @@ $sidebarPhoto = !$isGeneralAccount && $sidebarAccount?->customer?->photo
 
 
         {{-- AKUN MAHASISWA --}}
+        <div class="student-menu-section">Akun Saya</div>
+
+        <ul class="student-menu">
+            <li>
+                <a href="{{ route('lms.mahasiswa.profile') }}"
+                    class="{{ request()->routeIs('lms.mahasiswa.profile', 'lms.mahasiswa.profile.*') ? 'active' : '' }}">
+                    <i class="fas fa-user"></i>
+                    Profil Saya
+                </a>
+            </li>
+
+            <li>
+                <a href="{{ route('lms.mahasiswa.password.edit') }}"
+                    class="{{ request()->routeIs('lms.mahasiswa.password.*') ? 'active' : '' }}">
+                    <i class="fas fa-key"></i>
+                    Ubah Password
+                </a>
+            </li>
+        </ul>
+
+        @endif
+
+        @if($isGeneralAccount)
         <div class="student-menu-section">Akun Saya</div>
 
         <ul class="student-menu">

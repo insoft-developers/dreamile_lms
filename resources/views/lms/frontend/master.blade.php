@@ -119,6 +119,24 @@
         .mobile-student-menu .student-menu-section {
             margin-top: 22px;
         }
+
+        /* Global placeholder mahasiswa */
+        .student-dashboard input::placeholder,
+        .student-dashboard textarea::placeholder {
+            font-size: 12px !important;
+            color: #a0a8b5;
+            opacity: 1;
+        }
+
+        .student-dashboard input::-webkit-input-placeholder,
+        .student-dashboard textarea::-webkit-input-placeholder {
+            font-size: 12px !important;
+        }
+
+        .student-dashboard input::-moz-placeholder,
+        .student-dashboard textarea::-moz-placeholder {
+            font-size: 12px !important;
+        }
     </style>
 </head>
 
@@ -261,7 +279,7 @@
 
     <!--  ====== header extra info start================================== -->
     <!-- side-mobile-menu start -->
-   
+
 
     <!-- side-mobile-menu start -->
 
@@ -312,7 +330,7 @@
     </div><!-- /side-mobile-menu -->
     <div class="body-overlay"></div>
 
-  
+
 
 
     <!-- header extra info end  -->

@@ -2,6 +2,30 @@
 
 @section('mcontent')
 
+@php
+    $customer = $isGeneralAccount ? null : $student->customer;
+
+    $profileName = $isGeneralAccount
+        ? ($student->name ?? 'Pengguna')
+        : ($customer->fullname ?? 'Mahasiswa');
+
+    $profilePhoto = $isGeneralAccount
+        ? $student->photo_profile
+        : $customer->photo;
+
+    $photo = $profilePhoto
+        ? asset('storage/' . $profilePhoto)
+        : null;
+
+    $phoneNumber = $isGeneralAccount
+        ? $student->phone_number
+        : $customer->phone_number;
+
+    $fullAddress = $isGeneralAccount
+        ? $student->full_address
+        : $customer->full_address;
+@endphp
+
 <style>
     .profile-page {
         padding: 165px 0 60px;
@@ -136,21 +160,12 @@
     }
 </style>
 
-@php
-$customer = $student->customer;
-$photo = $customer->photo
-? asset('storage/' . $customer->photo)
-: null;
-@endphp
-
 <div class="student-dashboard profile-page">
     <div class="container">
         <div class="row">
 
             {{-- SIDEBAR --}}
-
             @include('lms.frontend.partials.sidebar')
-
 
             {{-- CONTENT --}}
             <div class="col-lg-9">
@@ -163,20 +178,20 @@ $photo = $customer->photo
                     </div>
 
                     @if(session('success'))
-                    <div class="alert alert-success">
-                        {{ session('success') }}
-                    </div>
+                        <div class="alert alert-success">
+                            {{ session('success') }}
+                        </div>
                     @endif
 
                     @if($errors->any())
-                    <div class="alert alert-danger">
-                        <strong>Periksa kembali data Anda:</strong>
-                        <ul class="mb-0 mt-2">
-                            @foreach($errors->all() as $error)
-                            <li>{{ $error }}</li>
-                            @endforeach
-                        </ul>
-                    </div>
+                        <div class="alert alert-danger">
+                            <strong>Periksa kembali data Anda:</strong>
+                            <ul class="mb-0 mt-2">
+                                @foreach($errors->all() as $error)
+                                    <li>{{ $error }}</li>
+                                @endforeach
+                            </ul>
+                        </div>
                     @endif
 
                     <form
@@ -184,6 +199,7 @@ $photo = $customer->photo
                         method="POST"
                         enctype="multipart/form-data"
                         class="profile-form">
+
                         @csrf
                         @method('PUT')
 
@@ -192,24 +208,26 @@ $photo = $customer->photo
 
                             <div>
                                 <div class="profile-avatar">
-                                    @if($photo)
-                                    <img
-                                        src="{{ $photo }}"
-                                        alt="Foto Profil"
-                                        id="profilePreview">
-                                    @else
-                                    <div
-                                        class="profile-avatar-placeholder"
-                                        id="profileInitial">
-                                        {{ strtoupper(substr($customer->fullname ?? 'M', 0, 1)) }}
-                                    </div>
 
-                                    <img
-                                        src=""
-                                        id="profilePreview"
-                                        alt="Foto Profil"
-                                        style="display:none;">
+                                    @if($photo)
+                                        <img
+                                            src="{{ $photo }}"
+                                            alt="Foto Profil"
+                                            id="profilePreview">
+                                    @else
+                                        <div
+                                            class="profile-avatar-placeholder"
+                                            id="profileInitial">
+                                            {{ strtoupper(substr($profileName, 0, 1)) }}
+                                        </div>
+
+                                        <img
+                                            src=""
+                                            id="profilePreview"
+                                            alt="Foto Profil"
+                                            style="display:none;">
                                     @endif
+
                                 </div>
                             </div>
 
@@ -235,7 +253,7 @@ $photo = $customer->photo
 
                         {{-- IDENTITAS --}}
                         <h5 class="profile-section-title">
-                            Informasi Mahasiswa
+                            {{ $isGeneralAccount ? 'Informasi Pengguna' : 'Informasi Mahasiswa' }}
                         </h5>
 
                         <div class="row">
@@ -245,7 +263,7 @@ $photo = $customer->photo
                                 <input
                                     type="text"
                                     class="form-control"
-                                    value="{{ $customer->fullname }}"
+                                    value="{{ $profileName }}"
                                     disabled>
                             </div>
 
@@ -258,41 +276,45 @@ $photo = $customer->photo
                                     disabled>
                             </div>
 
-                            <div class="col-md-6 mb-3">
-                                <label>Program Studi</label>
-                                <input
-                                    type="text"
-                                    class="form-control"
-                                    value="{{ $customer->major ?? '-' }}"
-                                    disabled>
-                            </div>
+                            @if(!$isGeneralAccount)
 
-                            <div class="col-md-6 mb-3">
-                                <label>Kelas</label>
-                                <input
-                                    type="text"
-                                    class="form-control"
-                                    value="{{ $customer->class ?? '-' }}"
-                                    disabled>
-                            </div>
+                                <div class="col-md-6 mb-3">
+                                    <label>Program Studi</label>
+                                    <input
+                                        type="text"
+                                        class="form-control"
+                                        value="{{ $customer->major ?? '-' }}"
+                                        disabled>
+                                </div>
 
-                            <div class="col-md-6 mb-3">
-                                <label>Asal Sekolah</label>
-                                <input
-                                    type="text"
-                                    class="form-control"
-                                    value="{{ $customer->school_from ?? '-' }}"
-                                    disabled>
-                            </div>
+                                <div class="col-md-6 mb-3">
+                                    <label>Kelas</label>
+                                    <input
+                                        type="text"
+                                        class="form-control"
+                                        value="{{ $customer->class ?? '-' }}"
+                                        disabled>
+                                </div>
 
-                            <div class="col-md-6 mb-3">
-                                <label>Jenis Kelamin</label>
-                                <input
-                                    type="text"
-                                    class="form-control"
-                                    value="{{ $customer->gender ?? '-' }}"
-                                    disabled>
-                            </div>
+                                <div class="col-md-6 mb-3">
+                                    <label>Asal Sekolah</label>
+                                    <input
+                                        type="text"
+                                        class="form-control"
+                                        value="{{ $customer->school_from ?? '-' }}"
+                                        disabled>
+                                </div>
+
+                                <div class="col-md-6 mb-3">
+                                    <label>Jenis Kelamin</label>
+                                    <input
+                                        type="text"
+                                        class="form-control"
+                                        value="{{ $customer->gender ?? '-' }}"
+                                        disabled>
+                                </div>
+
+                            @endif
 
                         </div>
 
@@ -309,7 +331,7 @@ $photo = $customer->photo
                                     type="text"
                                     name="phone_number"
                                     class="form-control"
-                                    value="{{ old('phone_number', $customer->phone_number) }}"
+                                    value="{{ old('phone_number', $phoneNumber) }}"
                                     placeholder="Masukkan nomor telepon">
                             </div>
 
@@ -319,7 +341,7 @@ $photo = $customer->photo
                                     name="full_address"
                                     class="form-control"
                                     rows="4"
-                                    placeholder="Masukkan alamat lengkap">{{ old('full_address', $customer->full_address) }}</textarea>
+                                    placeholder="Masukkan alamat lengkap">{{ old('full_address', $fullAddress) }}</textarea>
                             </div>
 
                         </div>

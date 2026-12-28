@@ -82,16 +82,18 @@
         list-style: none;
     }
 
+
     .student-menu a {
         display: flex;
         align-items: center;
-        gap: 12px;
-        padding: 11px 13px;
+        gap: 13px;
+        padding: 13px 14px;
         color: #647084;
-        border-radius: 8px;
+        border-radius: 9px;
         text-decoration: none;
-        font-size: 13px;
-        margin-bottom: 4px;
+        font-size: 15px;
+        font-weight: 500;
+        margin-bottom: 5px;
         transition: .2s;
     }
 
@@ -152,14 +154,24 @@
 
 
 
+
+
 @php
 $sidebarAccount = auth('student')->user();
 $isGeneralAccount = $sidebarAccount?->account_type === 'general';
 
-$sidebarPhoto = !$isGeneralAccount && $sidebarAccount?->customer?->photo
+if ($isGeneralAccount) {
+$sidebarPhoto = $sidebarAccount->photo_profile
+? asset('storage/' . $sidebarAccount->photo_profile)
+: null;
+} else {
+$sidebarPhoto = $sidebarAccount?->customer?->photo
 ? asset('storage/' . $sidebarAccount->customer->photo)
 : null;
+}
 @endphp
+
+
 
 {{-- SIDEBAR --}}
 <div class="col-lg-3">
@@ -385,6 +397,23 @@ $sidebarPhoto = !$isGeneralAccount && $sidebarAccount?->customer?->photo
         </ul>
 
         @endif
+
+        @if(!$isGeneralAccount)
+        {{-- LANDING PAGE MAHASISWA --}}
+        <div class="student-menu-section">Profil Profesional</div>
+
+        <ul class="student-menu">
+            <li>
+                <a href="{{ route('lms.mahasiswa.landing-page.index') }}"
+                    class="{{ request()->routeIs('lms.mahasiswa.landing-page.*') ? 'active' : '' }}">
+                    <i class="fas fa-globe"></i>
+                    Landing Page
+                </a>
+            </li>
+        </ul>
+        @endif
+
+
 
         {{-- LOGOUT --}}
         <div class="student-sidebar-footer">

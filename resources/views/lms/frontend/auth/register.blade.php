@@ -1,4 +1,3 @@
-
 @extends('lms.frontend.master')
 
 @section('mcontent')
@@ -106,7 +105,7 @@
     .dc-input-wrap input:focus {
         border-color: #4055b5;
         background: #fff;
-        box-shadow: 0 0 0 3px rgba(64,85,181,.09);
+        box-shadow: 0 0 0 3px rgba(64, 85, 181, .09);
     }
 
     .dc-input-wrap input::placeholder {
@@ -124,14 +123,14 @@
         font-weight: 700;
         letter-spacing: .3px;
         background: linear-gradient(100deg, #4055b5, #536bd0);
-        box-shadow: 0 8px 18px rgba(64,85,181,.20);
+        box-shadow: 0 8px 18px rgba(64, 85, 181, .20);
         transition: .2s;
         cursor: pointer;
     }
 
     .dc-register-submit:hover {
         transform: translateY(-2px);
-        box-shadow: 0 12px 22px rgba(64,85,181,.25);
+        box-shadow: 0 12px 22px rgba(64, 85, 181, .25);
         color: #fff;
     }
 
@@ -186,23 +185,23 @@
         </div>
 
         @if(session('success'))
-            <div class="alert alert-success dc-register-alert">
-                {{ session('success') }}
-            </div>
+        <div class="alert alert-success dc-register-alert">
+            {{ session('success') }}
+        </div>
         @endif
 
         @if($errors->any())
-            <div class="alert alert-danger dc-register-alert">
-                <ul class="mb-0 pl-3">
-                    @foreach($errors->all() as $error)
-                        <li>{{ $error }}</li>
-                    @endforeach
-                </ul>
-            </div>
+        <div class="alert alert-danger dc-register-alert">
+            <ul class="mb-0 pl-3">
+                @foreach($errors->all() as $error)
+                <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </div>
         @endif
 
         <form action="{{ route('lms.mahasiswa.register.process') }}"
-              method="POST">
+            method="POST">
             @csrf
 
             <div class="dc-field">
@@ -210,11 +209,24 @@
                 <div class="dc-input-wrap">
                     <i class="far fa-user"></i>
                     <input type="text"
-                           name="name"
-                           value="{{ old('name') }}"
-                           placeholder="Masukkan nama lengkap"
-                           autocomplete="name"
-                           required>
+                        name="name"
+                        value="{{ old('name') }}"
+                        placeholder="Masukkan nama lengkap"
+                        autocomplete="name"
+                        required>
+                </div>
+            </div>
+
+            <div class="dc-field">
+                <label>Nomor WhatsApp</label>
+                <div class="dc-input-wrap">
+                    <i class="fab fa-whatsapp"></i>
+                    <input type="tel"
+                        name="phone_number"
+                        value="{{ old('phone_number') }}"
+                        placeholder="Contoh: 081234567890"
+                        autocomplete="tel"
+                        required>
                 </div>
             </div>
 
@@ -223,11 +235,11 @@
                 <div class="dc-input-wrap">
                     <i class="far fa-envelope"></i>
                     <input type="email"
-                           name="email"
-                           value="{{ old('email') }}"
-                           placeholder="nama@email.com"
-                           autocomplete="email"
-                           required>
+                        name="email"
+                        value="{{ old('email') }}"
+                        placeholder="nama@email.com"
+                        autocomplete="email"
+                        required>
                 </div>
             </div>
 
@@ -236,10 +248,10 @@
                 <div class="dc-input-wrap">
                     <i class="fas fa-lock"></i>
                     <input type="password"
-                           name="password"
-                           placeholder="Minimal 8 karakter"
-                           autocomplete="new-password"
-                           required>
+                        name="password"
+                        placeholder="Minimal 8 karakter"
+                        autocomplete="new-password"
+                        required>
                 </div>
             </div>
 
@@ -248,10 +260,10 @@
                 <div class="dc-input-wrap">
                     <i class="fas fa-shield-alt"></i>
                     <input type="password"
-                           name="password_confirmation"
-                           placeholder="Ulangi password Anda"
-                           autocomplete="new-password"
-                           required>
+                        name="password_confirmation"
+                        placeholder="Ulangi password Anda"
+                        autocomplete="new-password"
+                        required>
                 </div>
             </div>
 
