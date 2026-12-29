@@ -923,6 +923,113 @@ Route::prefix('lms/mahasiswa')
                 '/landing-page/pendidikan/{id}',
                 [StudentLandingPageController::class, 'deleteEducation']
             )->name('landing-page.education.delete');
+
+            // Pengalaman Kerja
+            Route::get(
+                '/landing-page/pengalaman-kerja',
+                [StudentLandingPageController::class, 'experience']
+            )->name('landing-page.experience');
+
+            Route::post(
+                '/landing-page/pengalaman-kerja',
+                [StudentLandingPageController::class, 'storeExperience']
+            )->name('landing-page.experience.store');
+
+            Route::put(
+                '/landing-page/pengalaman-kerja/{id}',
+                [StudentLandingPageController::class, 'updateExperience']
+            )->name('landing-page.experience.update');
+
+            Route::delete(
+                '/landing-page/pengalaman-kerja/{id}',
+                [StudentLandingPageController::class, 'deleteExperience']
+            )->name('landing-page.experience.delete');
+
+            // Keahlian
+            Route::get(
+                '/landing-page/keahlian',
+                [StudentLandingPageController::class, 'skill']
+            )->name('landing-page.skill');
+
+            Route::post(
+                '/landing-page/keahlian',
+                [StudentLandingPageController::class, 'storeSkill']
+            )->name('landing-page.skill.store');
+
+            Route::put(
+                '/landing-page/keahlian/{id}',
+                [StudentLandingPageController::class, 'updateSkill']
+            )->name('landing-page.skill.update');
+
+            Route::delete(
+                '/landing-page/keahlian/{id}',
+                [StudentLandingPageController::class, 'deleteSkill']
+            )->name('landing-page.skill.delete');
+
+            // Sertifikasi
+            Route::get(
+                '/landing-page/sertifikasi',
+                [StudentLandingPageController::class, 'certificate']
+            )->name('landing-page.certificate');
+
+            Route::post(
+                '/landing-page/sertifikasi',
+                [StudentLandingPageController::class, 'storeCertificate']
+            )->name('landing-page.certificate.store');
+
+            Route::put(
+                '/landing-page/sertifikasi/{id}',
+                [StudentLandingPageController::class, 'updateCertificate']
+            )->name('landing-page.certificate.update');
+
+            Route::delete(
+                '/landing-page/sertifikasi/{id}',
+                [StudentLandingPageController::class, 'deleteCertificate']
+            )->name('landing-page.certificate.delete');
+
+
+            // Prestasi
+            Route::get(
+                '/landing-page/prestasi',
+                [StudentLandingPageController::class, 'achievement']
+            )->name('landing-page.achievement');
+
+            Route::post(
+                '/landing-page/prestasi',
+                [StudentLandingPageController::class, 'storeAchievement']
+            )->name('landing-page.achievement.store');
+
+            Route::put(
+                '/landing-page/prestasi/{id}',
+                [StudentLandingPageController::class, 'updateAchievement']
+            )->name('landing-page.achievement.update');
+
+            Route::delete(
+                '/landing-page/prestasi/{id}',
+                [StudentLandingPageController::class, 'deleteAchievement']
+            )->name('landing-page.achievement.delete');
+
+
+            // Banner Profil
+            Route::get(
+                '/landing-page/banner',
+                [StudentLandingPageController::class, 'banner']
+            )->name('landing-page.banner');
+
+            Route::put(
+                '/landing-page/banner',
+                [StudentLandingPageController::class, 'updateBanner']
+            )->name('landing-page.banner.update');
+
+            Route::delete(
+                '/landing-page/banner',
+                [StudentLandingPageController::class, 'deleteBanner']
+            )->name('landing-page.banner.delete');
+
+            Route::post(
+                '/landing-page/publish',
+                [StudentLandingPageController::class, 'publishProfile']
+            )->name('landing-page.publish');
         });
 
 

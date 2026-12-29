@@ -49,6 +49,62 @@
         background: #fff;
     }
 
+    .landing-status-link {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 15px;
+        width: 100%;
+        color: inherit;
+        text-decoration: none !important;
+    }
+
+    .landing-status-link:hover {
+        color: inherit;
+    }
+
+    .landing-status-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
+    .landing-status-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        border: 0;
+        border-radius: 7px;
+        padding: 9px 13px;
+        background: var(--dc-primary);
+        color: #fff;
+        font-size: 11px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .landing-status-button:hover {
+        background: #33479f;
+        color: #fff;
+    }
+
+    .landing-status-button.unpublish {
+        background: #fff0f0;
+        color: #c03945;
+    }
+
+    .landing-status-button.unpublish:hover {
+        background: #ffe2e2;
+        color: #a92e39;
+    }
+
+    .landing-status-badge.published {
+        background: #e8f7ee;
+        color: #21834b;
+    }
+
     .landing-status h5 {
         font-size: 15px;
         font-weight: 700;
@@ -182,6 +238,11 @@
             align-items: flex-start;
             flex-direction: column;
         }
+
+        .landing-status-link {
+            align-items: flex-start;
+            flex-direction: column;
+        }
     }
 </style>
 
@@ -203,22 +264,57 @@
                     pengalaman, serta pencapaian dalam satu halaman.
                 </p>
 
-                {{-- STATUS LANDING PAGE --}}
+                {{-- STATUS DAN PUBLIKASI PROFIL --}}
                 <div class="landing-status">
+                    @if($profile && $profile->is_published)
+                        <a href="{{ route('lms.public-profile', $profile->slug) }}"
+                           target="_blank"
+                           rel="noopener noreferrer"
+                           class="landing-status-link"
+                           title="Buka profil publik di tab baru">
+                            <div>
+                                <h5>Profil Profesional Saya</h5>
+                                <p>Profil Anda sudah dapat dilihat oleh publik. Klik untuk membuka halaman profil.</p>
+                            </div>
 
-                    <div>
-                        <h5>Profil Profesional Saya</h5>
-                        <p>
-                            Lengkapi informasi profil Anda agar dapat ditampilkan
-                            kepada publik.
-                        </p>
-                    </div>
+                            <span class="landing-status-badge published">
+                                <i class="fas fa-check-circle mr-1"></i>
+                                Sudah Dipublikasikan
+                            </span>
+                        </a>
+                    @else
+                        <div style="width:100%;">
+                            <div class="landing-status-link">
+                                <div>
+                                    <h5>Profil Profesional Saya</h5>
+                                    <p>Lengkapi informasi profil Anda, lalu publikasikan agar dapat dilihat oleh publik.</p>
+                                </div>
 
-                    <span class="landing-status-badge">
-                        <i class="fas fa-eye-slash mr-1"></i>
-                        Belum Dipublikasikan
-                    </span>
+                                <span class="landing-status-badge">
+                                    <i class="fas fa-eye-slash mr-1"></i>
+                                    Belum Dipublikasikan
+                                </span>
+                            </div>
 
+                            @if($profile)
+                                <div class="landing-status-actions mt-3">
+                                    <form action="{{ route('lms.mahasiswa.landing-page.publish') }}"
+                                          method="POST"
+                                          onsubmit="return confirm('Publikasikan profil Anda sekarang? Profil akan dapat diakses oleh siapa saja yang memiliki tautannya.')">
+                                        @csrf
+                                        <button type="submit" class="landing-status-button">
+                                            <i class="fas fa-globe"></i>
+                                            Publikasikan Profil
+                                        </button>
+                                    </form>
+                                </div>
+                            @else
+                                <p class="mt-3 mb-0" style="font-size:11px;color:#c17b16;">
+                                    Silakan lengkapi biodata terlebih dahulu agar profil dapat dibuat dan dipublikasikan.
+                                </p>
+                            @endif
+                        </div>
+                    @endif
                 </div>
 
                 {{-- DAFTAR MODUL --}}
@@ -248,7 +344,7 @@
                     </a>
 
                     {{-- BANNER PROFIL --}}
-                    <a href="#" class="landing-module-card">
+                    <a href="{{ route('lms.mahasiswa.landing-page.banner') }}" class="landing-module-card">
                         <div class="landing-module-icon">
                             <i class="fas fa-image"></i>
                         </div>
@@ -278,7 +374,7 @@
                     </a>
 
                     {{-- PENGALAMAN KERJA --}}
-                    <a href="#" class="landing-module-card">
+                    <a href="{{ route('lms.mahasiswa.landing-page.experience') }}" class="landing-module-card">
                         <div class="landing-module-icon">
                             <i class="fas fa-briefcase"></i>
                         </div>
@@ -293,7 +389,7 @@
                     </a>
 
                     {{-- KEAHLIAN --}}
-                    <a href="#" class="landing-module-card">
+                    <a href="{{ route('lms.mahasiswa.landing-page.skill') }}" class="landing-module-card">
                         <div class="landing-module-icon">
                             <i class="fas fa-lightbulb"></i>
                         </div>
@@ -308,7 +404,7 @@
                     </a>
 
                     {{-- SERTIFIKASI --}}
-                    <a href="#" class="landing-module-card">
+                    <a href="{{ route('lms.mahasiswa.landing-page.certificate') }}" class="landing-module-card">
                         <div class="landing-module-icon">
                             <i class="fas fa-certificate"></i>
                         </div>
@@ -323,7 +419,7 @@
                     </a>
 
                     {{-- PRESTASI --}}
-                    <a href="#" class="landing-module-card">
+                    <a href="{{ route('lms.mahasiswa.landing-page.achievement') }}" class="landing-module-card">
                         <div class="landing-module-icon">
                             <i class="fas fa-trophy"></i>
                         </div>
