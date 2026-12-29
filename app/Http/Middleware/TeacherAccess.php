@@ -12,9 +12,13 @@ class TeacherAccess
 {
     public function handle(Request $request, Closure $next): Response
     {
-        Log::info('Teacher Access Check', [
+
+
+        Log::info('TEACHER ACCESS REQUEST', [
+            'method' => $request->method(),
+            'path' => $request->path(),
             'teacher_check' => Auth::guard('teacher')->check(),
-            'web_check' => Auth::guard('web')->check(),
+            'teacher_id' => Auth::guard('teacher')->id(),
             'session_id' => $request->session()->getId(),
         ]);
 

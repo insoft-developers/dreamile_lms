@@ -64,14 +64,16 @@ use App\Http\Controllers\LMS\TeacherController;
 use App\Http\Controllers\LMS\TeacherCourseController;
 use App\Http\Controllers\LMS\TeacherCourseSectionController;
 use App\Http\Controllers\LMS\TeacherCourseLessonController;
-
-
+use App\Http\Controllers\LMS\TeacherDashboardController;
 use App\Http\Controllers\LMS\TeacherExamController;
 use App\Http\Controllers\LMS\TeacherExamQuestionController;
 use App\Http\Controllers\LMS\TeacherGradeController;
 use App\Http\Controllers\LMS\TeacherMaterialController;
 use App\Http\Controllers\LMS\TeacherOnlineMeetingController;
+use App\Http\Controllers\LMS\TeacherPasswordController;
+use App\Http\Controllers\LMS\TeacherProfileController;
 use App\Http\Controllers\LMS\TeacherScheduleController;
+use App\Http\Controllers\LMS\TeacherStudentController;
 use App\Http\Controllers\MHS\CourseCertificateController;
 use App\Http\Controllers\MHS\CourseCheckoutController;
 use App\Http\Controllers\MHS\CourseStudentExamController;
@@ -337,10 +339,10 @@ Route::middleware(['teacher.access'])
     ->prefix('teacher')
     ->group(function () {
 
-        Route::get('/dashboard', function () {
-            $view = 'dosen.dashboard';
-            return view('lms.dosen.dashboard', compact('view'));
-        })->name('teacher.dashboard');
+        Route::get('/dashboard', [
+            TeacherDashboardController::class,
+            'index'
+        ])->name('teacher.dashboard');
 
         Route::get('/materi', [TeacherMaterialController::class, 'classes'])
             ->name('materi.classes');
@@ -767,9 +769,48 @@ Route::middleware(['teacher.access'])
         )->name('teacher.courses.exams.results.grade');
 
 
+        Route::get('/profil-saya', [
+            TeacherProfileController::class,
+            'index'
+        ])->name('teacher.profile');
+
+        Route::post('/profil-saya', [
+            TeacherProfileController::class,
+            'update'
+        ])->name('teacher.profile.update');
+
+
+        Route::get('/ubah-password', [
+            TeacherPasswordController::class,
+            'index'
+        ])->name('teacher.password');
+
+        Route::post('/ubah-password', [
+            TeacherPasswordController::class,
+            'update'
+        ])->name('teacher.password.update');
+
+
+        Route::get('/mahasiswa', [
+            TeacherStudentController::class,
+            'index'
+        ])->name('teacher.mahasiswa');
+
+        Route::get('/mahasiswa/{customer}/detail', [
+            TeacherStudentController::class,
+            'show'
+        ])->name('teacher.mahasiswa.show');
+
+        Route::get('/mahasiswa/ujian/{attemptId}', [
+            TeacherStudentController::class,
+            'detailUjian'
+        ])->name('teacher.mahasiswa.ujian');
+
+
 
         // Menu dan fitur dosen berikutnya
     });
+
 
 Route::prefix('lms/mahasiswa')
     ->name('lms.mahasiswa.')

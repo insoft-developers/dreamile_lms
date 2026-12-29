@@ -37,7 +37,7 @@
     @include('crm.css')
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
-   
+
 
 </head>
 
@@ -45,7 +45,7 @@
 
     <!-- Begin page -->
     <div id="layout-wrapper">
-       
+
         <!-- Begin Header -->
         @if ($view == 'inbox')
         <button type="button" style="display: none;" class="vertical-toggle btn header-btn" id="toggleSidebar"
@@ -304,8 +304,19 @@
                                     </div>
                                 </div>
                                 <ul class="list-unstyled mb-1 border-bottom pb-1">
-                                    <li><a class="dropdown-item" href="{{ url('view_profile') }}"><i
-                                                class="bi bi-person me-2"></i> View Profile</a></li>
+                                    @if(Auth::guard('teacher')->check())
+                                    <li>
+                                        <a class="dropdown-item" href="{{ route('teacher.profile') }}">
+                                            <i class="bi bi-person me-2"></i> View Profile
+                                        </a>
+                                    </li>
+                                    @elseif(Auth::guard('web')->check())
+                                    <li>
+                                        <a class="dropdown-item" href="{{ url('view_profile') }}">
+                                            <i class="bi bi-person me-2"></i> View Profile
+                                        </a>
+                                    </li>
+                                    @endif
 
 
                                 </ul>
@@ -933,17 +944,7 @@
     <script src="{{ asset('template/crm') }}/assets/libs/apexcharts/apexcharts.min.js"></script>
     @endif
     <script type="module" src="{{ asset('template/crm') }}/assets/js/app.js"></script>
-    <script>
-        setInterval(() => {
-            fetch("{{ url('heartbeat') }}", {
-                method: 'POST',
-                headers: {
-                    'X-CSRF-TOKEN': '{{ csrf_token() }}',
-                    'Content-Type': 'application/json'
-                }
-            });
-        }, 30000); // 30 detik
-    </script>
+
 
 
     <script>

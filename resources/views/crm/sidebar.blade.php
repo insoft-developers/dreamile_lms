@@ -178,12 +178,18 @@ request()->is('lms/admin/pembayaran/*');
 
 
                 <li class="pe-menu-title">Account</li>
-
                 <li class="pe-slide">
-                    <a href="#"
-                        class="pe-nav-link">
-                        <i class="ri-user-line pe-nav-icon"></i>
+                    <a href="{{ route('teacher.profile') }}"
+                        class="pe-nav-link {{ request()->routeIs('teacher.profile*') ? 'active' : '' }}">
+                        <i class="ri-user-settings-line pe-nav-icon"></i>
                         <span class="pe-nav-content">Profil Saya</span>
+                    </a>
+                </li>
+                <li class="pe-slide">
+                    <a href="{{ route('teacher.password') }}"
+                        class="pe-nav-link {{ request()->routeIs('teacher.password*') ? 'active' : '' }}">
+                        <i class="ri-lock-password-line pe-nav-icon"></i>
+                        <span class="pe-nav-content">Ubah Password</span>
                     </a>
                 </li>
 
