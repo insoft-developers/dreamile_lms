@@ -43,6 +43,7 @@ use App\Http\Controllers\LMS\CourseOrderController;
 use App\Http\Controllers\LMS\GeneralAccountController;
 use App\Http\Controllers\LMS\NewsController;
 use App\Http\Controllers\LMS\StudentAccountController;
+use App\Http\Controllers\LMS\StudentAnnouncementController;
 use App\Http\Controllers\LMS\StudentAssignmentController;
 use App\Http\Controllers\LMS\StudentAuthController;
 use App\Http\Controllers\LMS\StudentDashboardController;
@@ -54,6 +55,7 @@ use App\Http\Controllers\LMS\StudentOnlineMeetingController;
 use App\Http\Controllers\LMS\StudentPasswordController;
 use App\Http\Controllers\LMS\StudentProfileController;
 use App\Http\Controllers\LMS\StudentScheduleController;
+use App\Http\Controllers\LMS\TeacherAnnouncementController;
 use App\Http\Controllers\LMS\TeacherAssignmentController;
 use App\Http\Controllers\LMS\TeacherAssignmentQuestionController;
 use App\Http\Controllers\LMS\TeacherAssignmentSubmissionController;
@@ -806,6 +808,48 @@ Route::middleware(['teacher.access'])
             'detailUjian'
         ])->name('teacher.mahasiswa.ujian');
 
+        Route::get('/mahasiswa/tugas/{attemptId}', [
+            TeacherStudentController::class,
+            'detailTugas'
+        ])->name('teacher.mahasiswa.tugas');
+
+        Route::get('/mahasiswa/{customer}/raport', [
+            TeacherStudentController::class,
+            'raport'
+        ])->name('teacher.mahasiswa.raport');
+
+
+        // Pengumuman Dosen
+        Route::get('/pengumuman', [
+            TeacherAnnouncementController::class,
+            'index'
+        ])->name('teacher.pengumuman');
+
+        Route::get('/pengumuman/create', [
+            TeacherAnnouncementController::class,
+            'create'
+        ])->name('teacher.pengumuman.create');
+
+        Route::post('/pengumuman', [
+            TeacherAnnouncementController::class,
+            'store'
+        ])->name('teacher.pengumuman.store');
+
+        Route::get('/pengumuman/{id}/edit', [
+            TeacherAnnouncementController::class,
+            'edit'
+        ])->name('teacher.pengumuman.edit');
+
+        Route::put('/pengumuman/{id}', [
+            TeacherAnnouncementController::class,
+            'update'
+        ])->name('teacher.pengumuman.update');
+
+        Route::delete('/pengumuman/{id}', [
+            TeacherAnnouncementController::class,
+            'destroy'
+        ])->name('teacher.pengumuman.destroy');
+
 
 
         // Menu dan fitur dosen berikutnya
@@ -1071,6 +1115,12 @@ Route::prefix('lms/mahasiswa')
                 '/landing-page/publish',
                 [StudentLandingPageController::class, 'publishProfile']
             )->name('landing-page.publish');
+
+            Route::get('/pengumuman', [StudentAnnouncementController::class, 'index'])
+                ->name('pengumuman.index');
+
+            Route::get('/pengumuman/{id}', [StudentAnnouncementController::class, 'show'])
+                ->name('pengumuman.show');
         });
 
 

@@ -1,0 +1,220 @@
+[90m= [39m[34;4mIlluminate\Support\Collection[39;24m {#8557
+    [34mall[39m: [
+      {#8555
+        +"[1mTables_in_dreamile_crm_db[22m": [32m"[39m[32mbranches[39m[32m"[39m,
+      },
+      {#8554
+        +"[1mTables_in_dreamile_crm_db[22m": [32m"[39m[32mbroadcast_items[39m[32m"[39m,
+      },
+      {#8553
+        +"[1mTables_in_dreamile_crm_db[22m": [32m"[39m[32mbroadcasts[39m[32m"[39m,
+      },
+      {#8552
+        +"[1mTables_in_dreamile_crm_db[22m": [32m"[39m[32mchat_access_tokens[39m[32m"[39m,
+      },
+      {#8551
+        +"[1mTables_in_dreamile_crm_db[22m": [32m"[39m[32mchats[39m[32m"[39m,
+      },
+      {#8550
+        +"[1mTables_in_dreamile_crm_db[22m": [32m"[39m[32mcompanies[39m[32m"[39m,
+      },
+      {#8704
+        +"[1mTables_in_dreamile_crm_db[22m": [32m"[39m[32mcontact_group_items[39m[32m"[39m,
+      },
+      {#8524
+        +"[1mTables_in_dreamile_crm_db[22m": [32m"[39m[32mcontact_groups[39m[32m"[39m,
+      },
+      {#8528
+        +"[1mTables_in_dreamile_crm_db[22m": [32m"[39m[32mcourse_categories[39m[32m"[39m,
+      },
+      {#8703
+        +"[1mTables_in_dreamile_crm_db[22m": [32m"[39m[32mcourse_enrollments[39m[32m"[39m,
+      },
+      {#8702
+        +"[1mTables_in_dreamile_crm_db[22m": [32m"[39m[32mcourse_lessons[39m[32m"[39m,
+      },
+      {#8532
+        +"[1mTables_in_dreamile_crm_db[22m": [32m"[39m[32mcourse_order_payments[39m[32m"[39m,
+      },
+      {#8533
+        +"[1mTables_in_dreamile_crm_db[22m": [32m"[39m[32mcourse_orders[39m[32m"[39m,
+      },
+      {#8534
+        +"[1mTables_in_dreamile_crm_db[22m": [32m"[39m[32mcourse_reviews[39m[32m"[39m,
+      },
+      {#8535
+        +"[1mTables_in_dreamile_crm_db[22m": [32m"[39m[32mcourse_sections[39m[32m"[39m,
+      },
+      {#8536
+        +"[1mTables_in_dreamile_crm_db[22m": [32m"[39m[32mcourses[39m[32m"[39m,
+      },
+      {#8537
+        +"[1mTables_in_dreamile_crm_db[22m": [32m"[39m[32mcustomers[39m[32m"[39m,
+      },
+      {#8538
+        +"[1mTables_in_dreamile_crm_db[22m": [32m"[39m[32mdc_assignment_answer_files[39m[32m"[39m,
+      },
+      {#8539
+        +"[1mTables_in_dreamile_crm_db[22m": [32m"[39m[32mdc_assignment_answers[39m[32m"[39m,
+      },
+      {#8701
+        +"[1mTables_in_dreamile_crm_db[22m": [32m"[39m[32mdc_assignment_attempts[39m[32m"[39m,
+      },
+      {#8683
+        +"[1mTables_in_dreamile_crm_db[22m": [32m"[39m[32mdc_assignment_questions[39m[32m"[39m,
+      },
+      {#8682
+        +"[1mTables_in_dreamile_crm_db[22m": [32m"[39m[32mdc_assignments[39m[32m"[39m,
+      },
+      {#8681
+        +"[1mTables_in_dreamile_crm_db[22m": [32m"[39m[32mdc_class_schedules[39m[32m"[39m,
+      },
+      {#8680
+        +"[1mTables_in_dreamile_crm_db[22m": [32m"[39m[32mdc_class_students[39m[32m"[39m,
+      },
+      {#8679
+        +"[1mTables_in_dreamile_crm_db[22m": [32m"[39m[32mdc_classes[39m[32m"[39m,
+      },
+      {#8678
+        +"[1mTables_in_dreamile_crm_db[22m": [32m"[39m[32mdc_course_certificates[39m[32m"[39m,
+      },
+      {#8677
+        +"[1mTables_in_dreamile_crm_db[22m": [32m"[39m[32mdc_course_exam_answers[39m[32m"[39m,
+      },
+      {#8676
+        +"[1mTables_in_dreamile_crm_db[22m": [32m"[39m[32mdc_course_exam_attempts[39m[32m"[39m,
+      },
+      {#8675
+        +"[1mTables_in_dreamile_crm_db[22m": [32m"[39m[32mdc_course_exam_options[39m[32m"[39m,
+      },
+      {#8674
+        +"[1mTables_in_dreamile_crm_db[22m": [32m"[39m[32mdc_course_exam_questions[39m[32m"[39m,
+      },
+      {#8673
+        +"[1mTables_in_dreamile_crm_db[22m": [32m"[39m[32mdc_course_exams[39m[32m"[39m,
+      },
+      {#8672
+        +"[1mTables_in_dreamile_crm_db[22m": [32m"[39m[32mdc_exam_answers[39m[32m"[39m,
+      },
+      {#8671
+        +"[1mTables_in_dreamile_crm_db[22m": [32m"[39m[32mdc_exam_attempts[39m[32m"[39m,
+      },
+      {#8670
+        +"[1mTables_in_dreamile_crm_db[22m": [32m"[39m[32mdc_exam_questions[39m[32m"[39m,
+      },
+      {#8669
+        +"[1mTables_in_dreamile_crm_db[22m": [32m"[39m[32mdc_exam_violations[39m[32m"[39m,
+      },
+      {#8668
+        +"[1mTables_in_dreamile_crm_db[22m": [32m"[39m[32mdc_exams[39m[32m"[39m,
+      },
+      {#8667
+        +"[1mTables_in_dreamile_crm_db[22m": [32m"[39m[32mdc_learning_material_file_views[39m[32m"[39m,
+      },
+      {#8666
+        +"[1mTables_in_dreamile_crm_db[22m": [32m"[39m[32mdc_learning_material_files[39m[32m"[39m,
+      },
+      {#8665
+        +"[1mTables_in_dreamile_crm_db[22m": [32m"[39m[32mdc_learning_material_views[39m[32m"[39m,
+      },
+      {#8664
+        +"[1mTables_in_dreamile_crm_db[22m": [32m"[39m[32mdc_learning_materials[39m[32m"[39m,
+      },
+      {#8663
+        +"[1mTables_in_dreamile_crm_db[22m": [32m"[39m[32mdc_lesson_progress[39m[32m"[39m,
+      },
+      {#8662
+        +"[1mTables_in_dreamile_crm_db[22m": [32m"[39m[32mdc_online_meetings[39m[32m"[39m,
+      },
+      {#8661
+        +"[1mTables_in_dreamile_crm_db[22m": [32m"[39m[32mdc_student_accounts[39m[32m"[39m,
+      },
+      {#8660
+        +"[1mTables_in_dreamile_crm_db[22m": [32m"[39m[32mdc_student_profile_achievements[39m[32m"[39m,
+      },
+      {#8659
+        +"[1mTables_in_dreamile_crm_db[22m": [32m"[39m[32mdc_student_profile_certificates[39m[32m"[39m,
+      },
+      {#8658
+        +"[1mTables_in_dreamile_crm_db[22m": [32m"[39m[32mdc_student_profile_educations[39m[32m"[39m,
+      },
+      {#8657
+        +"[1mTables_in_dreamile_crm_db[22m": [32m"[39m[32mdc_student_profile_experiences[39m[32m"[39m,
+      },
+      {#8656
+        +"[1mTables_in_dreamile_crm_db[22m": [32m"[39m[32mdc_student_profile_skills[39m[32m"[39m,
+      },
+      {#8655
+        +"[1mTables_in_dreamile_crm_db[22m": [32m"[39m[32mdc_student_public_profiles[39m[32m"[39m,
+      },
+      {#8654
+        +"[1mTables_in_dreamile_crm_db[22m": [32m"[39m[32mevents[39m[32m"[39m,
+      },
+      {#8653
+        +"[1mTables_in_dreamile_crm_db[22m": [32m"[39m[32mfailed_jobs[39m[32m"[39m,
+      },
+      {#8652
+        +"[1mTables_in_dreamile_crm_db[22m": [32m"[39m[32mfollowups[39m[32m"[39m,
+      },
+      {#8651
+        +"[1mTables_in_dreamile_crm_db[22m": [32m"[39m[32mjobs[39m[32m"[39m,
+      },
+      {#8650
+        +"[1mTables_in_dreamile_crm_db[22m": [32m"[39m[32mlead_sources[39m[32m"[39m,
+      },
+      {#8649
+        +"[1mTables_in_dreamile_crm_db[22m": [32m"[39m[32mlevels[39m[32m"[39m,
+      },
+      {#8648
+        +"[1mTables_in_dreamile_crm_db[22m": [32m"[39m[32mmessage_reactions[39m[32m"[39m,
+      },
+      {#8647
+        +"[1mTables_in_dreamile_crm_db[22m": [32m"[39m[32mmigrations[39m[32m"[39m,
+      },
+      {#8646
+        +"[1mTables_in_dreamile_crm_db[22m": [32m"[39m[32mnews[39m[32m"[39m,
+      },
+      {#8645
+        +"[1mTables_in_dreamile_crm_db[22m": [32m"[39m[32mpartnership_types[39m[32m"[39m,
+      },
+      {#8644
+        +"[1mTables_in_dreamile_crm_db[22m": [32m"[39m[32mpartnerships[39m[32m"[39m,
+      },
+      {#8643
+        +"[1mTables_in_dreamile_crm_db[22m": [32m"[39m[32mpassword_reset_tokens[39m[32m"[39m,
+      },
+      {#8642
+        +"[1mTables_in_dreamile_crm_db[22m": [32m"[39m[32mpayments[39m[32m"[39m,
+      },
+      {#8641
+        +"[1mTables_in_dreamile_crm_db[22m": [32m"[39m[32mpersonal_access_tokens[39m[32m"[39m,
+      },
+      {#8564
+        +"[1mTables_in_dreamile_crm_db[22m": [32m"[39m[32mpositions[39m[32m"[39m,
+      },
+      {#8638
+        +"[1mTables_in_dreamile_crm_db[22m": [32m"[39m[32mpresentations[39m[32m"[39m,
+      },
+      {#8640
+        +"[1mTables_in_dreamile_crm_db[22m": [32m"[39m[32mteachers[39m[32m"[39m,
+      },
+      {#8713
+        +"[1mTables_in_dreamile_crm_db[22m": [32m"[39m[32mtemplate_details[39m[32m"[39m,
+      },
+      {#8714
+        +"[1mTables_in_dreamile_crm_db[22m": [32m"[39m[32mtemplates[39m[32m"[39m,
+      },
+      {#8715
+        +"[1mTables_in_dreamile_crm_db[22m": [32m"[39m[32musers[39m[32m"[39m,
+      },
+      {#8716
+        +"[1mTables_in_dreamile_crm_db[22m": [32m"[39m[32mvisit_images[39m[32m"[39m,
+      },
+      {#8717
+        +"[1mTables_in_dreamile_crm_db[22m": [32m"[39m[32mwhatsapp_conversations[39m[32m"[39m,
+      },
+      {#8718
+        +"[1mTables_in_dreamile_crm_db[22m": [32m"[39m[32mwhatsapp_messages[39m[32m"[39m,
+      },
+    ],
+  }

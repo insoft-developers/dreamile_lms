@@ -220,6 +220,69 @@
         background: #30449e;
     }
 
+
+    /* PENGUMUMAN DASHBOARD */
+    .dashboard-announcement {
+        display: flex;
+        gap: 14px;
+        padding: 15px 0;
+        border-bottom: 1px solid var(--dc-border);
+    }
+
+    .dashboard-announcement:last-child {
+        border-bottom: none;
+        padding-bottom: 0;
+    }
+
+    .dashboard-announcement-icon {
+        width: 42px;
+        height: 42px;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 10px;
+        background: var(--dc-primary-light);
+        color: var(--dc-primary);
+        font-size: 17px;
+    }
+
+    .dashboard-announcement-title {
+        color: var(--dc-text);
+        font-size: 13px;
+        font-weight: 700;
+        text-decoration: none !important;
+    }
+
+    .dashboard-announcement-title:hover {
+        color: var(--dc-primary);
+    }
+
+    .dashboard-announcement-info {
+        color: var(--dc-muted);
+        font-size: 11px;
+        margin-top: 5px;
+    }
+
+    .dashboard-announcement-content {
+        color: #647084;
+        font-size: 12px;
+        margin-top: 6px;
+        line-height: 1.6;
+    }
+
+    .announcement-new-badge {
+        display: inline-block;
+        background: #fff1e8;
+        color: #e47b35;
+        font-size: 9px;
+        font-weight: 700;
+        padding: 3px 7px;
+        border-radius: 4px;
+        margin-left: 6px;
+    }
+
+
     @media(max-width: 767px) {
         .student-dashboard {
             padding: 110px 0 35px;
@@ -249,11 +312,11 @@
     }
 
     @media (max-width: 767px) {
-    .student-dashboard > .row > .col-lg-9 {
-        padding-left: 25px !important;
-        padding-right: 25px !important;
+        .student-dashboard>.row>.col-lg-9 {
+            padding-left: 25px !important;
+            padding-right: 25px !important;
+        }
     }
-}
 </style>
 
 
@@ -289,6 +352,83 @@
                 </div>
 
             </div>
+
+
+            {{-- PENGUMUMAN TERBARU --}}
+            <div class="student-content-card">
+
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <h5 class="student-section-title mb-0">
+                        <i class="fas fa-bullhorn mr-2"
+                            style="color:var(--dc-primary)"></i>
+                        Pengumuman Terbaru
+                    </h5>
+
+                    <a href="{{ route('lms.mahasiswa.pengumuman.index') }}"
+                        style="font-size:11px;color:var(--dc-primary);font-weight:600;">
+                        Lihat Semua <i class="fas fa-arrow-right ml-1"></i>
+                    </a>
+                </div>
+
+                <p class="student-section-description">
+                    Informasi terbaru dari dosen Anda.
+                </p>
+
+                @forelse($announcements as $announcement)
+
+                <div class="dashboard-announcement">
+
+                    <div class="dashboard-announcement-icon">
+                        <i class="fas fa-bullhorn"></i>
+                    </div>
+
+                    <div class="flex-grow-1">
+
+                        <a href="{{ route('lms.mahasiswa.pengumuman.show', $announcement->id) }}"
+                            class="dashboard-announcement-title">
+
+                            {{ $announcement->title }}
+
+                        </a>
+
+                        @if(!$announcement->is_read)
+                        <span class="announcement-new-badge">BARU</span>
+                        @endif
+
+                        <div class="dashboard-announcement-info">
+                            <i class="fas fa-user mr-1"></i>
+                            {{ $announcement->teacher->name ?? 'Dosen' }}
+
+                            <span class="mx-2">•</span>
+
+                            <i class="far fa-calendar-alt mr-1"></i>
+                            {{ $announcement->published_at
+                        ? \Carbon\Carbon::parse($announcement->published_at)->translatedFormat('d F Y')
+                        : '-' }}
+                        </div>
+
+                        <div class="dashboard-announcement-content">
+                            {{ \Illuminate\Support\Str::limit(strip_tags($announcement->content), 120) }}
+                        </div>
+
+                    </div>
+
+                </div>
+
+                @empty
+
+                <div class="student-empty py-3">
+                    <div class="student-empty-icon">
+                        <i class="fas fa-bell-slash"></i>
+                    </div>
+                    <h6>Belum Ada Pengumuman</h6>
+                    <p>Pengumuman dari dosen akan muncul di sini.</p>
+                </div>
+
+                @endforelse
+
+            </div>
+
 
 
             {{-- STATISTIK --}}

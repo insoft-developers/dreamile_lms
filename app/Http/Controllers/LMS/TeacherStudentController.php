@@ -360,4 +360,189 @@ class TeacherStudentController extends Controller
             'soal'
         ));
     }
+
+    public function detailTugas($attemptId)
+    {
+        $teacherId = Auth::guard('teacher')->id();
+
+        $attempt = DB::table('dc_assignment_attempts')
+            ->join('dc_assignments', 'dc_assignments.id', '=', 'dc_assignment_attempts.assignment_id')
+            ->join('dc_classes', 'dc_classes.id', '=', 'dc_assignments.class_id')
+            ->join('customers', 'customers.id', '=', 'dc_assignment_attempts.customer_id')
+            ->where('dc_assignment_attempts.id', $attemptId)
+            ->where('dc_assignments.teacher_id', $teacherId)
+            ->where('dc_classes.teacher_id', $teacherId)
+            ->select(
+                'dc_assignment_attempts.*',
+                'dc_assignments.title as assignment_title',
+                'dc_assignments.max_score',
+                'dc_assignments.deadline_at',
+                'dc_classes.name as class_name',
+                'customers.id as customer_id',
+                'customers.fullname'
+            )
+            ->first();
+
+        abort_if(!$attempt, 404);
+
+        $soal = DB::table('dc_assignment_questions')
+            ->leftJoin('dc_assignment_answers', function ($join) use ($attempt) {
+                $join->on(
+                    'dc_assignment_answers.question_id',
+                    '=',
+                    'dc_assignment_questions.id'
+                )->where(
+                    'dc_assignment_answers.attempt_id',
+                    '=',
+                    $attempt->id
+                );
+            })
+            ->where('dc_assignment_questions.assignment_id', $attempt->assignment_id)
+            ->select(
+                'dc_assignment_questions.*',
+                'dc_assignment_answers.answer_text',
+                'dc_assignment_answers.answer_image',
+                'dc_assignment_answers.score',
+                'dc_assignment_answers.teacher_feedback',
+                'dc_assignment_answers.submitted_at as answer_submitted_at'
+            )
+            ->orderBy('dc_assignment_questions.sort_order')
+            ->get();
+
+        foreach ($soal as $item) {
+            $item->options = $item->options
+                ? json_decode($item->options, true)
+                : [];
+
+            $item->option_images = $item->option_images
+                ? json_decode($item->option_images, true)
+                : [];
+        }
+
+        $view = 'dosen.mahasiswa';
+
+        return view('lms.dosen.mahasiswa.detail-tugas', compact(
+            'view',
+            'attempt',
+            'soal'
+        ));
+    }
+
+
+    public function raport($customerId)
+    {
+        $teacherId = Auth::guard('teacher')->id();
+
+        // Ambil kelas yang diajar dosen
+        $classIds = DB::table('dc_classes')
+            ->where('teacher_id', $teacherId)
+            ->pluck('id');
+
+        // Pastikan mahasiswa terdaftar aktif di salah satu kelas dosen
+        $mahasiswa = Customer::whereHas('lmsClasses', function ($query) use ($classIds) {
+            $query->whereIn('class_id', $classIds)
+                ->where('status', 'active');
+        })->findOrFail($customerId);
+
+        // Daftar kelas mahasiswa pada dosen ini
+        $kelasMahasiswa = DB::table('dc_class_students')
+            ->join('dc_classes', 'dc_classes.id', '=', 'dc_class_students.class_id')
+            ->where('dc_classes.teacher_id', $teacherId)
+            ->where('dc_class_students.customer_id', $customerId)
+            ->where('dc_class_students.status', 'active')
+            ->select(
+                'dc_classes.code',
+                'dc_classes.name',
+                'dc_classes.semester',
+                'dc_classes.academic_year',
+                'dc_class_students.enrolled_at'
+            )
+            ->orderBy('dc_classes.name')
+            ->get();
+
+        // Riwayat tugas
+        $riwayatTugas = DB::table('dc_assignment_attempts')
+            ->join('dc_assignments', 'dc_assignments.id', '=', 'dc_assignment_attempts.assignment_id')
+            ->join('dc_classes', 'dc_classes.id', '=', 'dc_assignments.class_id')
+            ->where('dc_assignment_attempts.customer_id', $customerId)
+            ->where('dc_assignments.teacher_id', $teacherId)
+            ->whereIn('dc_assignments.class_id', $classIds)
+            ->select(
+                'dc_assignment_attempts.id',
+                'dc_assignment_attempts.attempt_number',
+                'dc_assignment_attempts.status',
+                'dc_assignment_attempts.submitted_at',
+                'dc_assignment_attempts.total_score',
+                'dc_assignment_attempts.graded_at',
+                'dc_assignments.title',
+                'dc_assignments.max_score',
+                'dc_classes.name as class_name'
+            )
+            ->orderBy('dc_classes.name')
+            ->orderBy('dc_assignments.title')
+            ->get();
+
+        // Riwayat ujian
+        $riwayatUjian = DB::table('dc_exam_attempts')
+            ->join('dc_exams', 'dc_exams.id', '=', 'dc_exam_attempts.exam_id')
+            ->join('dc_classes', 'dc_classes.id', '=', 'dc_exams.class_id')
+            ->where('dc_exam_attempts.customer_id', $customerId)
+            ->where('dc_exams.teacher_id', $teacherId)
+            ->whereIn('dc_exams.class_id', $classIds)
+            ->select(
+                'dc_exam_attempts.id',
+                'dc_exam_attempts.attempt_number',
+                'dc_exam_attempts.status',
+                'dc_exam_attempts.finished_at',
+                'dc_exam_attempts.total_score',
+                'dc_exams.title',
+                'dc_exams.max_score',
+                'dc_exams.passing_score',
+                'dc_classes.name as class_name'
+            )
+            ->orderBy('dc_classes.name')
+            ->orderBy('dc_exams.title')
+            ->get();
+
+        // Akun LMS mahasiswa
+        $studentAccountIds = DB::table('dc_student_accounts')
+            ->where('customer_id', $customerId)
+            ->pluck('id');
+
+        // Riwayat kursus dan sertifikat
+        $riwayatKursus = DB::table('course_enrollments')
+            ->leftJoin('courses', 'courses.id', '=', 'course_enrollments.course_id')
+            ->leftJoin(
+                'dc_course_certificates',
+                'dc_course_certificates.enrollment_id',
+                '=',
+                'course_enrollments.id'
+            )
+            ->whereIn(
+                'course_enrollments.student_account_id',
+                $studentAccountIds
+            )
+            ->select(
+                'course_enrollments.id',
+                'course_enrollments.status',
+                'course_enrollments.paid_at',
+                'course_enrollments.expires_at',
+                'courses.title as course_title',
+                'dc_course_certificates.certificate_number',
+                'dc_course_certificates.issued_at'
+            )
+            ->orderByDesc('course_enrollments.created_at')
+            ->get();
+
+        $view = 'dosen.mahasiswa';
+
+        return view('lms.dosen.mahasiswa.raport', compact(
+            'view',
+            'mahasiswa',
+            'kelasMahasiswa',
+            'riwayatTugas',
+            'riwayatUjian',
+            'riwayatKursus'
+        ));
+    }
 }

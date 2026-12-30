@@ -1,18 +1,17 @@
-
 @extends('crm.master')
 
 @section('content')
 
 @php
-    $teacher = Auth::guard('teacher')->user();
+$teacher = Auth::guard('teacher')->user();
 
-    $totalKelas = $totalKelas ?? 0;
-    $totalMahasiswa = $totalMahasiswa ?? 0;
-    $totalTugas = $totalTugas ?? 0;
-    $totalUjian = $totalUjian ?? 0;
+$totalKelas = $totalKelas ?? 0;
+$totalMahasiswa = $totalMahasiswa ?? 0;
+$totalTugas = $totalTugas ?? 0;
+$totalUjian = $totalUjian ?? 0;
 
-    $jadwalMengajar = $jadwalMengajar ?? collect();
-    $aktivitasTerbaru = $aktivitasTerbaru ?? collect();
+$jadwalMengajar = $jadwalMengajar ?? collect();
+$aktivitasTerbaru = $aktivitasTerbaru ?? collect();
 @endphp
 
 <style>
@@ -41,7 +40,7 @@
 
     .dashboard-welcome p {
         margin-bottom: 0;
-        color: rgba(255,255,255,.85);
+        color: rgba(255, 255, 255, .85);
     }
 
     .welcome-icon {
@@ -390,28 +389,55 @@
                     Jadwal Mengajar
                 </h6>
 
-                @forelse($jadwalMengajar as $jadwal)
-                    <div class="schedule-item">
-                        <div class="schedule-date">
-                            {{ $jadwal->tanggal ?? '-' }}
-                            <small>{{ $jadwal->bulan ?? '' }}</small>
-                        </div>
+                @php
+                $namaHari = [
+                1 => 'Senin',
+                2 => 'Selasa',
+                3 => 'Rabu',
+                4 => 'Kamis',
+                5 => 'Jumat',
+                6 => 'Sabtu',
+                7 => 'Minggu',
+                ];
+                @endphp
 
-                        <div class="schedule-detail">
-                            <strong>{{ $jadwal->nama_kelas ?? 'Kelas' }}</strong>
-                            <small>
-                                {{ $jadwal->mata_kuliah ?? '-' }}
-                                @if(!empty($jadwal->jam))
-                                    &bull; {{ $jadwal->jam }}
-                                @endif
-                            </small>
-                        </div>
-                    </div>
-                @empty
-                    <div class="empty-state">
+                @forelse($jadwalMengajar as $jadwal)
+                <div class="schedule-item">
+
+                    <div class="schedule-date">
                         <i class="ri-calendar-line"></i>
-                        <p class="mb-0">Belum ada jadwal yang ditampilkan.</p>
+                        <small>
+                            {{ $namaHari[$jadwal->day_of_week] ?? '-' }}
+                        </small>
                     </div>
+
+                    <div class="schedule-detail">
+                        <strong>
+                            {{ $jadwal->kelas->name ?? 'Kelas' }}
+                        </strong>
+
+                        <small>
+                            {{ $jadwal->subject ?? '-' }}
+                            &bull;
+                            {{ \Carbon\Carbon::parse($jadwal->start_time)->format('H:i') }}
+                            -
+                            {{ \Carbon\Carbon::parse($jadwal->end_time)->format('H:i') }}
+                        </small>
+
+                        @if($jadwal->room)
+                        <small class="d-block mt-1">
+                            <i class="ri-map-pin-line"></i>
+                            {{ $jadwal->room }}
+                        </small>
+                        @endif
+                    </div>
+
+                </div>
+                @empty
+                <div class="empty-state">
+                    <i class="ri-calendar-line"></i>
+                    <p class="mb-0">Belum ada jadwal mengajar aktif.</p>
+                </div>
                 @endforelse
 
             </div>
@@ -426,23 +452,30 @@
                 </h6>
 
                 @forelse($aktivitasTerbaru as $aktivitas)
-                    <div class="schedule-item">
-                        <div class="schedule-date">
-                            <i class="ri-notification-3-line"></i>
-                        </div>
+                <div class="schedule-item">
+                    <div class="schedule-date">
+                        <i class="ri-notification-3-line"></i>
+                    </div>
 
-                        <div class="schedule-detail">
-                            <strong>{{ $aktivitas->judul ?? 'Aktivitas Pembelajaran' }}</strong>
-                            <small>
-                                {{ $aktivitas->deskripsi ?? '' }}
-                            </small>
-                        </div>
+                    <div class="schedule-detail">
+                        <strong>{{ $aktivitas->judul ?? 'Aktivitas Pembelajaran' }}</strong>
+                        <small>
+                            {{ $aktivitas->deskripsi ?? '' }}
+
+                            @if(isset($aktivitas->waktu))
+                            <span class="d-block mt-1 text-muted">
+                                <i class="ri-time-line"></i>
+                                {{ $aktivitas->waktu->format('d/m/Y H:i') }}
+                            </span>
+                            @endif
+                        </small>
                     </div>
+                </div>
                 @empty
-                    <div class="empty-state">
-                        <i class="ri-time-line"></i>
-                        <p class="mb-0">Belum ada aktivitas terbaru.</p>
-                    </div>
+                <div class="empty-state">
+                    <i class="ri-time-line"></i>
+                    <p class="mb-0">Belum ada aktivitas terbaru.</p>
+                </div>
                 @endforelse
 
             </div>

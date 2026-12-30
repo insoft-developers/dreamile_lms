@@ -109,6 +109,16 @@ request()->is('lms/admin/pembayaran/*');
                 </li>
 
 
+                <li class="pe-slide">
+                    <a href="{{ route('teacher.mahasiswa') }}"
+                        class="pe-nav-link {{ request()->routeIs('teacher.mahasiswa*') ? 'active' : '' }}">
+                        <i class="ri-graduation-cap-line pe-nav-icon"></i>
+                        <span class="pe-nav-content">Mahasiswa Saya</span>
+                    </a>
+                </li>
+
+
+
 
 
                 <li class="pe-slide">

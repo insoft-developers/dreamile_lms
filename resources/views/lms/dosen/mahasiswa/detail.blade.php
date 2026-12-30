@@ -492,7 +492,10 @@
                     <tr>
                         <td>
                             <div class="academic-title">
-                                {{ $tugas->title }}
+                                <a href="{{ route('teacher.mahasiswa.tugas', $tugas->id) }}"
+                                    style="color:#4055b5; text-decoration:none;">
+                                    {{ $tugas->title }}
+                                </a>
                             </div>
 
                             <div class="academic-subtitle">
@@ -716,7 +719,7 @@
 
 
     {{-- RIWAYAT KURSUS --}}
-    <div class="profile-card" style="margin-top:20px;">
+    <div class="academic-history" style="margin-top:20px;">
 
         <div class="profile-header">
             <h3>Riwayat Kursus</h3>

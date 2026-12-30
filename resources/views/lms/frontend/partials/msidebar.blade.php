@@ -278,6 +278,13 @@ $sidebarPhoto = $sidebarAccount?->customer?->photo
                     Pertemuan Online
                 </a>
             </li>
+             <li>
+                <a href="{{ route('lms.mahasiswa.pengumuman.index') }}"
+                    class="{{ request()->routeIs('lms.mahasiswa.pengumuman.*') ? 'active' : '' }}">
+                    <i class="fas fa-bullhorn"></i>
+                    <span>Pengumuman</span>
+                </a>
+            </li>
         </ul>
 
         {{-- EVALUASI --}}

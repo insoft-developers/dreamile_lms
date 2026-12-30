@@ -259,6 +259,26 @@
             width: 100%;
         }
     }
+
+
+    .btn-student-report {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 7px 12px;
+        border-radius: 7px;
+        background: #e8f7ef;
+        color: #16834a;
+        text-decoration: none;
+        font-size: 12px;
+        font-weight: 600;
+        transition: .2s;
+    }
+
+    .btn-student-report:hover {
+        background: #d1f0df;
+        color: #116b3d;
+    }
 </style>
 
 <main class="lms-content">
@@ -321,32 +341,32 @@
             </div>
 
             <form action="{{ route('teacher.mahasiswa') }}"
-                  method="GET"
-                  class="student-filter">
+                method="GET"
+                class="student-filter">
 
                 <input type="text"
-                       name="search"
-                       class="form-control"
-                       placeholder="Cari mahasiswa..."
-                       value="{{ request('search') }}">
+                    name="search"
+                    class="form-control"
+                    placeholder="Cari mahasiswa..."
+                    value="{{ request('search') }}">
 
                 <select name="class_id"
-                        class="form-select">
+                    class="form-select">
 
                     <option value="">Semua Kelas</option>
 
                     @foreach($kelas as $item)
-                        <option value="{{ $item->id }}"
-                            {{ request('class_id') == $item->id ? 'selected' : '' }}>
-                            {{ $item->name }}
-                        </option>
+                    <option value="{{ $item->id }}"
+                        {{ request('class_id') == $item->id ? 'selected' : '' }}>
+                        {{ $item->name }}
+                    </option>
                     @endforeach
 
                 </select>
 
                 <button type="submit"
-                        class="btn btn-primary"
-                        style="border-radius:8px;font-size:13px;">
+                    class="btn btn-primary"
+                    style="border-radius:8px;font-size:13px;">
                     <i class="ri-search-line"></i>
                     Cari
                 </button>
@@ -373,74 +393,85 @@
 
                     @forelse($mahasiswa as $index => $student)
 
-                        <tr>
-                            <td>
-                                {{ $mahasiswa->firstItem() + $index }}
-                            </td>
+                    <tr>
+                        <td>
+                            {{ $mahasiswa->firstItem() + $index }}
+                        </td>
 
-                            <td>
-                                <div class="student-profile">
+                        <td>
+                            <div class="student-profile">
 
-                                    @if($student->photo)
-                                        <img
-                                            src="{{ asset('storage/' . $student->photo) }}"
-                                            class="student-avatar"
-                                            alt="{{ $student->fullname }}">
-                                    @else
-                                        <div class="student-avatar student-avatar-placeholder">
-                                            {{ strtoupper(substr($student->fullname, 0, 1)) }}
-                                        </div>
-                                    @endif
+                                @if($student->photo)
+                                <img
+                                    src="{{ asset('storage/' . $student->photo) }}"
+                                    class="student-avatar"
+                                    alt="{{ $student->fullname }}">
+                                @else
+                                <div class="student-avatar student-avatar-placeholder">
+                                    {{ strtoupper(substr($student->fullname, 0, 1)) }}
+                                </div>
+                                @endif
 
-                                    <div>
-                                        <div class="student-name">
-                                            {{ $student->fullname }}
-                                        </div>
-
-                                        <div class="student-contact">
-                                            {{ $student->email ?? '-' }}
-                                        </div>
+                                <div>
+                                    <div class="student-name">
+                                        {{ $student->fullname }}
                                     </div>
 
+                                    <div class="student-contact">
+                                        {{ $student->email ?? '-' }}
+                                    </div>
                                 </div>
-                            </td>
 
-                            <td>{{ $student->phone_number }}</td>
+                            </div>
+                        </td>
 
-                            <td>{{ $student->school_from }}</td>
+                        <td>{{ $student->phone_number }}</td>
 
-                            <td>
-                                <span class="student-class-count">
-                                    {{ $student->total_kelas }} Kelas
-                                </span>
-                            </td>
+                        <td>{{ $student->school_from }}</td>
 
-                            <td class="text-end">
+                        <td>
+                            <span class="student-class-count">
+                                {{ $student->total_kelas }} Kelas
+                            </span>
+                        </td>
+
+
+
+
+                        <td class="text-end">
+                            <div style="display:flex;justify-content:flex-end;gap:7px;flex-wrap:wrap;">
+
                                 <a href="{{ route('teacher.mahasiswa.show', $student->id) }}"
-   class="btn-student-detail"
-                                   class="btn-student-detail">
+                                    class="btn-student-detail">
                                     <i class="ri-eye-line"></i>
                                     Detail
                                 </a>
 
+                                <a href="{{ route('teacher.mahasiswa.raport', $student->id) }}"
+                                    class="btn-student-report">
+                                    <i class="ri-file-pdf-line"></i>
+                                    Raport PDF
+                                </a>
 
-                            </td>
-                        </tr>
+                            </div>
+                        </td>
+
+                    </tr>
 
                     @empty
 
-                        <tr>
-                            <td colspan="6">
-                                <div class="student-empty">
-                                    <i class="ri-user-search-line"></i>
-                                    <h6>Mahasiswa tidak ditemukan</h6>
-                                    <p>
-                                        Belum ada mahasiswa yang terdaftar
-                                        pada kelas yang Anda ampu.
-                                    </p>
-                                </div>
-                            </td>
-                        </tr>
+                    <tr>
+                        <td colspan="6">
+                            <div class="student-empty">
+                                <i class="ri-user-search-line"></i>
+                                <h6>Mahasiswa tidak ditemukan</h6>
+                                <p>
+                                    Belum ada mahasiswa yang terdaftar
+                                    pada kelas yang Anda ampu.
+                                </p>
+                            </div>
+                        </td>
+                    </tr>
 
                     @endforelse
 
@@ -452,9 +483,9 @@
 
         {{-- Pagination --}}
         @if($mahasiswa->hasPages())
-            <div class="student-pagination">
-                {{ $mahasiswa->links() }}
-            </div>
+        <div class="student-pagination">
+            {{ $mahasiswa->links() }}
+        </div>
         @endif
 
     </div>
