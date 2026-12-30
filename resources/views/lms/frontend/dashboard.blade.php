@@ -577,6 +577,7 @@
             </div>
 
 
+
             {{-- AKTIVITAS BELAJAR --}}
             <div class="student-content-card">
 
@@ -590,6 +591,56 @@
                     Riwayat aktivitas pembelajaran Anda.
                 </p>
 
+                @forelse($activities as $activity)
+
+                <div class="dashboard-announcement">
+
+                    <div class="dashboard-announcement-icon">
+                        @if($activity['type'] === 'assignment')
+                        <i class="fas fa-tasks"></i>
+                        @else
+                        <i class="fas fa-pencil-alt"></i>
+                        @endif
+                    </div>
+
+                    <div class="flex-grow-1">
+
+                        <strong class="dashboard-announcement-title">
+                            {{ $activity['title'] }}
+                        </strong>
+
+                        <div class="dashboard-announcement-info">
+                            {{ $activity['description'] }}
+
+                            <span class="mx-2">•</span>
+
+                            {{ \Carbon\Carbon::parse($activity['date'])->translatedFormat('d F Y, H:i') }}
+                        </div>
+
+                        <div class="dashboard-announcement-content">
+                            Status:
+
+                            @if($activity['status'] === 'submitted')
+                            <span style="color:#27a66b;font-weight:600;">
+                                Sudah dikumpulkan
+                            </span>
+                            @elseif($activity['status'] === 'in_progress')
+                            <span style="color:#e99a36;font-weight:600;">
+                                Sedang dikerjakan
+                            </span>
+                            @else
+                            <span style="color:var(--dc-muted);font-weight:600;">
+                                {{ ucfirst(str_replace('_', ' ', $activity['status'])) }}
+                            </span>
+                            @endif
+                        </div>
+
+                    </div>
+
+                </div>
+
+                @empty
+
                 <div class="student-empty">
 
                     <div class="student-empty-icon">
@@ -599,8 +650,8 @@
                     <h6>Belum Ada Aktivitas Belajar</h6>
 
                     <p>
-                        Aktivitas pembelajaran Anda akan ditampilkan di sini.
-                        Mulailah dengan memilih kursus yang tersedia.
+                        Aktivitas tugas dan ujian Anda akan ditampilkan di sini.
+                        Mulailah dengan memilih kursus atau mengerjakan tugas.
                     </p>
 
                     <a href="{{ route('lms.mahasiswa.courses') }}"
@@ -613,7 +664,10 @@
 
                 </div>
 
+                @endforelse
+
             </div>
+
 
         </div>
 
