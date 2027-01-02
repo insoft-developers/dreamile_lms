@@ -2,13 +2,18 @@
 
 namespace App\Http\Controllers\LMS;
 
+use App\Exports\MahasiswaExport;
 use App\Http\Controllers\Controller;
 use App\Models\Customer;
+use App\Models\DcAssignmentAttempt;
+use App\Models\DcExamAttempt;
 use App\Models\StudentAccount;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
+use Barryvdh\DomPDF\Facade\Pdf;
+use Maatwebsite\Excel\Facades\Excel;
 
 class StudentAccountController extends Controller
 {
@@ -22,7 +27,8 @@ class StudentAccountController extends Controller
         );
     }
 
-    public function index()
+
+    public function index(Request $request)
     {
         $view = 'student-acount';
         $this->authorizeLmsAdmin();
@@ -42,6 +48,17 @@ class StudentAccountController extends Controller
         $students = Customer::query()
             ->leftJoin('dc_student_accounts as accounts', 'customers.id', '=', 'accounts.customer_id')
             ->where('customers.status', 'deal')
+            ->when($request->filled('search'), function ($query) use ($request) {
+                $search = trim($request->search);
+
+                $query->where(function ($q) use ($search) {
+                    $q->where('customers.fullname', 'like', "%{$search}%")
+                        ->orWhere('customers.email', 'like', "%{$search}%")
+                        ->orWhere('customers.phone_number', 'like', "%{$search}%")
+                        ->orWhere('customers.school_from', 'like', "%{$search}%")
+                        ->orWhere('accounts.email', 'like', "%{$search}%");
+                });
+            })
             ->select(
                 'customers.id',
                 'customers.fullname',
@@ -56,7 +73,8 @@ class StudentAccountController extends Controller
                 'accounts.last_login_at'
             )
             ->orderBy('customers.fullname')
-            ->paginate(20);
+            ->paginate(20)
+            ->withQueryString();
 
         return view('lms.mahasiswa.index', compact(
             'students',
@@ -154,5 +172,204 @@ class StudentAccountController extends Controller
         ]);
 
         return back()->with('success', 'Password mahasiswa berhasil direset.');
+    }
+
+    public function show(StudentAccount $account)
+    {
+        $view = 'admin-mahasiswa-detail';
+        $this->authorizeLmsAdmin();
+
+        $account->load([
+            'customer',
+            'publicProfile',
+            'profileEducations',
+            'profileExperiences',
+            'profileSkills',
+            'profileCertificates',
+            'profileAchievements',
+            'enrollments',
+        ]);
+
+        return view('lms.mahasiswa.detail-admin', compact('account', 'view'));
+    }
+
+    public function publicProfile(StudentAccount $account)
+    {
+        $this->authorizeLmsAdmin();
+
+        $profile = $account->publicProfile;
+
+        abort_unless(
+            $profile && $profile->is_published,
+            404,
+            'Profil publik mahasiswa belum dipublikasikan.'
+        );
+
+        return redirect()->route('lms.public-profile', [
+            'slug' => $profile->slug,
+        ]);
+    }
+
+    public function downloadGrades(StudentAccount $account)
+    {
+        $this->authorizeLmsAdmin();
+
+        $assignmentAttempts = DcAssignmentAttempt::query()
+            ->with([
+                'assignment.kelas:id,name,code',
+                'assignment.teacher:id,name',
+            ])
+            ->where('customer_id', $account->customer_id)
+            ->where('status', 'graded')
+            ->whereNotNull('graded_at')
+            ->orderByDesc('graded_at')
+            ->get();
+
+        $examAttempts = DcExamAttempt::query()
+            ->with([
+                'exam.kelas:id,name,code',
+                'exam.teacher:id,name',
+            ])
+            ->where('customer_id', $account->customer_id)
+            ->where('status', 'submitted')
+            ->whereNotNull('finished_at')
+            ->whereHas('exam', function ($query) {
+                $query->where('show_result', 1)
+                    ->where('is_published', 1);
+            })
+            ->orderByDesc('finished_at')
+            ->get();
+
+        $assignmentStats = [
+            'count' => $assignmentAttempts->count(),
+            'average' => $assignmentAttempts->avg('total_score'),
+        ];
+
+        $examStats = [
+            'count' => $examAttempts->count(),
+            'average' => $examAttempts->avg('total_score'),
+        ];
+
+        $pdf = Pdf::loadView('lms.mahasiswa.nilai-pdf', compact(
+            'account',
+            'assignmentAttempts',
+            'examAttempts',
+            'assignmentStats',
+            'examStats'
+        ));
+
+        $pdf->setPaper('a4', 'portrait');
+
+        return $pdf->stream(
+            'Rekap-Nilai-' . str_replace(' ', '-', $account->display_name) . '.pdf'
+        );
+    }
+
+
+
+
+    public function downloadDetailPdf(StudentAccount $account)
+    {
+        $this->authorizeLmsAdmin();
+
+        $account->load([
+            'customer',
+            'publicProfile',
+            'profileEducations',
+            'profileExperiences',
+            'profileSkills',
+            'profileCertificates',
+            'profileAchievements',
+        ]);
+
+        $pdf = Pdf::loadView(
+            'lms.mahasiswa.detail-pdf',
+            compact('account')
+        );
+
+        $pdf->setPaper('a4', 'portrait');
+
+        // Render dokumen terlebih dahulu
+        $pdf->render();
+
+        // Tambahkan nomor halaman menggunakan canvas DomPDF
+        $canvas = $pdf->getCanvas();
+        $fontMetrics = $pdf->getFontMetrics();
+
+        $font = $fontMetrics->getFont('Helvetica', 'normal');
+
+        $canvas->page_text(
+            480,
+            820,
+            "Halaman {PAGE_NUM} dari {PAGE_COUNT}",
+            $font,
+            8,
+            [0.45, 0.49, 0.56]
+        );
+
+        $filename = 'Profil-Mahasiswa-' .
+            str_replace(' ', '-', $account->display_name) . '.pdf';
+
+        return $pdf->stream($filename);
+    }
+
+
+
+    public function exportExcel(Request $request)
+    {
+        $this->authorizeLmsAdmin();
+
+        $search = $request->query('search');
+
+        return Excel::download(
+            new MahasiswaExport($search),
+            'daftar-mahasiswa-' . now()->format('Y-m-d') . '.xlsx'
+        );
+    }
+
+    public function exportPdf(Request $request)
+    {
+        $this->authorizeLmsAdmin();
+
+        $search = trim($request->query('search', ''));
+
+        $students = Customer::query()
+            ->leftJoin(
+                'dc_student_accounts as accounts',
+                'customers.id',
+                '=',
+                'accounts.customer_id'
+            )
+            ->where('customers.status', 'deal')
+            ->when($search, function ($query) use ($search) {
+                $query->where(function ($q) use ($search) {
+                    $q->where('customers.fullname', 'like', "%{$search}%")
+                        ->orWhere('customers.email', 'like', "%{$search}%")
+                        ->orWhere('customers.phone_number', 'like', "%{$search}%")
+                        ->orWhere('customers.school_from', 'like', "%{$search}%")
+                        ->orWhere('accounts.email', 'like', "%{$search}%");
+                });
+            })
+            ->select(
+                'customers.fullname',
+                'customers.email',
+                'customers.phone_number',
+                'customers.school_from',
+                'customers.class',
+                'customers.major',
+                'accounts.email as login_email',
+                'accounts.is_active as account_active'
+            )
+            ->orderBy('customers.fullname')
+            ->get();
+
+        $pdf = Pdf::loadView('lms.mahasiswa.export-pdf', compact(
+            'students',
+            'search'
+        ))->setPaper('a4', 'landscape');
+
+        return $pdf->stream(
+            'daftar-mahasiswa-' . now()->format('Y-m-d') . '.pdf'
+        );
     }
 }

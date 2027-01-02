@@ -46,6 +46,7 @@
                                         <th class="text-center">Action</th>
                                         <th>Photo</th>
                                         <th>Name</th>
+                                        <th>Jumlah Kelas</th>
                                         <th>NIP</th>
                                         <th>Email</th>
                                         <th>Phone</th>

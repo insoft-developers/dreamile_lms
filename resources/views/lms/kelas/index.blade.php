@@ -151,6 +151,7 @@
                             <th>Semester</th>
                             <th>Tahun Akademik</th>
                             <th>Kuota</th>
+                            <th>Siswa</th>
                             <th>Status</th>
                             <th width="150">Aksi</th>
                         </tr>
@@ -180,6 +181,7 @@
                             <td>{{ $kelas->semester ?? '-' }}</td>
                             <td>{{ $kelas->academic_year ?? '-' }}</td>
                             <td>{{ $kelas->quota }} mahasiswa</td>
+                            <td>{{ $kelas->activeStudents->count() ?? 0 }} mahasiswa</td>
                             <td>
                                 @if($kelas->is_active)
                                 <span class="badge bg-success-subtle text-success">Aktif</span>
@@ -221,11 +223,11 @@
                                             <i class="ri-delete-bin-line"></i>
                                         </button>
                                     </form>
-                                    <a href="{{ route('lms.admin.materi.index', $kelas->id) }}"
+                                 <!--    <a href="{{ route('lms.admin.materi.index', $kelas->id) }}"
                                         class="btn btn-sm btn-outline-success"
                                         title="Kelola Materi">
                                         <i class="ri-book-open-line"></i>
-                                    </a>
+                                    </a> -->
                                     <a href="{{ route('lms.admin.peserta.index', $kelas->id) }}"
                                         class="btn btn-sm btn-outline-success"
                                         title="Kelola Peserta">

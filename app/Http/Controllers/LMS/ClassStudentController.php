@@ -16,7 +16,7 @@ class ClassStudentController extends Controller
     {
         abort_unless(
             Auth::guard('web')->check() &&
-            (int) Auth::guard('web')->user()->is_lms_admin === 1,
+                (int) Auth::guard('web')->user()->is_lms_admin === 1,
             403
         );
     }
@@ -66,57 +66,95 @@ class ClassStudentController extends Controller
         ]);
     }
 
+
     public function store(Request $request, DcClass $kelas)
     {
         $this->authorizeLmsAdmin();
 
         $data = $request->validate([
-            'customer_id' => [
+            'customer_ids' => [
+                'required',
+                'array',
+                'min:1',
+            ],
+            'customer_ids.*' => [
                 'required',
                 'integer',
+                'distinct',
                 'exists:customers,id',
             ],
+        ], [
+            'customer_ids.required' => 'Pilih minimal satu mahasiswa.',
+            'customer_ids.min' => 'Pilih minimal satu mahasiswa.',
+            'customer_ids.*.distinct' => 'Terdapat mahasiswa yang dipilih lebih dari sekali.',
         ]);
 
-        $customer = Customer::where('id', $data['customer_id'])
-            ->where('status', 'deal')
-            ->firstOrFail();
+        $customerIds = $data['customer_ids'];
 
+        // Pastikan seluruh mahasiswa berstatus deal
+        $eligibleStudents = Customer::whereIn('id', $customerIds)
+            ->where('status', 'deal')
+            ->pluck('id')
+            ->toArray();
+
+        if (count($eligibleStudents) !== count($customerIds)) {
+            throw ValidationException::withMessages([
+                'customer_ids' => 'Ada mahasiswa yang tidak berstatus deal.',
+            ]);
+        }
+
+        // Hitung kuota kelas saat ini
         $activeStudents = DcClassStudent::where('class_id', $kelas->id)
             ->where('status', 'active')
             ->count();
 
-        if ($activeStudents >= $kelas->quota) {
+        $availableQuota = max(0, $kelas->quota - $activeStudents);
+
+        if (count($customerIds) > $availableQuota) {
             throw ValidationException::withMessages([
-                'customer_id' => 'Kuota kelas sudah penuh.',
+                'customer_ids' => "Pilihan melebihi sisa kuota kelas. Sisa kuota: {$availableQuota} mahasiswa.",
             ]);
         }
 
-        $existing = DcClassStudent::where('class_id', $kelas->id)
-            ->where('customer_id', $customer->id)
-            ->first();
+        $successCount = 0;
 
-        if ($existing && $existing->status === 'active') {
+        foreach ($customerIds as $customerId) {
+            $existing = DcClassStudent::where('class_id', $kelas->id)
+                ->where('customer_id', $customerId)
+                ->first();
+
+            // Lewati jika sudah aktif
+            if ($existing && $existing->status === 'active') {
+                continue;
+            }
+
+            if ($existing) {
+                $existing->update([
+                    'status' => 'active',
+                    'enrolled_at' => now(),
+                ]);
+            } else {
+                DcClassStudent::create([
+                    'class_id' => $kelas->id,
+                    'customer_id' => $customerId,
+                    'status' => 'active',
+                    'enrolled_at' => now(),
+                ]);
+            }
+
+            $successCount++;
+        }
+
+        if ($successCount === 0) {
             return back()->withErrors([
-                'customer_id' => 'Mahasiswa sudah terdaftar di kelas ini.',
+                'customer_ids' => 'Semua mahasiswa yang dipilih sudah terdaftar di kelas ini.',
             ]);
         }
 
-        if ($existing) {
-            $existing->update([
-                'status' => 'active',
-                'enrolled_at' => now(),
-            ]);
-        } else {
-            DcClassStudent::create([
-                'class_id' => $kelas->id,
-                'customer_id' => $customer->id,
-                'status' => 'active',
-                'enrolled_at' => now(),
-            ]);
-        }
-
-        return back()->with('success', 'Mahasiswa berhasil ditambahkan ke kelas.');
+        return back()->with(
+            'success',
+            "{$successCount} mahasiswa berhasil ditambahkan ke kelas."
+        );
     }
 
     public function destroy(DcClass $kelas, DcClassStudent $peserta)

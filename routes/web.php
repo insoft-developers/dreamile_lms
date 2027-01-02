@@ -32,6 +32,7 @@ use App\Http\Controllers\CRM\TemplateController;
 use App\Http\Controllers\CRM\TemplateDetailController;
 use App\Http\Controllers\CRM\UserController;
 use App\Http\Controllers\CRM\VisitReportController;
+use App\Http\Controllers\LMS\AdminAcademicMonitoringController;
 use App\Http\Controllers\LMS\ClassController;
 use App\Http\Controllers\LMS\ClassMaterialController;
 use App\Http\Controllers\LMS\ClassScheduleController;
@@ -151,6 +152,36 @@ Route::middleware(['auth'])->group(function () {
             // Reset password mahasiswa
             Route::put('/mahasiswa/account/{account}/password', [StudentAccountController::class, 'resetPassword'])
                 ->name('mahasiswa.password');
+
+            // Detail mahasiswa
+            Route::get('/mahasiswa/{account}/detail', [StudentAccountController::class, 'show'])
+                ->name('mahasiswa.show');
+
+            // Download PDF nilai mahasiswa
+            Route::get('/mahasiswa/{account}/nilai/pdf', [StudentAccountController::class, 'downloadGrades'])
+                ->name('mahasiswa.nilai.pdf');
+
+            // Public profile mahasiswa
+            Route::get('/mahasiswa/{account}/public-profile', [StudentAccountController::class, 'publicProfile'])
+                ->name('mahasiswa.public-profile');
+
+            Route::get(
+                '/mahasiswa/{account}/detail/pdf',
+                [StudentAccountController::class, 'downloadDetailPdf']
+            )->name('mahasiswa.detail.pdf');
+
+
+            Route::get('/mahasiswa/export/excel', [
+                StudentAccountController::class,
+                'exportExcel'
+            ])->name('mahasiswa.export.excel');
+
+            Route::get('/mahasiswa/export/pdf', [
+                StudentAccountController::class,
+                'exportPdf'
+            ])->name('mahasiswa.export.pdf');
+
+
 
 
             Route::get('/kelas', [ClassController::class, 'index'])
@@ -301,6 +332,35 @@ Route::middleware(['auth'])->group(function () {
 
             Route::post('/pembayaran/{payment}/reject', [CourseOrderController::class, 'reject'])
                 ->name('pembayaran.reject');
+
+
+
+
+            Route::get('/materi', [AdminAcademicMonitoringController::class, 'materi'])
+                ->name('materi.monitoring');
+
+            Route::get('/materi/{materi}', [AdminAcademicMonitoringController::class, 'detailMateri'])
+                ->name('materi.detail');
+
+            Route::get('/tugas', [
+                AdminAcademicMonitoringController::class,
+                'tugas'
+            ])->name('tugas.monitoring');
+
+            Route::get('/tugas/{tugas}/detail', [
+                AdminAcademicMonitoringController::class,
+                'detailTugas'
+            ])->name('tugas.detail');
+
+            Route::get('/ujian', [
+                AdminAcademicMonitoringController::class,
+                'ujian'
+            ])->name('ujian.monitoring');
+
+            Route::get('/ujian/{ujian}/detail', [
+                AdminAcademicMonitoringController::class,
+                'detailUjian'
+            ])->name('ujian.detail');
         });
 
 

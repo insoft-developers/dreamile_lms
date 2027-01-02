@@ -38,6 +38,10 @@ class TeacherController extends Controller
                     return '<center>-</center>';
                 })
 
+                ->addColumn('jumlah_kelas', function($row){
+                    return $row->classes->count() ?? 0;
+                })
+
                 ->addColumn('is_active', function ($row) {
                     if ($row->is_active == 1) {
                         return '<span class="badge bg-success rounded-pill">Active</span>';

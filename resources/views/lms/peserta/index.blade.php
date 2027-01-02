@@ -256,47 +256,96 @@
 </div>
 
 {{-- Modal Tambah Mahasiswa --}}
+
 <div class="modal fade" id="modalTambah" tabindex="-1">
-    <div class="modal-dialog">
+    <div class="modal-dialog modal-lg">
         <form method="POST"
             action="{{ route('lms.admin.peserta.store', $kelas->id) }}"
             class="modal-content">
+
             @csrf
 
             <div class="modal-header">
                 <h5 class="modal-title">Tambah Mahasiswa ke Kelas</h5>
-                <button type="button"
-                    class="btn-close"
+                <button type="button" class="btn-close"
                     data-bs-dismiss="modal"></button>
             </div>
 
             <div class="modal-body">
-                <div class="mb-3">
-                    <label class="form-label">Pilih Mahasiswa</label>
 
-                    <select name="customer_id" class="form-select" required>
-                        <option value="">-- Pilih Mahasiswa --</option>
-
-                        @foreach($availableStudents as $student)
-                        <option value="{{ $student->id }}">
-                            {{ $student->fullname }}
-                            - {{ $student->phone_number }}
-                        </option>
-                        @endforeach
-                    </select>
+                <div class="alert alert-info">
+                    Pilih satu atau beberapa mahasiswa sekaligus.
+                    Hanya mahasiswa dengan status CRM
+                    <strong>deal</strong> yang dapat ditambahkan.
                 </div>
 
-                <div class="alert alert-info mb-0">
-                    <i class="ri-information-line"></i>
-                    Hanya mahasiswa dengan status CRM <strong>deal</strong>
-                    yang dapat dimasukkan ke kelas.
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div class="form-check">
+                        <input type="checkbox"
+                            class="form-check-input"
+                            id="selectAllStudents">
+
+                        <label class="form-check-label fw-semibold"
+                            for="selectAllStudents">
+                            Pilih Semua
+                        </label>
+                    </div>
+
+                    <span class="badge bg-primary" id="selectedCount">
+                        0 dipilih
+                    </span>
                 </div>
 
-                @if($availableStudents->isEmpty())
-                <div class="alert alert-warning mt-3 mb-0">
-                    Tidak ada mahasiswa yang tersedia untuk ditambahkan.
+                <input type="text"
+                    class="form-control mb-3"
+                    id="searchStudent"
+                    placeholder="Cari nama mahasiswa...">
+
+                <div class="border rounded p-2"
+                    style="max-height: 350px; overflow-y: auto;">
+
+                    @forelse($availableStudents as $student)
+                        <div class="student-option border-bottom py-2 px-2">
+                            <div class="form-check">
+                                <input
+                                    class="form-check-input student-checkbox"
+                                    type="checkbox"
+                                    name="customer_ids[]"
+                                    value="{{ $student->id }}"
+                                    id="student{{ $student->id }}">
+
+                                <label class="form-check-label w-100"
+                                    for="student{{ $student->id }}">
+
+                                    <div class="fw-semibold">
+                                        {{ $student->fullname }}
+                                    </div>
+
+                                    <small class="text-muted">
+                                        {{ $student->phone_number }}
+                                    </small>
+
+                                </label>
+                            </div>
+                        </div>
+                    @empty
+                        <div class="text-center text-muted py-4">
+                            Tidak ada mahasiswa yang tersedia.
+                        </div>
+                    @endforelse
+
                 </div>
-                @endif
+
+                @error('customer_ids')
+                    <div class="text-danger small mt-2">
+                        {{ $message }}
+                    </div>
+                @enderror
+
+                <div class="small text-muted mt-2">
+                    Sisa kuota kelas: {{ $availableQuota }} mahasiswa.
+                </div>
+
             </div>
 
             <div class="modal-footer">
@@ -308,11 +357,15 @@
 
                 <button type="submit"
                     class="btn btn-primary"
-                    @disabled($availableQuota <=0 || $availableStudents->isEmpty())>
-                    Tambahkan
+                    id="btnTambahMahasiswa"
+                    @disabled($availableQuota <= 0 || $availableStudents->isEmpty())>
+                    <i class="fas fa-user-plus me-1"></i>
+                    Tambahkan Mahasiswa
                 </button>
             </div>
+
         </form>
     </div>
 </div>
+
 @endsection

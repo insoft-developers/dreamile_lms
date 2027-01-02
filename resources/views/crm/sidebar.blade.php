@@ -16,6 +16,17 @@ request()->is('lms/admin/kelas') ||
 request()->is('lms/admin/kelas/*') ||
 request()->is('lms/admin/mahasiswa') ||
 request()->is('lms/admin/mahasiswa/*') ||
+request()->is('lms/admin/materi') ||
+request()->is('lms/admin/materi/*') ||
+
+request()->is('lms/admin/tugas') ||
+request()->is('lms/admin/tugas/*') ||
+
+request()->is('lms/admin/ujian') ||
+request()->is('lms/admin/ujian/*') ||
+
+request()->is('teacher') ||
+request()->is('teacher/*') ||
 request()->is('lms/admin/jadwal') ||
 request()->is('lms/admin/jadwal/*');
 
@@ -175,6 +186,14 @@ request()->is('lms/admin/pembayaran/*');
                     </a>
                 </li>
 
+                <li class="pe-slide">
+                    <a href="{{ route('teacher.pengumuman') }}"
+                        class="pe-nav-link {{ request()->routeIs('teacher.pengumuman*') ? 'active' : '' }}">
+                        <i class="ri-megaphone-line pe-nav-icon"></i>
+                        <span class="pe-nav-content">Pengumuman</span>
+                    </a>
+                </li>
+
 
 
                 <li class="pe-slide">
@@ -242,12 +261,7 @@ request()->is('lms/admin/pembayaran/*');
                             <a href="javascript:void(0)">Students</a>
                         </li>
 
-                        <li class="pe-slide-item">
-                            <a href="{{ url('customer') }}"
-                                class="pe-nav-link {{ request()->is('customer') || request()->is('customer/*') ? 'active' : '' }}">
-                                Student Data
-                            </a>
-                        </li>
+
 
                         @if (
                         Auth::guard('web')->check() &&
@@ -270,6 +284,15 @@ request()->is('lms/admin/pembayaran/*');
                             </a>
                         </li>
                         @endif
+                        @if(Auth::guard('web')->check() && Auth::guard('web')->user()->is_lms_admin == 1)
+
+                        <li class="pe-slide-item">
+                            <a href="{{ url('teacher') }}"
+                                class="pe-nav-link {{ request()->is('teacher') ? 'active' : '' }}">
+                                Teacher Data
+                            </a>
+                        </li>
+                        @endif
 
                         @if(Auth::guard('web')->check() && Auth::guard('web')->user()->is_lms_admin == 1)
 
@@ -277,6 +300,36 @@ request()->is('lms/admin/pembayaran/*');
                             <a href="{{ route('lms.admin.jadwal.index') }}"
                                 class="pe-nav-link {{ request()->is('lms/admin/jadwal') || request()->is('lms/admin/jadwal/*') ? 'active' : '' }}">
                                 Jadwal Mengajar
+                            </a>
+                        </li>
+                        @endif
+
+                        @if(Auth::guard('web')->check() && Auth::guard('web')->user()->is_lms_admin == 1)
+
+                        <li class="pe-slide-item">
+                            <a href="{{ route('lms.admin.materi.monitoring') }}"
+                                class="pe-nav-link {{ request()->is('lms/admin/materi') ? 'active' : '' }}">
+                                Materi Pembelajaran
+                            </a>
+                        </li>
+                        @endif
+
+                        @if(Auth::guard('web')->check() && Auth::guard('web')->user()->is_lms_admin == 1)
+
+                        <li class="pe-slide-item">
+                            <a href="{{ route('lms.admin.tugas.monitoring') }}"
+                                class="pe-nav-link {{ request()->is('lms/admin/tugas') ? 'active' : '' }}">
+                                Tugas
+                            </a>
+                        </li>
+                        @endif
+
+                       @if(Auth::guard('web')->check() && Auth::guard('web')->user()->is_lms_admin == 1)
+
+                        <li class="pe-slide-item">
+                            <a href="{{ route('lms.admin.ujian.monitoring') }}"
+                                class="pe-nav-link {{ request()->is('lms/admin/ujian') ? 'active' : '' }}">
+                                Ujian
                             </a>
                         </li>
                         @endif
@@ -399,41 +452,7 @@ request()->is('lms/admin/pembayaran/*');
                     </ul>
                 </li>
 
-                {{-- Users --}}
-                <li class="pe-slide pe-has-sub">
 
-                    <a href="#collapseFroms"
-                        class="pe-nav-link {{ $userMenu ? 'active' : '' }}"
-                        data-menu-toggle="collapseFroms" aria-expanded="{{ $userMenu ? 'true' : 'false' }}" aria-controls="collapseFroms">
-
-                        <i class="ri-user-line pe-nav-icon"></i>
-                        <span class="pe-nav-content">Users</span>
-                        <i class="ri-arrow-down-s-line pe-nav-arrow"></i>
-                    </a>
-
-                    <ul class="pe-slide-menu sidebar-submenu {{ $userMenu ? 'is-open' : '' }}"
-                        id="collapseFroms">
-
-                        <li class="slide pe-nav-content1">
-                            <a href="javascript:void(0)">Users</a>
-                        </li>
-
-                        <li class="pe-slide-item">
-                            <a href="{{ url('user') }}"
-                                class="pe-nav-link {{ request()->is('user') ? 'active' : '' }}">
-                                Users Data
-                            </a>
-                        </li>
-
-                        <li class="pe-slide-item">
-                            <a href="{{ url('teacher') }}"
-                                class="pe-nav-link {{ request()->is('teacher') ? 'active' : '' }}">
-                                Teacher Data
-                            </a>
-                        </li>
-
-                    </ul>
-                </li>
 
                 {{-- Settings --}}
                 <li class="pe-slide pe-has-sub">

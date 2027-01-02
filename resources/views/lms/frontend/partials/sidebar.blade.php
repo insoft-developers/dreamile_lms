@@ -91,7 +91,7 @@
         color: #647084;
         border-radius: 9px;
         text-decoration: none;
-        font-size: 15px;
+        font-size: 14px;
         font-weight: 500;
         margin-bottom: 5px;
         transition: .2s;

@@ -43,6 +43,10 @@
                 data: 'name',
                 name: 'name'
             },
+             {
+                data: 'jumlah_kelas',
+                name: 'jumlah_kelas'
+            },
             {
                 data: 'nip',
                 name: 'nip'

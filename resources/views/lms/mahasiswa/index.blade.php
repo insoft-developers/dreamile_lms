@@ -1,10 +1,9 @@
-
 @extends('crm.master')
 
 @section('content')
 
 <style>
-   .lms-content {
+    .lms-content {
         margin-left: 235px;
         width: calc(100% - 235px);
 
@@ -27,7 +26,7 @@
         border-radius: 12px;
         background: #fff;
         height: 100%;
-        box-shadow: 0 3px 12px rgba(0,0,0,.035);
+        box-shadow: 0 3px 12px rgba(0, 0, 0, .035);
     }
 
     .lms-stat-icon {
@@ -50,7 +49,7 @@
         border: 1px solid #edf0f5;
         border-radius: 12px;
         background: white;
-        box-shadow: 0 3px 12px rgba(0,0,0,.035);
+        box-shadow: 0 3px 12px rgba(0, 0, 0, .035);
     }
 
     .lms-table-card .table th {
@@ -96,14 +95,13 @@
         border-radius: 12px;
     }
 
-   @media(max-width: 991px) {
-    .lms-content {
-        margin-left: 0;
-        width: 100%;
-        padding: 20px 15px;
+    @media(max-width: 991px) {
+        .lms-content {
+            margin-left: 0;
+            width: 100%;
+            padding: 20px 15px;
+        }
     }
-}
-
 </style>
 
 <div class="lms-content">
@@ -118,28 +116,28 @@
             </p>
         </div>
 
-      
+
 
     </div>
 
     {{-- FLASH MESSAGE --}}
     @if(session('success'))
-        <div class="alert alert-success alert-dismissible fade show">
-            {{ session('success') }}
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-        </div>
+    <div class="alert alert-success alert-dismissible fade show">
+        {{ session('success') }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
     @endif
 
     @if($errors->any())
-        <div class="alert alert-danger alert-dismissible fade show">
-            <strong>Terjadi kesalahan:</strong>
-            <ul class="mb-0 mt-2">
-                @foreach($errors->all() as $error)
-                    <li>{{ $error }}</li>
-                @endforeach
-            </ul>
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-        </div>
+    <div class="alert alert-danger alert-dismissible fade show">
+        <strong>Terjadi kesalahan:</strong>
+        <ul class="mb-0 mt-2">
+            @foreach($errors->all() as $error)
+            <li>{{ $error }}</li>
+            @endforeach
+        </ul>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
     @endif
 
     {{-- STATISTICS --}}
@@ -203,7 +201,7 @@
 
                 <div>
                     <h5 class="mb-1 fw-bold">Daftar Mahasiswa</h5>
-                   
+
                 </div>
 
                 <form method="GET" action="{{ route('lms.admin.mahasiswa.index') }}"
@@ -225,11 +223,21 @@
                         Cari
                     </button>
 
+                    <a href="{{ route('lms.admin.mahasiswa.export.excel', request()->only('search')) }}"
+                        class="btn btn-success">
+                        <i class="ri-file-excel-2-line"></i> Excel
+                    </a>
+
+                    <a href="{{ route('lms.admin.mahasiswa.export.pdf', request()->only('search')) }}"
+                        class="btn btn-danger">
+                        <i class="ri-file-pdf-line"></i> PDF
+                    </a>
+
                     @if(request('search'))
-                        <a href="{{ route('lms.admin.mahasiswa.index') }}"
-                            class="btn btn-light">
-                            Reset
-                        </a>
+                    <a href="{{ route('lms.admin.mahasiswa.index') }}"
+                        class="btn btn-light">
+                        Reset
+                    </a>
                     @endif
 
                 </form>
@@ -249,7 +257,7 @@
                         <th>Asal Sekolah</th>
                         <th>Akun LMS</th>
                         <th>Status</th>
-                        <th width="180">Aksi</th>
+                        <th width="200">Aksi</th>
                     </tr>
                 </thead>
 
@@ -257,144 +265,167 @@
 
                     @forelse($students as $student)
 
-                        <tr>
+                    <tr>
 
-                            <td>
-                                {{ $students->firstItem() + $loop->index }}
-                            </td>
+                        <td>
+                            {{ $students->firstItem() + $loop->index }}
+                        </td>
 
-                            <td>
-                                <div class="d-flex align-items-center gap-2">
-                                    <div class="lms-avatar">
-                                        {{ strtoupper(substr($student->fullname ?? 'M', 0, 1)) }}
-                                    </div>
-
-                                    <div>
-                                        <div class="lms-student-name">
-                                            {{ $student->fullname }}
-                                        </div>
-
-                                        <div class="lms-muted">
-                                            {{ $student->major ?? '-' }}
-                                            @if($student->class)
-                                                · {{ $student->class }}
-                                            @endif
-                                        </div>
-                                    </div>
+                        <td>
+                            <div class="d-flex align-items-center gap-2">
+                                <div class="lms-avatar">
+                                    {{ strtoupper(substr($student->fullname ?? 'M', 0, 1)) }}
                                 </div>
-                            </td>
 
-                            <td>
-                                <div>{{ $student->email ?? '-' }}</div>
-                                <div class="lms-muted">
-                                    {{ $student->phone_number ?? '-' }}
-                                </div>
-                            </td>
-
-                            <td>
-                                {{ $student->school_from ?? '-' }}
-                            </td>
-
-                            <td>
-                                @if($student->account_id)
-                                    <div class="fw-semibold">
-                                        {{ $student->login_email }}
+                                <div>
+                                    <div class="lms-student-name">
+                                        {{ $student->fullname }}
                                     </div>
+
                                     <div class="lms-muted">
-                                        @if($student->last_login_at)
-                                            Login:
-                                            {{ \Carbon\Carbon::parse($student->last_login_at)->format('d/m/Y H:i') }}
-                                        @else
-                                            Belum pernah login
+                                        {{ $student->major ?? '-' }}
+                                        @if($student->class)
+                                        · {{ $student->class }}
                                         @endif
                                     </div>
+                                </div>
+                            </div>
+                        </td>
+
+                        <td>
+                            <div>{{ $student->email ?? '-' }}</div>
+                            <div class="lms-muted">
+                                {{ $student->phone_number ?? '-' }}
+                            </div>
+                        </td>
+
+                        <td>
+                            {{ $student->school_from ?? '-' }}
+                        </td>
+
+                        <td>
+                            @if($student->account_id)
+                            <div class="fw-semibold">
+                                {{ $student->login_email }}
+                            </div>
+                            <div class="lms-muted">
+                                @if($student->last_login_at)
+                                Login:
+                                {{ \Carbon\Carbon::parse($student->last_login_at)->format('d/m/Y H:i') }}
                                 @else
-                                    <span class="text-muted">Belum memiliki akun</span>
+                                Belum pernah login
                                 @endif
-                            </td>
+                            </div>
+                            @else
+                            <span class="text-muted">Belum memiliki akun</span>
+                            @endif
+                        </td>
 
-                            <td>
-                                @if(!$student->account_id)
-                                    <span class="badge bg-secondary-subtle text-secondary">
-                                        Belum Ada Akun
-                                    </span>
-                                @elseif($student->account_active)
-                                    <span class="badge bg-success-subtle text-success">
-                                        Aktif
-                                    </span>
-                                @else
-                                    <span class="badge bg-danger-subtle text-danger">
-                                        Nonaktif
-                                    </span>
-                                @endif
-                            </td>
+                        <td>
+                            @if(!$student->account_id)
+                            <span class="badge bg-secondary-subtle text-secondary">
+                                Belum Ada Akun
+                            </span>
+                            @elseif($student->account_active)
+                            <span class="badge bg-success-subtle text-success">
+                                Aktif
+                            </span>
+                            @else
+                            <span class="badge bg-danger-subtle text-danger">
+                                Nonaktif
+                            </span>
+                            @endif
+                        </td>
 
-                            <td>
-                                @if(!$student->account_id)
+                        <td>
+                            @if(!$student->account_id)
 
-                                    <button type="button"
-                                        class="btn btn-sm btn-primary"
-                                        onclick="openCreateModal(
+                            <button type="button"
+                                class="btn btn-sm btn-primary"
+                                onclick="openCreateModal(
                                             {{ $student->id }},
                                             @js($student->fullname),
                                             @js($student->email)
                                         )">
-                                        <i class="ri-user-add-line"></i>
-                                        Buat Akun
-                                    </button>
+                                <i class="ri-user-add-line"></i>
+                                Buat Akun
+                            </button>
 
-                                @else
+                            @else
 
-                                    <div class="d-flex flex-wrap gap-1">
+                            <div class="d-flex flex-wrap gap-1">
 
-                                        <button type="button"
-                                            class="btn btn-sm btn-light"
-                                            title="Ubah email"
-                                            onclick="openEmailModal(
+                                <button type="button"
+                                    class="btn btn-sm btn-light"
+                                    title="Ubah email"
+                                    onclick="openEmailModal(
                                                 {{ $student->account_id }},
                                                 @js($student->login_email)
                                             )">
-                                            <i class="ri-mail-line"></i>
-                                        </button>
+                                    <i class="ri-mail-line"></i>
+                                </button>
 
-                                        <button type="button"
-                                            class="btn btn-sm btn-light"
-                                            title="Reset password"
-                                            onclick="openPasswordModal({{ $student->account_id }})">
-                                            <i class="ri-lock-password-line"></i>
-                                        </button>
+                                <button type="button"
+                                    class="btn btn-sm btn-light"
+                                    title="Reset password"
+                                    onclick="openPasswordModal({{ $student->account_id }})">
+                                    <i class="ri-lock-password-line"></i>
+                                </button>
 
-                                        <form method="POST"
-                                            action="{{ route('lms.admin.mahasiswa.toggle', $student->account_id) }}"
-                                            onsubmit="return confirm('Apakah Anda yakin ingin mengubah status akun ini?')">
-                                            @csrf
-                                            @method('PATCH')
+                                <form method="POST"
+                                    action="{{ route('lms.admin.mahasiswa.toggle', $student->account_id) }}"
+                                    onsubmit="return confirm('Apakah Anda yakin ingin mengubah status akun ini?')">
+                                    @csrf
+                                    @method('PATCH')
 
-                                            <button type="submit"
-                                                class="btn btn-sm {{ $student->account_active ? 'btn-danger' : 'btn-success' }}"
-                                                title="{{ $student->account_active ? 'Nonaktifkan' : 'Aktifkan' }}">
-                                                <i class="{{ $student->account_active ? 'ri-user-unfollow-line' : 'ri-user-follow-line' }}"></i>
-                                            </button>
-                                        </form>
+                                    <button type="submit"
+                                        class="btn btn-sm {{ $student->account_active ? 'btn-danger' : 'btn-success' }}"
+                                        title="{{ $student->account_active ? 'Nonaktifkan' : 'Aktifkan' }}">
+                                        <i class="{{ $student->account_active ? 'ri-user-unfollow-line' : 'ri-user-follow-line' }}"></i>
+                                    </button>
+                                </form>
 
-                                    </div>
+                                {{-- Detail Mahasiswa --}}
+                                <a href="{{ route('lms.admin.mahasiswa.show', $student->account_id) }}"
+                                    class="btn btn-sm btn-info text-white"
+                                    title="Detail Mahasiswa">
+                                    <i class="ri-eye-line"></i>
+                                </a>
 
-                                @endif
-                            </td>
+                                {{-- PDF Nilai --}}
+                                <a href="{{ route('lms.admin.mahasiswa.nilai.pdf', $student->account_id) }}"
+                                    class="btn btn-sm btn-danger"
+                                    title="Download PDF Nilai"
+                                    target="_blank">
+                                    <i class="ri-file-pdf-line"></i>
+                                </a>
 
-                        </tr>
+                                {{-- Public Profile --}}
+                                <a href="{{ route('lms.admin.mahasiswa.public-profile', $student->account_id) }}"
+                                    class="btn btn-sm btn-success"
+                                    title="Lihat Public Profile"
+                                    target="_blank">
+                                    <i class="ri-global-line"></i>
+                                </a>
+
+                            </div>
+
+                            @endif
+                        </td>
+
+                    </tr>
 
                     @empty
 
-                        <tr>
-                            <td colspan="7" class="text-center py-5">
-                                <i class="ri-user-search-line fs-1 text-muted"></i>
-                                <h6 class="mt-2">Data mahasiswa tidak ditemukan</h6>
-                                <p class="text-muted mb-0">
-                                    Belum ada customer dengan status deal.
-                                </p>
-                            </td>
-                        </tr>
+                    <tr>
+                        <td colspan="7" class="text-center py-5">
+                            <i class="ri-user-search-line fs-1 text-muted"></i>
+                            <h6 class="mt-2">Data mahasiswa tidak ditemukan</h6>
+                            <p class="text-muted mb-0">
+                                Belum ada customer dengan status deal.
+                            </p>
+                        </td>
+                    </tr>
 
                     @endforelse
 
